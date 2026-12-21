@@ -1,6 +1,6 @@
 # ADR 0006: Dependency and licence policy
 
-- Status: accepted, to be reviewed by the author
+- Status: accepted (reviewed and accepted by the author on 2026-12-21)
 - Date: 2026-12-21
 
 ## Context

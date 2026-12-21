@@ -45,7 +45,7 @@ Cada fase empieza en una sesión limpia con su prompt de `prompts/`, en modo pla
 ## Notas de la verificación del 2026-12-21 que afectan al plan
 
 - **Objetivo final: Java 25 + Spring Boot 4.2.** Las recetas abiertas de OpenRewrite llegan a Boot 4.0 y Hibernate 7.1; el salto 4.0 → 4.2 y 7.1 → 7.4 lo hace el agente, y el informe lo dice (ADR 0001).
-- **Recetas congeladas en la última versión de Maven Central** (agosto de 2026). Las versiones nuevas solo están en un repositorio con autenticación. La mayoría de módulos de recetas son MSAL, no Apache-2.0; se usan como dependencia externa sin redistribuirlos (ADR 0006). **Pendiente de revisión del autor.**
+- **Recetas congeladas en la última versión de Maven Central** (agosto de 2026). Las versiones nuevas solo están en un repositorio con autenticación. La mayoría de módulos de recetas son MSAL, no Apache-2.0; se usan como dependencia externa sin redistribuirlos (ADR 0006, aceptada por el autor el 2026-12-21).
 - **PIT:** 1.17.4 en JDK 8 (última que corre en Java 8) y 1.31.1 en JDK 17+. La red de seguridad se mide siempre con la misma versión.
 - **Petclinic:** se usa el tag `v5.3.22` (Java 8, Spring 5.3, XML). Ningún objetivo open source empieza en Spring 4, así que ese salto solo lo cubre Brisa Pedidos.
 - **Modo suscripción (`claude -p`):** solo como uso personal de quien lo ejecuta en su máquina. Para cualquier uso por terceros, API key.

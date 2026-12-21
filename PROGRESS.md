@@ -14,6 +14,7 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 - Facts verified on the web and recorded with sources in ADR 0001. Decisions taken:
   - Final target: Java 25 + Spring Boot 4.2.x. Open recipes reach Boot 4.0 and Hibernate 7.1; the agent does 4.0 to 4.2 and 7.1 to 7.4.
   - OpenRewrite pinned to the last Maven Central versions (plugin 6.46.1, BOM 3.38.0). Newer versions are only in an authenticated repository.
+  - MSAL recipe modules used as external, non-vendored dependencies (ADR 0006, accepted by the author on 2026-12-21).
   - PIT 1.17.4 on JDK 8, 1.31.1 on JDK 17 and later.
   - Petclinic at tag `v5.3.22`. jpetstore tag to be confirmed in phase 3.
   - Temporal CLI dev server instead of the archived compose setup. `grafana/otel-lgtm` instead of a separate collector.
@@ -40,7 +41,6 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 ### Missing or open
 
 - CI green: not confirmed until the author pushes.
-- ADR 0006 (MSAL recipe modules as external dependencies) needs the author's review.
 - Phase 6 must run `rewrite:discover` against the pinned BOM and confirm every recipe name in ADR 0001 (some were inferred from file names).
 - Reposilite runs but is not configured yet as a proxy with an allowlist (phase 2).
 - The sandbox smoke test does not cover escape attempts through the Maven proxy, oracle mounts or the wall-clock limit (phase 2).
