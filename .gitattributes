@@ -1,0 +1,15 @@
+# The author works on Windows and runs make from WSL2.
+# Force LF so shell scripts, Makefiles and Dockerfiles work inside Linux containers.
+* text=auto eol=lf
+
+*.sh      text eol=lf
+Makefile  text eol=lf
+*.mk      text eol=lf
+*.cmd     text eol=crlf
+*.bat     text eol=crlf
+
+*.jar     binary
+*.png     binary
+*.jpg     binary
+*.gif     binary
+*.ico     binary
