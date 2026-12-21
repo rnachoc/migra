@@ -14,7 +14,7 @@ GIT_SAFE := -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONF
 AGENT_BUILD_ARGS := --build-arg PYTHON_IMAGE=$(PYTHON_IMAGE) --build-arg UV_IMAGE=$(UV_IMAGE)
 
 .DEFAULT_GOAL := help
-.PHONY: help up down ps test test-core test-agent test-sandbox lint-ci secrets-scan hooks agent-lock demo eval
+.PHONY: help up down ps test test-core test-agent test-sandbox test-probes lint-ci secrets-scan hooks agent-lock demo eval
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -31,7 +31,7 @@ down: .env ## Stop the local infrastructure (volumes are kept)
 ps: .env ## Show service status
 	$(COMPOSE) ps
 
-test: test-core test-agent test-sandbox lint-ci ## Run every test suite and check (no infrastructure needed)
+test: test-core test-agent test-sandbox test-probes lint-ci ## Run every test suite and check (no infrastructure needed)
 
 test-core: ## Build and test core (Java 25, Spring Boot)
 	@mkdir -p "$(M2_DIR)"
@@ -44,6 +44,9 @@ test-agent: ## Lint and test the Python agent
 
 test-sandbox: ## Build the sandbox images and run the smoke test for every JDK
 	sh sandbox/smoke-test.sh
+
+test-probes: ## Reproduce every trap: legacy side on JDK 8, target side on JDK 25 (throwaway PostgreSQL)
+	sh targets/probes/run.sh all
 
 lint-ci: ## Lint the GitHub Actions workflows
 	docker run --rm -v "$(CURDIR):/repo" -w /repo $(ACTIONLINT_IMAGE) -color
