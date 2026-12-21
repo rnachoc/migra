@@ -1,0 +1,25 @@
+#!/usr/bin/env sh
+# Blocks a commit when gitleaks finds a secret in the staged changes. Install with `make hooks`.
+# Runs gitleaks in Docker with the pinned image from versions.env (ADR 0003: no host tools).
+set -eu
+
+# Git for Windows runs hooks in MSYS sh, which rewrites "/repo" into a Windows path. Turn that off.
+export MSYS_NO_PATHCONV=1
+
+repo_root=$(git rev-parse --show-toplevel)
+image=$(grep '^GITLEAKS_IMAGE=' "$repo_root/versions.env" | cut -d= -f2- | tr -d '\r')
+
+if [ -z "$image" ]; then
+    echo "pre-commit: GITLEAKS_IMAGE not found in versions.env" >&2
+    exit 1
+fi
+
+if ! command -v docker >/dev/null 2>&1; then
+    echo "pre-commit: docker is required for the secret scan" >&2
+    exit 1
+fi
+
+exec docker run --rm \
+    -v "$repo_root:/repo" -w /repo \
+    -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+    "$image" git --pre-commit --staged --redact --no-banner /repo

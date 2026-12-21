@@ -1,0 +1,66 @@
+# Migra. Docker and make are the only prerequisites (ADR 0003).
+# On Windows run make from WSL2. Pinned images come from versions.env (ADR 0001).
+
+SHELL := /bin/sh
+include versions.env
+export
+
+COMPOSE := docker compose --env-file versions.env --env-file .env
+# Maven runs as the calling user, so build output is never owned by root. Local repository in .data/ (ignored).
+M2_DIR := $(CURDIR)/.data/m2
+AS_USER := --user $(shell id -u):$(shell id -g) -e HOME=/tmp
+# Lets git inside tool containers read a repo owned by another uid (bind mount).
+GIT_SAFE := -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo
+AGENT_BUILD_ARGS := --build-arg PYTHON_IMAGE=$(PYTHON_IMAGE) --build-arg UV_IMAGE=$(UV_IMAGE)
+
+.DEFAULT_GOAL := help
+.PHONY: help up down ps test test-core test-agent test-sandbox lint-ci secrets-scan hooks agent-lock demo eval
+
+help: ## List the targets
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
+
+.env:
+	sh scripts/gen-env.sh
+
+up: .env ## Start the local infrastructure and wait until every service is healthy
+	$(COMPOSE) up -d --wait --wait-timeout 300
+
+down: .env ## Stop the local infrastructure (volumes are kept)
+	$(COMPOSE) down
+
+ps: .env ## Show service status
+	$(COMPOSE) ps
+
+test: test-core test-agent test-sandbox lint-ci ## Run every test suite and check (no infrastructure needed)
+
+test-core: ## Build and test core (Java 25, Spring Boot)
+	@mkdir -p "$(M2_DIR)"
+	docker run --rm $(AS_USER) -v "$(CURDIR)/core:/workspace" -v "$(M2_DIR):/m2" -w /workspace \
+		$(MAVEN_JDK25_IMAGE) mvn -B -ntp -Dmaven.repo.local=/m2 verify
+
+test-agent: ## Lint and test the Python agent
+	docker build -q --target test -t migra-agent-test $(AGENT_BUILD_ARGS) agent >/dev/null
+	docker run --rm migra-agent-test
+
+test-sandbox: ## Build the sandbox images and run the smoke test for every JDK
+	sh sandbox/smoke-test.sh
+
+lint-ci: ## Lint the GitHub Actions workflows
+	docker run --rm -v "$(CURDIR):/repo" -w /repo $(ACTIONLINT_IMAGE) -color
+
+secrets-scan: ## Scan the full git history for secrets
+	docker run --rm -v "$(CURDIR):/repo" -w /repo $(GIT_SAFE) $(GITLEAKS_IMAGE) git --redact --no-banner /repo
+
+hooks: ## Install the git pre-commit hook (gitleaks on staged changes)
+	git config core.hooksPath scripts/git-hooks
+	@echo "pre-commit hook installed (scripts/git-hooks/pre-commit)"
+
+agent-lock: ## Regenerate agent/uv.lock after changing agent/pyproject.toml
+	docker build -q --target tooling -t migra-agent-tooling $(AGENT_BUILD_ARGS) agent >/dev/null
+	docker run --rm -v "$(CURDIR)/agent:/app" migra-agent-tooling uv lock
+
+demo: ## End-to-end demo run (phase 9)
+	@echo "make demo: not implemented until phase 9 (see PLAN.md)" >&2; exit 1
+
+eval: ## Benchmark and ablations (phase 12)
+	@echo "make eval: not implemented until phase 12 (see PLAN.md)" >&2; exit 1

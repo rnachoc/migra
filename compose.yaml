@@ -1,0 +1,137 @@
+# Local infrastructure for Migra. Run through make (make up / make down), which passes
+# --env-file versions.env (pinned images) and --env-file .env (generated local passwords).
+# Host ports bind to 127.0.0.1 only. See docs/ARCHITECTURE.md.
+name: migra
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:?set in versions.env}
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?run make up, it generates .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make up, it generates .env}
+      POSTGRES_DB: migra
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d migra"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [infra]
+
+  kafka:
+    image: ${KAFKA_IMAGE:?set in versions.env}
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka:9092 >/dev/null"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 20s
+    networks: [infra]
+
+  # Temporal CLI dev server: one container, file database on a volume, built-in UI (ADR 0001, section 6).
+  temporal:
+    image: ${TEMPORAL_IMAGE:?set in versions.env}
+    command:
+      - server
+      - start-dev
+      - --ip
+      - 0.0.0.0
+      - --db-filename
+      - /home/temporal/temporal.db
+      - --namespace
+      - migra
+    # Mounted on the home of the image user (uid 1000) so the new volume inherits its ownership.
+    volumes:
+      - temporal-data:/home/temporal
+    ports:
+      - "127.0.0.1:8233:8233"
+    healthcheck:
+      test: ["CMD", "temporal", "operator", "cluster", "health", "--address", "127.0.0.1:7233"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+    networks: [infra]
+
+  # Local git host for demo pull requests. No external side effects (ADR 0005).
+  gitea:
+    image: ${GITEA_IMAGE:?set in versions.env}
+    environment:
+      GITEA__database__DB_TYPE: sqlite3
+      GITEA__security__INSTALL_LOCK: "true"
+      GITEA__server__ROOT_URL: http://127.0.0.1:3001/
+      GITEA__server__HTTP_PORT: "3000"
+      GITEA__service__DISABLE_REGISTRATION: "true"
+    volumes:
+      - gitea-data:/var/lib/gitea
+      - gitea-config:/etc/gitea
+    ports:
+      - "127.0.0.1:3001:3000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/api/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    networks: [infra]
+
+  # The only service the sandbox can reach (ADR 0004). Allowlist and proxying arrive in phase 2.
+  maven-proxy:
+    image: ${REPOSILITE_IMAGE:?set in versions.env}
+    volumes:
+      - reposilite-data:/app/data
+    ports:
+      - "127.0.0.1:8081:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+    networks: [infra, sandbox]
+
+  # OpenTelemetry Collector, Grafana, Tempo, Prometheus and Loki in one development container.
+  observability:
+    image: ${LGTM_IMAGE:?set in versions.env}
+    ports:
+      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:4318:4318"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    networks: [infra]
+
+networks:
+  infra: {}
+  # Internal: no route outside Docker. Sandbox containers join only this network (ADR 0004).
+  sandbox:
+    internal: true
+
+volumes:
+  postgres-data: {}
+  kafka-data: {}
+  temporal-data: {}
+  gitea-data: {}
+  gitea-config: {}
+  reposilite-data: {}
