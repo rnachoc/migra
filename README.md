@@ -1,0 +1,64 @@
+# Migra
+
+**The model proposes, the tests decide.**
+
+Migra is an agent that modernizes legacy Java applications (Java 8, Java EE/javax, Spring 4 with XML, Hibernate 4/5) to Java 25 and Spring Boot 4.2, in small pull requests. Before it opens each pull request, it shows with tests that the behavior did not change.
+
+> **Status: phase 0.** The repository skeleton, the local infrastructure and the sandbox images exist. Migra does not migrate anything yet. There are no results to report, and this README contains no numbers on purpose. See [PROGRESS.md](PROGRESS.md) and [PLAN.md](PLAN.md) (in Spanish).
+
+## The problem
+
+Code agents already write many pull requests. Reviewers do not trust them, for a good reason: an agent says "done" when the build compiles and the tests pass, even if it deleted a test, weakened an assertion, or changed behavior that no test covered.
+
+Migra does not ask the reviewer to trust the agent.
+
+1. Before it touches the code, it builds a safety net: recorded HTTP traffic with declarative normalization, and characterization tests that are kept only if they raise the PIT mutation score.
+2. Deterministic OpenRewrite recipes do the mechanical work. The agent only fixes what the recipes leave broken.
+3. After every step, a deterministic gate written in Java compares the old and the new system and decides: open a pull request, open it with a warning for a named reviewer, retry, escalate to a person, or abort the step.
+4. The agent can never change the safety net. Patches that try to (deleting tests, `@Disabled`, weaker assertions, swallowed exceptions, skipped test modules) are rejected in code and logged as cheat attempts.
+5. Migra never merges. It opens the pull request with the evidence, and a person decides.
+
+Hidden oracle tests, which the agent never sees, measure the number that matters most: how often Migra opened a pull request as green while it actually broke behavior.
+
+## Quick start
+
+Requirements: Docker (with Compose v2) and GNU make. On Windows, run `make` from WSL2 (see [ADR 0003](docs/adr/0003-docker-and-make-are-the-only-prerequisites.md)).
+
+```sh
+make up      # start PostgreSQL, Kafka, Temporal, Gitea, the Maven proxy and Grafana, wait until healthy
+make test    # every test suite, inside containers
+make hooks   # install the gitleaks pre-commit hook
+make down
+```
+
+No API key is needed. Without `ANTHROPIC_API_KEY`, the agent uses a deterministic fake model (recorded trajectories). When results with a real model are published, they will say which model and on which date.
+
+## How it is built
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Eval definitions](docs/EVALS.md), written before anything is measured
+- [Trap catalogue](docs/TRAPS.md) (draft): real behavior changes between Java, Spring and Hibernate versions
+- [Architecture decision records](docs/adr/), starting with [verified facts and pinned versions](docs/adr/0001-verified-facts-and-pinned-versions.md)
+
+## Licence
+
+Migra is licensed under [Apache-2.0](LICENSE).
+
+The OpenRewrite recipe modules that Migra runs (for example `rewrite-migrate-java` and `rewrite-spring`) are **not** Apache-2.0. They are under the Moderne Source Available License. Migra does not include them. They are downloaded from Maven Central when you run Migra on your own machine. See [ADR 0006](docs/adr/0006-dependency-and-licence-policy.md).
+
+## Out of scope
+
+Code that is not Java with Maven (Gradle maybe at the end), frontend migrations (heavy JSP, GWT), databases other than PostgreSQL, real company code, automatic merge, and running in a customer's cloud.
+
+## Limitations
+
+- Nothing is measured yet. Every claim above describes the design, not a result.
+- The synthetic target app is written by the same author as Migra. A separate eval set and real open source targets reduce that bias. They do not remove it.
+- The safety net only covers behavior that a test, a recorded request or an oracle exercises. Uncovered behavior can still change.
+- Container isolation is not a virtual machine.
+
+## Author
+
+Ignacio Rodríguez Caro, backend engineer (Java and Spring Boot) building AI agents. [LinkedIn](https://www.linkedin.com/in/ignaciorodriguezcaro/)
+
+Security issues: see [SECURITY.md](SECURITY.md).
