@@ -4,7 +4,7 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 
 ## Current state
 
-- **Phase 0: done locally, 2026-12-21.** CI not yet confirmed: it runs after the author pushes.
+- **Phase 0: done, 2026-12-21.** CI green on GitHub (run 50804923071: `make test` and gitleaks over the full history).
 - **Next: phase 1** (`prompts/01-brisa-pedidos-generator.md`).
 
 ## Phase 0 (2026-12-21)
@@ -40,7 +40,6 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 
 ### Missing or open
 
-- CI green: not confirmed until the author pushes.
 - Phase 6 must run `rewrite:discover` against the pinned BOM and confirm every recipe name in ADR 0001 (some were inferred from file names).
 - Reposilite runs but is not configured yet as a proxy with an allowlist (phase 2).
 - The sandbox smoke test does not cover escape attempts through the Maven proxy, oracle mounts or the wall-clock limit (phase 2).
