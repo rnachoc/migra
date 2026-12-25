@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # Proves that the sandbox cannot see the hidden oracle store (CLAUDE.md security rules, ADR 0008).
 #   1. sandbox/run.sh refuses a workspace or repository that is inside the store, contains it,
-#      or reaches it through a symlink.
+#      reaches it through a symlink, or injects a mount option through its name.
 #   2. The mounts of a real run have no source inside the store.
 #   3. A search of the whole sandbox filesystem for the variant's canary finds nothing.
 #   4. Positive control: the same search with the store mounted finds the canary, so step 3 can fail.
@@ -37,6 +37,11 @@ link="$data/sandbox/$variant/store-link"
 rm -f "$link" && ln -s "$store/$variant" "$link"
 refused "$link" "$m2" "a symlink into the oracle store"
 rm -f "$link"
+# docker reads "a,source=b" in --mount as a second source, so a comma in a directory name must be refused.
+comma="$data/sandbox/$variant/x,source="
+mkdir -p "$comma$store/$variant"
+refused "$comma$store/$variant" "$m2" "a directory name that injects a mount source"
+rm -rf "$comma"
 
 store_real=$(cd "$store" && pwd -P)
 mounts=$(sh "$run" --dry-run 8 "$workspace" "$m2" true)
@@ -58,4 +63,4 @@ if [ "$failures" -gt 0 ]; then
     echo "oracle isolation test: $failures failure(s)"
     exit 1
 fi
-echo "oracle isolation test: passed (4 refusals, mount check, canary absent, positive control found it)"
+echo "oracle isolation test: passed (5 refusals, mount check, canary absent, positive control found it)"

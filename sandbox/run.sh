@@ -26,6 +26,10 @@ check_mounts() {
     store=$(canonical "$oracle_store")
     for dir in "$workspace" "$m2"; do
         path=$(canonical "$dir")
+        # docker --mount takes comma separated options, so these characters could add another source.
+        case "$path" in
+            *,*|*\"*) echo "refused: $path has a comma or a quote in its name" >&2; exit 66 ;;
+        esac
         case "$path/" in
             "$store"/*) echo "refused: $path is inside the oracle store" >&2; exit 66 ;;
         esac
