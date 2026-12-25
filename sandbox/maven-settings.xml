@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Every Maven request from the sandbox goes to the internal proxy (ADR 0004). No other repository is reachable. -->
+<!-- Every Maven request from the sandbox goes to the internal gate (ADR 0004, ADR 0009). No other repository is reachable. -->
 <settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"
           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
           xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0 https://maven.apache.org/xsd/settings-1.2.0.xsd">
@@ -7,9 +7,9 @@
     <offline>false</offline>
     <mirrors>
         <mirror>
-            <id>migra-maven-proxy</id>
-            <name>Migra internal Maven proxy (Reposilite)</name>
-            <url>http://maven-proxy:8080/releases</url>
+            <id>migra-maven-gate</id>
+            <name>Migra internal Maven gate</name>
+            <url>${env.MIGRA_MAVEN_URL}</url>
             <mirrorOf>*</mirrorOf>
         </mirror>
     </mirrors>

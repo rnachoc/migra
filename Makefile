@@ -25,7 +25,7 @@ SYNTHETIC := synthetic-0
 VARIANTS := dev-0 dev-1 dev-2 eval-0 eval-1 eval-2
 
 .DEFAULT_GOAL := help
-.PHONY: help up down ps gate-dirs test test-core test-agent test-sandbox test-maven-gate maven-allowlist test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock demo eval
+.PHONY: help up down ps gate-dirs test test-core test-agent test-sandbox test-maven-gate test-escape maven-allowlist test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock demo eval
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -45,7 +45,7 @@ down: .env ## Stop the local infrastructure (volumes are kept)
 ps: .env ## Show service status
 	$(COMPOSE) ps
 
-test: test-core test-agent test-sandbox test-maven-gate test-probes test-targets lint-ci ## Run every test suite and check (no infrastructure needed)
+test: test-core test-agent test-sandbox test-maven-gate test-escape test-probes test-targets lint-ci ## Run every test suite and check (no infrastructure needed)
 
 test-core: ## Build and test core (Java 25, Spring Boot)
 	@mkdir -p "$(M2_DIR)"
@@ -65,6 +65,9 @@ test-maven-gate: ## Lint and test the Maven gate (allowlist, step tokens, downlo
 		sh -c "ruff check --no-cache . && ruff format --no-cache --check ."
 	@mkdir -p .data
 	$(SANDBOX_PYTHON) -m unittest discover -s tests
+
+test-escape: .env gate-dirs ## Try to break out of the sandbox: network, gate, filesystem, oracle store, limits
+	sh sandbox/escape-test.sh
 
 maven-allowlist: ## Rebuild sandbox/maven-gate/allowlist.txt from trusted builds (needs network, review the diff)
 	@mkdir -p .data
