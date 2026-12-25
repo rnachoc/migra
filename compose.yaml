@@ -92,20 +92,56 @@ services:
       start_period: 10s
     networks: [infra]
 
-  # The only service the sandbox can reach (ADR 0004). Allowlist and proxying arrive in phase 2.
-  maven-proxy:
-    image: ${REPOSILITE_IMAGE:?set in versions.env}
+  # The only service the sandbox can reach (ADR 0004, ADR 0009): exact allowlist, step tokens, download log.
+  maven-gate:
+    image: ${PYTHON_IMAGE:?set in versions.env}
+    command: ["python", "/gate/gate.py"]
+    user: "${MIGRA_UID:?run through make}:${MIGRA_GID:?run through make}"
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      GATE_PORT: "8080"
+      GATE_ALLOWLISTS: /gate/allowlist.txt:/gate/allowlist-manual.txt
+      GATE_TOKENS_DIR: /tokens
+      GATE_LOG_FILE: /log/downloads.jsonl
+      GATE_UPSTREAM_HOST: maven-proxy
+      GATE_UPSTREAM_PORT: "8080"
     volumes:
-      - reposilite-data:/app/data
-    ports:
-      - "127.0.0.1:8081:8080"
+      - ./sandbox/maven-gate:/gate:ro
+      - ./.data/maven-gate/tokens:/tokens:ro
+      - ./.data/maven-gate/log:/log
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 256
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:8080/"]
-      interval: 10s
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8080/healthz', timeout=3)"]
+      interval: 5s
       timeout: 5s
       retries: 20
+    depends_on:
+      maven-proxy:
+        condition: service_healthy
+    # sandbox/run.sh also connects it to the network of each run. It must not route between them.
+    sysctls:
+      net.ipv4.ip_forward: "0"
+    networks: [maven]
+
+  # Reposilite: cache of Maven Central behind the gate. The only service here that needs the internet.
+  maven-proxy:
+    image: ${REPOSILITE_IMAGE:?set in versions.env}
+    environment:
+      REPOSILITE_OPTS: --shared-configuration=/etc/migra/shared-configuration.json
+    volumes:
+      - reposilite-data:/app/data
+      - ./sandbox/maven-proxy/shared-configuration.json:/etc/migra/shared-configuration.json:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
       start_period: 15s
-    networks: [infra, sandbox]
+    networks: [maven, egress]
 
   # OpenTelemetry Collector, Grafana, Tempo, Prometheus and Loki in one development container.
   observability:
@@ -124,9 +160,14 @@ services:
 
 networks:
   infra: {}
-  # Internal: no route outside Docker. Sandbox containers join only this network (ADR 0004).
-  sandbox:
+  # Gate to Reposilite. Neither of them is on infra, so there is no path from a sandbox to it. Internal: no
+  # route outside Docker. Isolated: the host has no address on it, so no port of the host answers (Docker 28).
+  # Sandboxes are not here: sandbox/run.sh gives each run a network of its own with the gate (ADR 0009).
+  maven:
     internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+  egress: {}
 
 volumes:
   postgres-data: {}

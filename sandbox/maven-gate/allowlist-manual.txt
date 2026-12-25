@@ -1,0 +1,2 @@
+# Artifacts a person added by hand, one group:artifact:version[:classifier] per line.
+# Say why in a comment above each block. The generated list is allowlist.txt (make maven-allowlist).

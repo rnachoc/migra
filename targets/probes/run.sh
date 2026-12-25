@@ -6,7 +6,7 @@ set -eu
 repo_root=$(cd "$(dirname "$0")/../.." && pwd)
 probes="$repo_root/targets/probes"
 side=${1:-all}
-m2="$repo_root/.data/m2"
+m2=${PROBES_M2:-$repo_root/.data/m2}
 run_id="migra-probes-$$"
 network="$run_id"
 db="$run_id-pg"

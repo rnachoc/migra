@@ -1,0 +1,19 @@
+{
+  "maven": {
+    "repositories": [
+      {
+        "id": "releases",
+        "visibility": "PUBLIC",
+        "redeployment": false,
+        "proxied": [
+          {
+            "reference": "https://repo1.maven.org/maven2",
+            "store": true,
+            "allowedGroups": [],
+            "allowedExtensions": [".jar", ".pom", ".md5", ".sha1", ".sha256", ".sha512"]
+          }
+        ]
+      }
+    ]
+  }
+}

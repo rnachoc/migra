@@ -1,0 +1,6 @@
+# Same rules as targets/ruff.toml, for the Python helpers of the sandbox.
+line-length = 120
+target-version = "py313"
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
