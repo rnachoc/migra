@@ -65,6 +65,7 @@ class DataTrapsTest {
         Snippets.Result r = Snippets.compile(Snippets.JAKARTA, "T08Flag");
         assertFalse(r.ok());
         assertTrue(r.toString().contains("cannot find symbol"), r::toString);
+        assertTrue(r.toString().contains("method type()"), r::toString);
     }
 
     @Test

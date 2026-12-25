@@ -46,5 +46,7 @@ class LibraryTrapsTest {
     void trap18_javaTimeWeekDependsOnTheLocale() {
         DateTimeFormatter naive = DateTimeFormatter.ofPattern("YYYY-'W'ww", Locale.US);
         assertEquals("2027-W01", naive.format(LocalDate.of(2027, 1, 1)));
+        DateTimeFormatter france = DateTimeFormatter.ofPattern("YYYY-'W'ww", Locale.FRANCE);
+        assertEquals("2026-W53", france.format(LocalDate.of(2027, 1, 1)));
     }
 }
