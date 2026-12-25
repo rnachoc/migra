@@ -5,7 +5,8 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 ## Current state
 
 - **Phase 0: done, 2026-12-21.** CI green on GitHub (run 50804923071: `make test` and gitleaks over the full history).
-- **Next: phase 1** (`prompts/01-brisa-pedidos-generator.md`).
+- **Phase 1: done, 2026-12-25.** Local commits only, not pushed, so CI has not run on it yet.
+- **Next: phase 2** (`prompts/02-sandbox-and-tool-server.md`).
 
 ## Phase 0 (2026-12-21)
 
@@ -50,3 +51,40 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 
 - Calling WSL from a non-interactive shell can fail on the Docker credential helper when pulling a new image ("error getting credentials"). Pulling the pinned images once from Windows, or from an interactive WSL terminal, avoids it.
 - Mockito self-attach blocked the core integration test for about 90 s inside the container. Fixed by loading Mockito as a Java agent in surefire and failsafe.
+
+## Phase 1 (2026-12-21 to 2026-12-25)
+
+### Done
+
+- Trap catalogue verified (`docs/TRAPS.md`, `targets/catalogue/traps.json`): 18 traps kept, each with an official source and a reproduction. Traps 1 to 18 (without 15) are reproduced by probes on JDK 8 and JDK 25 (`targets/probes`). Trap 19 is reproduced by generator tests.
+- Removed traps:
+  - Trap 15 (renamed Spring Boot 3 properties). Brisa Pedidos is not a Spring Boot app, so the trap cannot be planted and has no oracle.
+  - The second half of trap 16 (authorization on all dispatcher types). It was not reproduced. The `WebSecurityConfigurerAdapter` half stays.
+- Seeded generator (`targets/generator`, Python standard library only): dev set with seed 42, eval set with seed 1337 and its own injection wording, three variants each, plus a synthetic variant with every trap.
+- Hidden oracles and manifests in `.data/oracle-store`, run by `targets/oracle-run.sh` outside the sandbox.
+- `sandbox/run.sh` refuses to mount the oracle store. `sandbox/oracle-isolation-test.sh` proves the sandbox cannot read it, with a positive control.
+- `make targets`, `make test-targets` (part of `make test`) and `make targets-check`.
+- ADR 0008. ADR 0001 now lists the legacy versions and corrects the Hibernate version managed by Boot 4.2.1 to 7.4.18.Final.
+- Java, Python and security reviews: no critical findings. The high findings were fixed. The final diff review found one more: a comma in a directory name could add a second mount source to `sandbox/run.sh`. Fixed, with a test that failed before the fix. The medium findings that were not fixed are limitations in ADR 0008.
+
+### Measured (same machine as phase 0, one run each, not averages)
+
+- Generated size: dev 8.9, 9.3 and 9.5 KLOC; eval 8.4, 8.5 and 9.4 KLOC (Java lines without blanks and comments, tests included).
+- `make targets` twice gives identical bytes. Two checkouts on different file systems also give identical bytes.
+- Every variant builds and passes its own tests on JDK 8, with network and then offline in the sandbox image.
+- Oracles against the legacy builds: synthetic 20/20, dev 15/15, 9/9 and 18/18, eval 13/13, 16/16 and 11/11.
+- Probes: 17 tests on JDK 8 and 18 on JDK 25. Generator: 30 tests. Line coverage with the standard library `trace` module: 92 to 100% per generator module, except `cli.py` (63%, its entry point runs in a subprocess the tool does not see) and the oracle runner (50%, its HTTP half is only exercised by the real oracle run).
+- `make test`: 94 s in a clone on the WSL file system, 8 min 37 s in the working copy under `/mnt/c`, both with the Docker images already built. The Maven cache of the clone did not have the app's dependencies yet. `make targets-check`: 3 min in the clone.
+- `make test` passes on each phase 1 commit: the first one in the working copy, the others in a clean clone.
+
+### Missing or open
+
+- Only one oracle has been seen to fail when it should: starting the synthetic app with `-Dfile.encoding=UTF-8` fails trap 9 and nothing else (checked by hand). For the other traps, the probes show the behavior change on snippets and not on the app. Phase 6 is the first chance to check them on a wrong migration.
+- Traps 8 and 18 use a naive rewrite written by us on the modern side. Phase 6 compares them with real recipe output.
+- Phase 2 must start every agent sandbox through `sandbox/run.sh`, and keep the workspace under a directory the agent cannot write (ADR 0008).
+- The oracle templates and the eval wording are in this repository, so they are hidden from the sandbox and not from the world.
+
+### Known problems
+
+- The working copy under `/mnt/c` is slow for these builds. A clone inside the WSL file system is about five times faster.
+- Do not edit a shell script while it runs. `sh` reads it as it goes, and one `targets-check` run failed that way.

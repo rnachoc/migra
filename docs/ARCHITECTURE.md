@@ -1,6 +1,6 @@
 # Architecture
 
-Status: phase 0. Most of this document describes the target design. The section "What exists today" says what is built.
+Status: phase 1. Most of this document describes the target design. The section "What exists today" says what is built.
 
 ## The idea in one paragraph
 
@@ -16,7 +16,7 @@ Before Migra changes any code, it builds a safety net around the legacy applicat
 | `shadow/` | Java | Proxy that mirrors traffic to the old and new version, compares responses, publishes divergences to Kafka | 11 |
 | `agent/` | Python 3.13 | Claude Agent SDK with Migra tools only (built-in tools disabled), plus the deterministic fake model | skeleton in 0, real in 8 |
 | `sandbox/` | Docker | One image per JDK (8, 11, 17, 21, 25) and the sandbox tool server | images in 0, tools in 2 |
-| `targets/` | Java | Seeded generator of the synthetic "Brisa Pedidos" app with traps and oracles; scripts for open source targets | 1 |
+| `targets/` | Python (generator), Java (generated app, trap probes) | Seeded generator of the synthetic "Brisa Pedidos" app with traps and oracles; scripts for open source targets | 1 |
 | `console/` | Angular | Runs, plan DAG, evidence, side-by-side behavior diffs, approval queue, agent traces | 10 |
 | `mcp/` | Python | Read-only MCP server: "how is the migration going", "which steps are blocked and why" | 14 |
 | `evals/` | mixed | Benchmark runner, ablations, reports | 12 |
@@ -59,16 +59,18 @@ plan DAG node
 
 The `sandbox` network is `internal: true`: it has no route outside Docker. Only `maven-proxy` joins both networks.
 
-## What exists today (phase 0)
+## What exists today (phase 1)
 
 - `core`: Spring Boot 4.2.1 on Java 25 with `GET /api/v1/status` and the actuator health endpoint, one unit test and one HTTP integration test.
 - `agent`: the deterministic fake model that replays recorded proposals and returns nothing when nothing was recorded, with tests.
 - `sandbox`: images for JDK 8, 11, 17, 21 and 25 and a smoke test that checks version, compilation, non-root user, read-only root and no network.
 - `compose.yaml` with all six services healthy under `make up`.
 - CI: gitleaks over the full history and `make test`.
+- `targets`: the trap catalogue (`targets/catalogue/traps.json`, 18 traps kept, 1 removed) with probes that reproduce each trap on JDK 8 and JDK 25 against PostgreSQL; the seeded Brisa Pedidos generator (dev and eval sets, three variants each); black-box oracles in `.data/oracle-store`, run outside the sandbox (ADR 0008).
+- `sandbox/run.sh`: the launcher that mounts only a workspace and a Maven repository copy and refuses the oracle store, with an isolation test.
 
 ## Limitations
 
-- Everything after phase 0 in this document is design, not code. It will change as phases land, and the ADRs record why.
+- Everything after phase 1 in this document is design, not code. It will change as phases land, and the ADRs record why.
 - The Temporal dev server stores its state in a single file. It is fine for a local demo and not a production setup.
 - Container isolation is not a virtual machine (ADR 0004).
