@@ -15,7 +15,7 @@ The machine-readable pins live in [`versions.env`](../../versions.env). This ADR
 | Spring Boot 4.0 OSS end | 2026-12-31 | https://endoflife.date/spring-boot |
 | Spring Boot 3.5 OSS end | 2026-06-30 (already ended) | https://endoflife.date/spring-boot |
 | Boot 4.2 requirements | Spring Framework 7.1+, Java 17 to 27 | https://docs.spring.io/spring-boot/system-requirements.html |
-| Hibernate ORM managed by Boot 4.2.1 | 7.4.15.Final (latest 7.4 is 7.4.18.Final) | https://docs.spring.io/spring-boot/system-requirements.html, https://hibernate.org/orm/releases/ |
+| Hibernate ORM managed by Boot 4.2.1 | 7.4.18.Final, read from the spring-boot-dependencies 4.2.1 POM (`hibernate.version`) resolved in phase 1. An earlier reading of 7.4.15.Final was wrong | https://docs.spring.io/spring-boot/system-requirements.html, https://hibernate.org/orm/releases/ |
 
 **Decision: the final target is Java 25 + Spring Boot 4.2.x (Spring Framework 7.1, Hibernate 7.4).**
 
@@ -107,6 +107,29 @@ Exact tags and digests are in `versions.env`. Notes from verification:
 - Maven images: `maven:3.9.16-eclipse-temurin-<N>-noble`. Maven 3.10.3 exists, but we stay on 3.9.x because it supports a Java 8 runtime. The 3.9.16 tags are not rebuilt since early October 2026, so their Temurin patch level is older than the plain `eclipse-temurin` images.
 - PostgreSQL: 18.7. PostgreSQL 19.0 exists, but we pick the previous major until the tools we use document support for 19.
 - Digests were read from the Docker Hub API (`/v2/repositories/<ns>/<repo>/tags`) and from the `docker-content-digest` header for ghcr.io.
+
+## 7. Legacy versions for Brisa Pedidos (phase 1)
+
+The synthetic legacy app (`targets/generator`, ADR 0008) and the legacy trap probes build with these exact versions. Each was read from Maven Central metadata on 2026-12-21.
+
+| Library | Version | Note |
+|---|---|---|
+| Spring Framework | 4.3.30.RELEASE | |
+| Spring Security | 4.2.20.RELEASE | the line that pairs with Spring 4.3 |
+| Hibernate ORM | 5.2.18.Final | still `javax.persistence` |
+| Jackson | 2.9.10.8 | |
+| Jetty (embedded) | 9.4.58.v20250814 | Servlet 3.1, runs on Java 8 |
+| Quartz | 2.3.2 | c3p0, mchange-commons and HikariCP-java7 excluded (not used) |
+| log4j | 1.2.17 | end of life, deliberate in a legacy app |
+| commons-lang | 2.6 | |
+| Joda-Time | 2.15.2 | |
+| PostgreSQL JDBC | 42.7.15 | runs on Java 8 |
+| H2 | 1.4.200 | the app's own tests only |
+| JUnit | 4.13.2 | |
+| javax.servlet-api | 3.1.0 | |
+| Maven plugins | compiler 3.14.0, surefire 3.5.4, jar 3.4.2, resources 3.3.1, install 3.1.4, clean 3.4.1, dependency 3.8.1 | run on Java 8 |
+
+The modern probe side uses the Spring Boot 4.2.1 BOM (Spring Framework 7.1.1, Spring Security 7.2.1, Hibernate 7.4.18.Final), commons-lang3 3.21.0, H2 2.5.252, JUnit Jupiter 6.1.3 and jakarta.servlet-api 6.1.0.
 
 ## Limitations
 
