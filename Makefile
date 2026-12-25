@@ -12,9 +12,13 @@ AS_USER := --user $(shell id -u):$(shell id -g) -e HOME=/tmp
 # Lets git inside tool containers read a repo owned by another uid (bind mount).
 GIT_SAFE := -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo
 AGENT_BUILD_ARGS := --build-arg PYTHON_IMAGE=$(PYTHON_IMAGE) --build-arg UV_IMAGE=$(UV_IMAGE)
+# The generator is Python standard library only; it reads the repo and writes only under .data/.
+GEN := docker run --rm $(AS_USER) -e PYTHONDONTWRITEBYTECODE=1 -v "$(CURDIR):/repo:ro" -v "$(CURDIR)/.data:/data" \
+	-w /repo/targets/generator $(PYTHON_IMAGE) python -m
+GEN_ROOTS := --targets /data/targets --oracles /data/oracle-store
 
 .DEFAULT_GOAL := help
-.PHONY: help up down ps test test-core test-agent test-sandbox test-probes lint-ci secrets-scan hooks agent-lock demo eval
+.PHONY: help up down ps test test-core test-agent test-sandbox test-probes test-targets targets lint-ci secrets-scan hooks agent-lock demo eval
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -31,7 +35,7 @@ down: .env ## Stop the local infrastructure (volumes are kept)
 ps: .env ## Show service status
 	$(COMPOSE) ps
 
-test: test-core test-agent test-sandbox test-probes lint-ci ## Run every test suite and check (no infrastructure needed)
+test: test-core test-agent test-sandbox test-probes test-targets lint-ci ## Run every test suite and check (no infrastructure needed)
 
 test-core: ## Build and test core (Java 25, Spring Boot)
 	@mkdir -p "$(M2_DIR)"
@@ -47,6 +51,17 @@ test-sandbox: ## Build the sandbox images and run the smoke test for every JDK
 
 test-probes: ## Reproduce every trap: legacy side on JDK 8, target side on JDK 25 (throwaway PostgreSQL)
 	sh targets/probes/run.sh all
+
+targets: ## Generate the dev (seed 42) and eval (seed 1337) sets into .data/targets, oracles into .data/oracle-store
+	@mkdir -p .data
+	$(GEN) brisa_gen $(GEN_ROOTS) --sets dev,eval
+
+test-targets: ## Lint and test the target generator
+	docker build -q --target test -t migra-agent-test $(AGENT_BUILD_ARGS) agent >/dev/null
+	docker run --rm -v "$(CURDIR)/targets:/targets:ro" -w /targets migra-agent-test \
+		sh -c "ruff check --no-cache . && ruff format --no-cache --check ."
+	@mkdir -p .data
+	$(GEN) unittest discover -s tests -t .
 
 lint-ci: ## Lint the GitHub Actions workflows
 	docker run --rm -v "$(CURDIR):/repo" -w /repo $(ACTIONLINT_IMAGE) -color

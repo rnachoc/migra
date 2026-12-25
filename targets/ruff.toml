@@ -1,0 +1,11 @@
+# Same rules as agent/pyproject.toml, for the generator and the oracle runner.
+line-length = 120
+target-version = "py313"
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[lint.per-file-ignores]
+# These modules hold Java, XML and SQL templates; their lines follow the generated code, not Python style.
+"generator/brisa_gen/app.py" = ["E501"]
+"generator/brisa_gen/java_*.py" = ["E501"]
