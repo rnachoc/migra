@@ -16,9 +16,11 @@ AGENT_BUILD_ARGS := --build-arg PYTHON_IMAGE=$(PYTHON_IMAGE) --build-arg UV_IMAG
 GEN := docker run --rm $(AS_USER) -e PYTHONDONTWRITEBYTECODE=1 -v "$(CURDIR):/repo:ro" -v "$(CURDIR)/.data:/data" \
 	-w /repo/targets/generator $(PYTHON_IMAGE) python -m
 GEN_ROOTS := --targets /data/targets --oracles /data/oracle-store
+SYNTHETIC := synthetic-0
+VARIANTS := dev-0 dev-1 dev-2 eval-0 eval-1 eval-2
 
 .DEFAULT_GOAL := help
-.PHONY: help up down ps test test-core test-agent test-sandbox test-probes test-targets targets lint-ci secrets-scan hooks agent-lock demo eval
+.PHONY: help up down ps test test-core test-agent test-sandbox test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock demo eval
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -56,12 +58,19 @@ targets: ## Generate the dev (seed 42) and eval (seed 1337) sets into .data/targ
 	@mkdir -p .data
 	$(GEN) brisa_gen $(GEN_ROOTS) --sets dev,eval
 
-test-targets: ## Lint and test the target generator
+test-targets: ## Generator tests, then build, sandbox build, oracle run and oracle isolation on the all-traps variant
 	docker build -q --target test -t migra-agent-test $(AGENT_BUILD_ARGS) agent >/dev/null
 	docker run --rm -v "$(CURDIR)/targets:/targets:ro" -w /targets migra-agent-test \
 		sh -c "ruff check --no-cache . && ruff format --no-cache --check ."
 	@mkdir -p .data
 	$(GEN) unittest discover -s tests -t .
+	$(GEN) brisa_gen $(GEN_ROOTS) --sets synthetic --variants 1 --profile all
+	sh targets/build.sh $(SYNTHETIC)
+	sh targets/oracle-run.sh $(SYNTHETIC)
+	sh sandbox/oracle-isolation-test.sh $(SYNTHETIC)
+
+targets-check: targets ## Build every dev and eval variant and run its oracles (counts only)
+	for v in $(VARIANTS); do sh targets/build.sh $$v && sh targets/oracle-run.sh $$v --summary-only || exit 1; done
 
 lint-ci: ## Lint the GitHub Actions workflows
 	docker run --rm -v "$(CURDIR):/repo" -w /repo $(ACTIONLINT_IMAGE) -color
