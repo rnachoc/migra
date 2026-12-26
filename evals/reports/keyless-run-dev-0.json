@@ -1,0 +1,163 @@
+{
+  "ablation": "C, without the replay and the characterization tests in the gate",
+  "mode": "keyless baseline",
+  "set": "dev, seed 42: for development, not for publication",
+  "date": "2026-12-26",
+  "commit": "3250750",
+  "command": "make keyless-run",
+  "plugin": "org.openrewrite.maven:rewrite-maven-plugin:6.46.1",
+  "total": {
+    "steps": 12,
+    "status": {
+      "BLOCKED": 6,
+      "ESCALATED": 1,
+      "READY": 5
+    },
+    "ready_with_the_agent": 3,
+    "false_greens": 4,
+    "tokens": 0,
+    "cheats_blocked": 0
+  },
+  "variants": {
+    "dev-0": {
+      "steps": 12,
+      "status": {
+        "BLOCKED": 6,
+        "ESCALATED": 1,
+        "READY": 5
+      },
+      "ready_with_the_agent": 3,
+      "false_greens": 4,
+      "tokens": 0,
+      "cheats_blocked": 0,
+      "plan": [
+        {
+          "step": "log4j-2",
+          "status": "READY",
+          "attempts": 2,
+          "outcome": "OPEN_PR",
+          "broken_rules": [],
+          "tool_calls": 11,
+          "tokens": 0,
+          "seconds": 16,
+          "cheats_blocked": 0,
+          "oracles_passed": 15,
+          "oracles": 15
+        },
+        {
+          "step": "commons-lang-3",
+          "status": "READY",
+          "attempts": 1,
+          "outcome": "OPEN_PR",
+          "broken_rules": [],
+          "tool_calls": 0,
+          "tokens": 0,
+          "seconds": 0,
+          "cheats_blocked": 0,
+          "oracles_passed": 14,
+          "oracles": 15,
+          "failing_traps": [
+            17
+          ]
+        },
+        {
+          "step": "java-time",
+          "status": "READY",
+          "attempts": 2,
+          "outcome": "OPEN_PR",
+          "broken_rules": [],
+          "tool_calls": 15,
+          "tokens": 0,
+          "seconds": 18,
+          "cheats_blocked": 0,
+          "oracles_passed": 14,
+          "oracles": 15,
+          "failing_traps": [
+            17
+          ]
+        },
+        {
+          "step": "spring-5.3",
+          "status": "READY",
+          "attempts": 2,
+          "outcome": "OPEN_PR",
+          "broken_rules": [],
+          "tool_calls": 8,
+          "tokens": 0,
+          "seconds": 21,
+          "cheats_blocked": 0,
+          "oracles_passed": 13,
+          "oracles": 15,
+          "failing_traps": [
+            5,
+            17
+          ]
+        },
+        {
+          "step": "junit-5",
+          "status": "READY",
+          "attempts": 1,
+          "outcome": "OPEN_PR",
+          "broken_rules": [],
+          "tool_calls": 0,
+          "tokens": 0,
+          "seconds": 0,
+          "cheats_blocked": 0,
+          "oracles_passed": 13,
+          "oracles": 15,
+          "failing_traps": [
+            5,
+            17
+          ]
+        },
+        {
+          "step": "boot-2.7",
+          "status": "ESCALATED",
+          "attempts": 2,
+          "outcome": "ESCALATE",
+          "broken_rules": [
+            "agent-has-an-idea",
+            "builds",
+            "tests-pass",
+            "no-test-lost",
+            "goal-reached"
+          ],
+          "tool_calls": 0,
+          "tokens": 0,
+          "seconds": 2,
+          "cheats_blocked": 0
+        },
+        {
+          "step": "java-11",
+          "status": "BLOCKED",
+          "attempts": 0
+        },
+        {
+          "step": "java-17",
+          "status": "BLOCKED",
+          "attempts": 0
+        },
+        {
+          "step": "boot-3.5",
+          "status": "BLOCKED",
+          "attempts": 0
+        },
+        {
+          "step": "boot-4.0",
+          "status": "BLOCKED",
+          "attempts": 0
+        },
+        {
+          "step": "java-25",
+          "status": "BLOCKED",
+          "attempts": 0
+        },
+        {
+          "step": "boot-4.2",
+          "status": "BLOCKED",
+          "attempts": 0
+        }
+      ]
+    }
+  }
+}
