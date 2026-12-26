@@ -24,7 +24,7 @@ import java.util.stream.Stream;
 
 /**
  * The entry point: records the HTTP traffic of the legacy application, checks that it is repeatable, and compares a new
- * version with it.
+ * version with it. The commands for the characterization tests are in {@link CharacterizationCommands}.
  *
  * <pre>
  * explore  --classes DIRS --base-url URL --ready PATH [--users FILE] [--requests FILE] --recording OUT --coverage OUT
@@ -64,6 +64,7 @@ public final class VerifierApplication {
                 case "replay" -> replay(options, out);
                 case "baseline" -> baseline(options, out);
                 case "compare" -> compare(options, out);
+                case "passed", "select", "score" -> CharacterizationCommands.run(arguments[0], options, out);
                 default -> throw new VerifierException("unknown command: " + arguments[0]);
             };
         } catch (VerifierException e) {
@@ -80,7 +81,7 @@ public final class VerifierApplication {
     /** Reads {@code --name value} pairs. */
     private static Map<String, String> options(String[] arguments) {
         if (arguments.length % 2 != 1) {
-            throw new VerifierException("usage: explore|replay|baseline|compare --name value ...");
+            throw new VerifierException("usage: explore|replay|baseline|compare|passed|select|score --name value ...");
         }
         Map<String, String> options = new TreeMap<>();
         for (int i = 1; i < arguments.length; i += 2) {
@@ -92,7 +93,7 @@ public final class VerifierApplication {
     }
 
     /** Returns an option that has to be there. */
-    private static String required(Map<String, String> options, String name) {
+    static String required(Map<String, String> options, String name) {
         String value = options.get(name);
         if (value == null) {
             throw new VerifierException("the option --" + name + " is missing");
@@ -101,7 +102,7 @@ public final class VerifierApplication {
     }
 
     /** Returns an option that is a list of files. */
-    private static List<Path> paths(Map<String, String> options, String name) {
+    static List<Path> paths(Map<String, String> options, String name) {
         return Stream.of(required(options, name).split(",")).map(Path::of).toList();
     }
 

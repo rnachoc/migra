@@ -1,6 +1,6 @@
 # Architecture
 
-Status: phase 4. Most of this document describes the target design. The section "What exists today" says what is built.
+Status: phase 5. Most of this document describes the target design. The section "What exists today" says what is built.
 
 ## The idea in one paragraph
 
@@ -13,6 +13,7 @@ Before Migra changes any code, it builds a safety net around the legacy applicat
 | `core/` | Java 25, Spring Boot 4.2 | API, migration workflow (Temporal), declarative gate, hash-chained audit log, PR service, Kafka events through a transactional outbox, API-key roles | skeleton in 0, real in 7 |
 | `rewrite-worker/` | Java | Analyzer (inventory, risks, plan DAG) and OpenRewrite recipe runner | analyzer in 3, recipes in 6 |
 | `verifier/` | Java | Test runs, PIT, differential replay, OSV-Scanner, performance budget, cheat checks | 4, 5, 9 |
+| `observer/` | Java 8 | Runs in the JVM of the legacy application and proposes characterization tests without a model | 5 |
 | `shadow/` | Java | Proxy that mirrors traffic to the old and new version, compares responses, publishes divergences to Kafka | 11 |
 | `agent/` | Python 3.13 | Claude Agent SDK with Migra tools only (built-in tools disabled), plus the deterministic fake model | skeleton in 0, real in 8 |
 | `sandbox/` | Docker, shell, Python, Java 25 | One image per JDK (8, 11, 17, 21, 25), the launcher, the Maven gate and the sandbox tool server | images in 0, the rest in 2 |
@@ -66,7 +67,7 @@ sandbox of a run ── network of that run ── maven-gate ── maven ─�
 
 The network of a run and `maven` are internal and isolated: no route outside Docker, and no address of the host. `infra` holds the other services and touches none of these.
 
-## What exists today (phase 4)
+## What exists today (phase 5)
 
 - `core`: Spring Boot 4.2.1 on Java 25 with `GET /api/v1/status` and the actuator health endpoint, one unit test and one HTTP integration test.
 - `agent`: the deterministic fake model that replays recorded proposals and returns nothing when nothing was recorded, with tests.
@@ -79,9 +80,10 @@ The network of a run and `maven` are internal and isolated: no route outside Doc
 - `sandbox/tool-server`: the seven tools of the agent over MCP (stdio), with protected paths and the cheat checks, started by `sandbox/tool-server.sh`. Nothing calls it yet: the agent arrives in phase 8.
 - `rewrite-worker`: the analyzer (ADR 0011). `rewrite-worker/analyze.sh` builds a copy of a legacy application on JDK 8, reads its class files, libraries and configuration on JDK 25, asks OSV-Scanner for known vulnerabilities, and writes `inventory.json` and `plan.json`. None of the three has network. Golden files over the dev variants, petclinic and jpetstore check it. Nothing runs the plan yet: that is phase 7.
 - `verifier`: the replay of recorded traffic (ADR 0012). `verifier/replay.sh` uses a legacy application over HTTP, records every answer, checks that it is repeatable, and compares another version with the recording. Nothing has been migrated yet, so its test simulates the changes.
+- `observer` and the filters in `verifier`: the characterization tests (ADR 0013). `verifier/characterize.sh` proposes test classes for a legacy application, and keeps the ones that compile, pass three times and raise the mutation score of PIT. The measured scores of the dev variants are in `evals/reports/mutation-score-dev.json`.
 
 ## Limitations
 
-- Everything after phase 4 in this document is design, not code. It will change as phases land, and the ADRs record why.
+- Everything after phase 5 in this document is design, not code. It will change as phases land, and the ADRs record why.
 - The Temporal dev server stores its state in a single file. It is fine for a local demo and not a production setup.
 - Container isolation is not a virtual machine (ADR 0004).

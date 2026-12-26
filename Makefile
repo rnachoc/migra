@@ -25,7 +25,7 @@ SYNTHETIC := synthetic-0
 VARIANTS := dev-0 dev-1 dev-2 eval-0 eval-1 eval-2
 
 .DEFAULT_GOAL := help
-.PHONY: help up down ps gate-dirs test test-core test-agent test-sandbox test-maven-gate test-escape tool-server test-tool-server maven-allowlist analyzer osv-database targets-golden test-analyzer analyzer-golden verifier test-verifier synthetic-build test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock demo eval
+.PHONY: help up down ps gate-dirs test test-core test-agent test-sandbox test-maven-gate test-escape tool-server test-tool-server maven-allowlist analyzer osv-database targets-golden test-analyzer analyzer-golden verifier test-verifier observer test-characterization characterization-report synthetic-build test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock demo eval
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -45,7 +45,7 @@ down: .env ## Stop the local infrastructure (volumes are kept)
 ps: .env ## Show service status
 	$(COMPOSE) ps
 
-test: test-core test-agent test-sandbox test-maven-gate test-escape test-tool-server test-analyzer test-probes test-targets test-verifier lint-ci ## Run every test suite and check (no infrastructure needed)
+test: test-core test-agent test-sandbox test-maven-gate test-escape test-tool-server test-analyzer test-probes test-targets test-verifier test-characterization lint-ci ## Run every test suite and check (no infrastructure needed)
 
 test-core: ## Build and test core (Java 25, Spring Boot)
 	@mkdir -p "$(M2_DIR)"
@@ -124,6 +124,19 @@ synthetic-build: ## Generate and build the all-traps variant, with network and i
 
 test-verifier: verifier synthetic-build ## Verifier unit tests, then a recording, its replays and two simulated upgrades
 	sh verifier/replay-test.sh $(SYNTHETIC)
+
+observer: ## Build the observer, which proposes characterization tests, and run its unit tests on JDK 8
+	@mkdir -p "$(M2_DIR)"
+	docker run --rm $(AS_USER) -v "$(CURDIR)/observer:/workspace" -v "$(M2_DIR):/m2" -w /workspace $(MAVEN_JDK8_IMAGE) \
+		mvn -B -ntp -Dmaven.repo.local=/m2 verify
+
+test-characterization: observer verifier synthetic-build ## Observer unit tests, then the filters on one package, with tests that must not get in
+	sh verifier/characterize-test.sh $(SYNTHETIC)
+
+characterization-report: observer verifier ## Measure the mutation score of the dev variants before and after the safety net (about 10 minutes)
+	@mkdir -p .data
+	$(GEN) brisa_gen $(GEN_ROOTS) --sets dev
+	sh verifier/characterization-report.sh $(filter dev-%,$(VARIANTS))
 
 test-probes: ## Reproduce every trap: legacy side on JDK 8, target side on JDK 25 (throwaway PostgreSQL)
 	sh targets/probes/run.sh all
