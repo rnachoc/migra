@@ -9,9 +9,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  # Only cancel superseded pull request runs. Every push to main is scanned to the end.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Only a pull request cancels its earlier runs. Each push to main has a group of its own, because GitHub also cancels a
+  # run that waits in the same group, and every push is checked to the end.
+  group: ci-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   secrets:
