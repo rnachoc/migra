@@ -45,11 +45,11 @@ class RecipeCommandsTest {
                 assertThrows(AnalysisException.class, () -> run("recipes", "boot-9")).getMessage());
     }
 
-    /** A plan becomes one line per step. */
+    /** A plan becomes one line per step. No JDK older than 8 builds one. */
     @Test
     void printsSteps() throws IOException {
         Path plan = Sources.write(directory, "plan.json", """
-                {"steps":[{"id":"log4j-2","java_before":8,"java_after":8,"depends_on":[]},
+                {"steps":[{"id":"log4j-2","java_before":6,"java_after":7,"depends_on":[]},
                 {"id":"java-11","java_before":8,"java_after":11,"depends_on":[{"step":"spring-5.3"},{"step":"boot-2.7"}]}]}
                 """);
 

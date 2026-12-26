@@ -36,6 +36,9 @@ final class RecipeCommands {
                    take-changes <step> <java> <workspace> <changed-copy> <output-of-the-run> <report-file>
                    task <step> <java> <task-file> [<app-dir> <maven-repository>]""";
     private static final String NONE = "-";
+
+    /** The sandbox has no older JDK. */
+    private static final int OLDEST_JDK = 8;
     private static final Advisories NO_ADVISORIES = new Advisories("", Map.of(), List.of());
 
     private final String buildRoot;
@@ -74,7 +77,10 @@ final class RecipeCommands {
         }
     }
 
-    /** Prints the steps of a plan: name, Java before, Java after and the steps it depends on, or a dash. */
+    /**
+     * Prints the steps of a plan: name, Java before, Java after and the steps it depends on, or a dash. These are the JDKs
+     * that build the step, so an application for Java 6 or 7 has the oldest one of the sandbox.
+     */
     private void steps(Path plan) {
         JsonNode json;
         try {
@@ -85,9 +91,14 @@ final class RecipeCommands {
         for (JsonNode planned : json.path("steps")) {
             List<String> before = new ArrayList<>();
             planned.path("depends_on").forEach(edge -> before.add(step(edge.path("step").asString()).id()));
-            out.println(step(planned.path("id").asString()).id() + " " + planned.path("java_before").asInt() + " "
-                    + planned.path("java_after").asInt() + " " + (before.isEmpty() ? NONE : String.join(",", before)));
+            out.println(step(planned.path("id").asString()).id() + " " + jdk(planned, "java_before") + " "
+                    + jdk(planned, "java_after") + " " + (before.isEmpty() ? NONE : String.join(",", before)));
         }
+    }
+
+    /** Returns the JDK that builds the code of a step at one of its ends. */
+    private static int jdk(JsonNode planned, String end) {
+        return Math.max(OLDEST_JDK, planned.path(end).asInt());
     }
 
     /** Takes what the recipes changed into the workspace of a step, and writes the report about it. */

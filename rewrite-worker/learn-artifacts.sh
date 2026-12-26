@@ -1,7 +1,8 @@
 #!/usr/bin/env sh
 # Finds out which artifacts the recipes and the builds after them need, for the Maven allowlist (ADR 0014).
-# It runs every step of the plan of a generated application, one after the other, with a throwaway Reposilite that lets
-# everything through and keeps a copy. So it must only run on code of the generator and never on code of an agent.
+# It runs every step of the plan of a generated application, or of an open source target at its pinned commit. The steps
+# run one after the other, with a throwaway Reposilite that lets everything through and keeps a copy. So it must only run
+# on code of these two kinds and never on code of an agent.
 # Author: Ignacio Rodriguez Caro
 # Usage: rewrite-worker/learn-artifacts.sh <app-dir> <plan-file> <new-repository-dir>   (through make maven-allowlist)
 set -eu
@@ -57,18 +58,20 @@ cp "$plan" "$work/plan.json"
 worker -v "$work/plan.json:/plan.json:ro" -- steps /plan.json >"$work/steps"
 while read -r step java_before java_after _; do
     recipes=$(worker -- recipes "$step" </dev/null)
+    applied=yes
     if [ -n "$recipes" ]; then
         rm -rf "$work/next"
         cp -R "$work/app" "$work/next"
         # shellcheck disable=SC2086
         build "$java_before" "$work/next" "$work/log" $recipe_flags -Drewrite.activeRecipes="$recipes" \
-            "$REWRITE_PLUGIN:run" </dev/null || { tail -20 "$work/log"; echo "learn: the recipes of $step failed" >&2; exit 1; }
-        # Some recipes leave a POM that Maven cannot read. The next step then starts from the last good one.
-        if build "$java_after" "$work/next" "$work/log" validate </dev/null; then
+            "$REWRITE_PLUGIN:run" </dev/null || { grep "^.ERROR" "$work/log" | head -5; applied=no; }
+        # Some recipes leave a POM that Maven cannot read, and some old plugins stop the build of an open source target on a
+        # new JDK before the recipes run. The next step then starts from the last good one.
+        if [ "$applied" = yes ] && build "$java_after" "$work/next" "$work/log" validate </dev/null; then
             rm -rf "$work/app"
             mv "$work/next" "$work/app"
         else
-            echo "learn: $step leaves a build that Maven cannot read"
+            echo "learn: $step was not applied, so what only it needs is missing in the list"
         fi
     fi
     # The code often does not compile here. What counts is that Maven asks for every library and plugin.

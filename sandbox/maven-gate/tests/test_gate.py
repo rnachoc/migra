@@ -60,6 +60,13 @@ class AllowlistTest(unittest.TestCase):
         path = "javax/servlet/javax.servlet-api/3.1.0/javax.servlet-api-3.1.0.jar"
         self.assertEqual("javax.servlet:javax.servlet-api:3.1.0", str(self.allowlist.match(path)))
 
+    def test_permits_the_list_of_classes_of_an_old_jdk(self) -> None:
+        """Animal Sniffer downloads it as an artifact with a type of its own."""
+        allowlist = gate.Allowlist.parse(["org.codehaus.mojo.signature:java16:1.1"])
+        path = "org/codehaus/mojo/signature/java16/1.1/java16-1.1"
+        self.assertIsNotNone(allowlist.match(f"{path}.signature"))
+        self.assertIsNone(allowlist.match(f"{path}.zip"))
+
     def test_permits_only_the_listed_classifier(self) -> None:
         """Another classifier of the same version is another file."""
         base = "io/netty/netty-epoll/4.2.0.Final/netty-epoll-4.2.0.Final"

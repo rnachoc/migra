@@ -51,7 +51,10 @@ MAX_LOGGED_PATH = 512
 _PART = r"[A-Za-z0-9_][A-Za-z0-9._+-]*"
 _COORDINATES = re.compile(rf"{_PART}(?::{_PART}){{2,3}}")
 _REQUEST_PATH = re.compile(rf"/([0-9a-f]{{32}})/({_PART}(?:/{_PART})*)")
-_FILE_SUFFIX = re.compile(r"(?:-(?P<classifier>[A-Za-z0-9._-]+))?\.(?:pom|jar)(?:\.(?:sha1|md5|sha256|sha512))?")
+# A signature is a list of the classes of a JDK. Old builds check with it that they do not use newer ones.
+_FILE_SUFFIX = re.compile(
+    r"(?:-(?P<classifier>[A-Za-z0-9._-]+))?\.(?:pom|jar|signature)(?:\.(?:sha1|md5|sha256|sha512))?"
+)
 _METADATA_PATH = re.compile(rf"({_PART}(?:/{_PART})*)/({_PART})/maven-metadata\.xml(\.sha1)?")
 _TOKEN = re.compile(r"[0-9a-f]{32}")
 _STEP_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")

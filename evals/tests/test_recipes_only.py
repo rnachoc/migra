@@ -62,6 +62,17 @@ class RecipesOnlyTest(unittest.TestCase):
             result["variants"]["dev-1"]["plan"],
         )
 
+    def test_ablation_b_has_what_the_agent_used(self) -> None:
+        """The attempts and the tokens of the agent are two more columns, and they are added up."""
+        self.write(
+            "dev-0/steps.tsv",
+            "java-time\tgreen\t\t1\t0\t67\t28\t30\t17\t2\t500\nboot-2.7\tred\tgave-up\t9\t0\t\t\t\t\t1\t70\n",
+        )
+        result = json.loads(self.run_main(str(self.root / "dev-0")))
+
+        self.assertEqual((2, 500), tuple(result["variants"]["dev-0"]["plan"][0][it] for it in ("repairs", "tokens")))
+        self.assertEqual((3, 570), (result["total"]["repairs"], result["total"]["tokens"]))
+
     def test_an_unknown_outcome_is_an_error(self) -> None:
         """A typo in the script must not become a step that nobody counts."""
         self.write("dev-0/steps.tsv", "java-11\tgren\t\t\t\t\t\t\t\n")

@@ -38,6 +38,10 @@ ONLY=commons-lang-3 sh "$repo_root/evals/recipes-only.sh" "$variant" "$plan" "$t
 lang=$!
 ONLY=java-time sh "$repo_root/evals/recipes-only.sh" "$variant" "$plan" "$tmp/time" >"$tmp/time.log" 2>&1 &
 time=$!
+# Ablation B: the same step with the agent, and nobody who looks at the behavior.
+ONLY=java-time AGENT_ATTEMPTS=2 sh "$repo_root/evals/recipes-only.sh" "$variant" "$plan" "$tmp/alone" \
+    >"$tmp/alone.log" 2>&1 &
+alone=$!
 
 # A POM that is not XML stops Maven before any recipe runs.
 mkdir -p "$tmp/app/src"
@@ -56,16 +60,18 @@ check "a step without recipes says so" [ "$status" -eq 3 ]
 
 wait "$lang" || { cat "$tmp/lang.log"; failures=$((failures + 1)); }
 wait "$time" || { cat "$tmp/time.log"; failures=$((failures + 1)); }
-cat "$tmp/lang/steps.tsv" "$tmp/time/steps.tsv"
+wait "$alone" || { cat "$tmp/alone.log"; failures=$((failures + 1)); }
+cat "$tmp/lang/steps.tsv" "$tmp/time/steps.tsv" "$tmp/alone/steps.tsv"
 tab=$(printf '\t')
 check "commons-lang 3 is green with recipes only" grep -q "^commons-lang-3${tab}green${tab}" "$tmp/lang/steps.tsv"
 check "its report names the recipe that changed a file" \
     grep -q 'org.openrewrite.apache.commons.lang' "$tmp/lang/commons-lang-3.recipes.json"
 check "java.time does not compile with recipes only" grep -q "^java-time${tab}red${tab}compile" "$tmp/time/steps.tsv"
+check "java.time is green with the agent alone" grep -q "^java-time${tab}green${tab}.*${tab}1${tab}0$" "$tmp/alone/steps.tsv"
 check "no artifact was missing" sh -c "cut -f5 '$tmp/lang/steps.tsv' '$tmp/time/steps.tsv' | grep -vx 0 | wc -l | grep -qx 0"
 
 if [ "$failures" -gt 0 ]; then
-    for log in "$tmp"/*.log "$tmp"/lang/*.log "$tmp"/time/*.log; do echo "--- $log"; tail -15 "$log"; done
+    for log in "$tmp"/*.log "$tmp"/lang/*.log "$tmp"/time/*.log "$tmp"/alone/*.log; do echo "--- $log"; tail -15 "$log"; done
     echo "recipes-test: $failures checks failed"
     exit 1
 fi

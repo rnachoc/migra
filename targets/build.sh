@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
-# Builds one generated variant on JDK 8, then again offline inside the sandbox.
+# Builds one generated variant, or one open source target, on JDK 8, then again offline inside the sandbox.
 # Step 1 (networked, Maven Central) fills .data/m2-targets. It only ever runs on generator output, checked
-# against its SHA256SUMS; code changed by an agent is built offline in the sandbox only (step 2). Step 2 copies the app and that repository
+# against its SHA256SUMS, and on code of a pinned commit; code changed by an agent is built offline in the sandbox only (step 2). Step 2 copies the app and that repository
 # and runs `mvn -o verify` through sandbox/run.sh with no network, as the agent will in phase 2.
 # Author: Ignacio Rodriguez Caro
 # Usage: targets/build.sh <variant>   (after make targets or the generator has written .data/targets)
@@ -16,7 +16,8 @@ data="$repo_root/.data"
 src="$data/targets/$variant/app"
 : "${MAVEN_JDK8_IMAGE:?run through make}"
 [ -d "$src" ] || { echo "no generated app for $variant"; exit 2; }
-(cd "$src" && sha256sum --quiet -c SHA256SUMS) || { echo "the tree of $variant does not match its SHA256SUMS"; exit 2; }
+# targets/fetch-oss.sh took the open source ones from a pinned commit.
+[ -f "$data/targets/$variant/commit" ] || (cd "$src" && sha256sum --quiet -c SHA256SUMS) || { echo "the tree of $variant does not match its SHA256SUMS"; exit 2; }
 
 build="$data/build/$variant"
 sandbox_dir="$data/sandbox/$variant"

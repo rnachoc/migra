@@ -34,6 +34,7 @@ Docker and GNU make are the only prerequisites. On Windows, run make from WSL2.
 | `make characterization-report` | Measure the mutation score of the dev variants again (about 15 minutes). Commit the report. |
 | `make recipes-report` | Measure ablation A, recipes only, on the dev variants (about 15 minutes). Commit the report. |
 | `make keyless-run` | Let Migra work on the whole plan of dev-0 without a key and run the hidden oracles on the result (after `make test-core`). Commit the report. |
+| `make eval` | The whole benchmark, compared with the committed reports (some hours, on a clean working copy, after `make test-core`). `ACCEPT=yes` takes the new reports. |
 | `make demo` / `make demo-stop` | A whole run without a key whose pull requests stay on a local git host, and its removal. |
 | `make dashboards` | Add Grafana to a demo that is running. |
 | `make console` | Build the console, which core serves. |

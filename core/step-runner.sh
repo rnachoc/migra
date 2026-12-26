@@ -67,6 +67,8 @@ work() {
     mkdir -p "$run_dir"
     rm -rf "${run_dir:?}/$step"
     cp -R "$repo_root/.data/steps/$id/workspace" "$run_dir/$step"
+    # The benchmark looks later at what the recipes alone did (evals/full-run.sh).
+    [ -z "${MIGRA_FIRST_ATTEMPTS:-}" ] || [ "$attempt" -ne 1 ] || cp -R "$run_dir/$step" "$MIGRA_FIRST_ATTEMPTS/$step"
 }
 
 # publish: opens the pull request of a step. Prints its number.
