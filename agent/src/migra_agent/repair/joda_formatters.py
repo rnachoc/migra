@@ -4,6 +4,10 @@ Sometimes it only renames the factory of the formatter. Then `print` stays, whic
 pattern `xxxx-ww` stays, which is not a week there but the offset of a time zone.
 
 The ISO week is a trap: the pattern `YYYY-ww` of java.time depends on the locale. `IsoFields` does not.
+
+A wrong date is another one. Joda-Time refuses it with an `IllegalArgumentException`, which many applications turn into
+an answer for the client. The exception of java.time is not one of those, so the client would get an
+error of the server.
 Sources: https://www.joda.org/joda-time/apidocs/org/joda/time/format/ISODateTimeFormat.html and
 https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/time/temporal/IsoFields.html
 
@@ -26,6 +30,17 @@ _FORMATTER_FIELD = re.compile(r"\bDateTimeFormatter\s+(\w+)\s*[=;,)]")
 _JODA_IMPORT = re.compile(
     r"^import org\.joda\.time\.format\.(?:ISODateTimeFormat|DateTimeFormat|DateTimeFormatter);\n", re.M
 )
+_PARSE = re.compile(r"\bLocalDate\s*\.\s*parse\s*\(\s*(\w+)\s*\)")
+_PARSE_METHOD = """
+    /** Refuses a wrong date with the exception that Joda-Time used. */
+    private static LocalDate parseDate(String text) {
+        try {
+            return LocalDate.parse(text);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException(e.getMessage());
+        }
+    }
+"""
 _WEEK_TOKENS = re.compile(r"xxxx|ww|'([^']*)'|([^A-Za-z'])")
 
 
@@ -69,15 +84,25 @@ def convert(source: str) -> str:
         return source
     if not re.search(r"\b(?:ISODateTimeFormat|DateTimeFormat)\s*\.", text):
         text = _JODA_IMPORT.sub("", text)
+    text = _keep_exception(text)
     for name, used in (
         ("java.time.format.DateTimeFormatter", "DateTimeFormatter"),
         ("java.time.format.DateTimeFormatterBuilder", "DateTimeFormatterBuilder"),
+        ("java.time.format.DateTimeParseException", "DateTimeParseException"),
         ("java.time.format.SignStyle", "SignStyle"),
         ("java.time.temporal.IsoFields", "IsoFields"),
         ("java.util.Locale", "Locale"),
     ):
         text = _with_import(text, name, used)
     return text
+
+
+def _keep_exception(source: str) -> str:
+    """Let a class that came from Joda-Time refuse a wrong date as before. A class with a method of that name stays."""
+    end = source.rfind("}")
+    if not _PARSE.search(source) or re.search(r"\bparseDate\b", source) or end < 0:
+        return source
+    return _PARSE.sub(r"parseDate(\1)", source[:end]) + _PARSE_METHOD + source[end:]
 
 
 def _with_import(source: str, name: str, used: str) -> str:

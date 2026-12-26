@@ -59,6 +59,22 @@ public class RunJournal {
         });
     }
 
+    /** Stores the pull request of a step that passed the gate. */
+    @Transactional
+    public void published(UUID run, String step, long number) {
+        if (runs.insertPullRequest(run, step, number)) {
+            write(MIGRA, "PULL_REQUEST_OPENED", run, Map.of("step", step, "number", number));
+        }
+    }
+
+    /** Stores that nobody could open the pull request of a step. A person has to look at it. */
+    @Transactional
+    public void notPublished(UUID run, String step) {
+        if (runs.updateStep(run, step, StepStatus.ESCALATED)) {
+            write(MIGRA, "PULL_REQUEST_FAILED", run, Map.of("step", step));
+        }
+    }
+
     /** Stores that a step cannot start because of another one. */
     @Transactional
     public void blocked(UUID run, String step, String because) {

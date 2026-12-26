@@ -1,7 +1,6 @@
 package io.github.rnachoc.migra.core.workflow;
 
 import io.github.rnachoc.migra.core.gate.Facts;
-import io.github.rnachoc.migra.core.gate.Outcome;
 import io.github.rnachoc.migra.core.run.RunJournal;
 import io.github.rnachoc.migra.core.run.RunStatus;
 import java.util.UUID;
@@ -23,8 +22,18 @@ class JournalActivitiesImpl implements JournalActivities {
     }
 
     @Override
-    public Outcome decide(UUID run, String step, int attempt, Facts facts, boolean attemptsLeft) {
-        return journal.decide(run, step, attempt, facts, attemptsLeft).outcome();
+    public Verdict decide(UUID run, String step, int attempt, Facts facts, boolean attemptsLeft) {
+        return Verdict.of(journal.decide(run, step, attempt, facts, attemptsLeft));
+    }
+
+    @Override
+    public void published(UUID run, String step, long number) {
+        journal.published(run, step, number);
+    }
+
+    @Override
+    public void notPublished(UUID run, String step) {
+        journal.notPublished(run, step);
     }
 
     @Override

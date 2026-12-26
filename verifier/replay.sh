@@ -8,10 +8,15 @@
 #        verifier/replay.sh compare <variant> <name> <app-dir> [JVM flags] [overrides-dir]
 #            Replays the scenario against another build and writes .data/replay/<variant>/<name>/report.json.
 #            Status 0: same answers. 1: differences. 2 or more: the comparison could not be done.
+#        verifier/replay.sh latency <variant> <name> <app-dir>
+#            Measures both versions at the same time, so that a busy machine is as busy for one as for the other.
+#            Writes latency-legacy.json and latency-new.json to .data/replay/<variant>/<name>/.
+#        APP_IMAGE is the image with the JDK of the new version, JDK 8 by default.
 set -eu
 
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
-usage() { echo "usage: verifier/replay.sh record <variant> | compare <variant> <name> <app-dir> [flags] [overrides]" >&2; exit 64; }
+usage() { echo "usage: verifier/replay.sh record <variant> | compare <variant> <name> <app-dir> [flags] [overrides] |" \
+    "latency <variant> <name> <app-dir>" >&2; exit 64; }
 [ "$#" -ge 2 ] || usage
 command=$1 variant=$2
 case "$variant" in ''|*[!a-z0-9-]*) echo "bad variant name: $variant" >&2; exit 64 ;; esac
@@ -96,9 +101,24 @@ compare() {
         --rules /scenario/rules.yaml --out "/out/$name/report.json"
 }
 
+latency() {
+    [ "$#" -eq 2 ] || usage
+    name=$1
+    app=$(cd "$2" && pwd) || exit 64
+    case "$name" in ''|*[!a-z0-9-]*) echo "bad name: $name" >&2; exit 64 ;; esac
+    [ -f "$output/baseline.jsonl" ] || { echo "no baseline: run verifier/replay.sh record $variant" >&2; exit 65; }
+    mkdir -p "$output/$name"
+    (APP_IMAGE='' with_stack "$prefix-0" "$legacy" "" "$env_dir" latency --recording /out/baseline.jsonl \
+        --out "/out/$name/latency-legacy.json") & before=$!
+    with_stack "$prefix-1" "$app" "" "$env_dir" latency --recording /out/baseline.jsonl \
+        --out "/out/$name/latency-new.json" || { wait "$before" || true; exit 2; }
+    wait "$before" || exit 2
+}
+
 shift 2
 case "$command" in
     record) record ;;
     compare) compare "$@" ;;
+    latency) latency "$@" ;;
     *) usage ;;
 esac

@@ -6,6 +6,8 @@
 # Usage: agent/run-agent.sh <step-id> <attempt>
 #   Reads .data/steps/<step-id>/task/task.json and writes events.jsonl, facts and diagnosis.txt to
 #   .data/steps/<step-id>/agent/<attempt>/
+#   MIGRA_AGENT_IMAGE is the image, for two clones on one machine that must not share it.
+#   MIGRA_TRAJECTORIES is a file with recorded patches, which come before the rules (fake_model.py). For the demo.
 set -eu
 
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
@@ -38,6 +40,9 @@ trap 'exit 143' TERM
 mkfifo "$pipes/to-server" "$pipes/to-agent"
 sh "$repo_root/sandbox/tool-server.sh" "$step" <"$pipes/to-server" >"$pipes/to-agent" 2>"$out/tool-server.log" &
 server=$!
+set --
+[ -z "${MIGRA_TRAJECTORIES:-}" ] \
+    || set -- -v "$MIGRA_TRAJECTORIES:/trajectories.json:ro" -e MIGRA_TRAJECTORIES=/trajectories.json
 status=0
 # Each side opens the pipes in the same order. In another one, both would wait for ever.
 docker run --rm -i --name "$container" --network "$network" --read-only --user "$(id -u):$(id -g)" --cap-drop ALL \
@@ -45,8 +50,8 @@ docker run --rm -i --name "$container" --network "$network" --read-only --user "
     --tmpfs /tmp:rw,nosuid,nodev,size=256m -e HOME=/tmp -w /tmp \
     -e MIGRA_MODEL -e ANTHROPIC_API_KEY -e MIGRA_AGENT_TOOL_CALLS -e MIGRA_AGENT_TOKENS -e MIGRA_AGENT_SECONDS \
     -e MIGRA_AGENT_TURNS -e MIGRA_AGENT_USD \
-    -v "$step_dir/task/task.json:/task.json:ro" -v "$out:/out" \
-    migra-agent /task.json "$attempt" /out >"$pipes/to-server" <"$pipes/to-agent" || status=$?
+    -v "$step_dir/task/task.json:/task.json:ro" -v "$out:/out" "$@" \
+    "${MIGRA_AGENT_IMAGE:-migra-agent}" /task.json "$attempt" /out >"$pipes/to-server" <"$pipes/to-agent" || status=$?
 wait "$server" || true
 server=''
 exit "$status"

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.rnachoc.migra.core.gate.Facts;
+import io.github.rnachoc.migra.core.workflow.Publication;
 import io.github.rnachoc.migra.core.workflow.StepAttempt;
 import io.github.rnachoc.migra.core.workflow.StepTools;
 import io.temporal.testing.TestActivityEnvironment;
@@ -11,6 +12,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -86,6 +88,32 @@ class JobDirectoryToolsTest {
         try (Stream<Path> requests = Files.list(directory.resolve("in"))) {
             assertThat(requests).isEmpty();
         }
+    }
+
+    /** A pull request has its own request, and only its number comes back. */
+    @Test
+    void asksForAPullRequest() throws IOException {
+        Files.writeString(directory.resolve("out").resolve(RUN + "_java-11_pr.facts"), "pull_request.number 7\n");
+
+        assertThat(tools.publish(new Publication(RUN, "dev-0", "java-11", 2, "junit-5", List.of("a", "b"))))
+                .isEqualTo(7);
+        assertThat(directory.resolve("in").resolve(RUN + "_java-11_pr.req")).hasContent("""
+                run=00000000-0000-0000-0000-000000000001
+                target=dev-0
+                step=java-11
+                attempt=2
+                base=junit-5
+                warnings=a,b
+                """);
+    }
+
+    /** An empty answer means that there is no pull request. */
+    @Test
+    void anAnswerWithoutANumberIsAnError() throws IOException {
+        Files.writeString(directory.resolve("out").resolve(RUN + "_java-11_pr.facts"), "");
+        Publication publication = new Publication(RUN, "dev-0", "java-11", 1, null, List.of());
+
+        assertThatThrownBy(() -> tools.publish(publication)).isInstanceOf(RuntimeException.class);
     }
 
     /** The script reads output of builds, so its answer is checked too. */

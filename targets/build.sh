@@ -26,7 +26,9 @@ cp -R "$src" "$build/app"
 
 if ! docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
     -v "$build/app:/workspace" -v "$data/m2-targets:/m2" -w /workspace "$MAVEN_JDK8_IMAGE" \
-    mvn -B -ntp -Dmaven.repo.local=/m2/repository verify >"$build/build.log" 2>&1; then
+    mvn -B -ntp -Dmaven.repo.local=/m2/repository verify \
+    org.apache.maven.plugins:maven-dependency-plugin:3.8.1:tree -DoutputFile=/dev/null \
+    org.apache.maven.plugins:maven-help-plugin:3.5.1:effective-pom -Doutput=/dev/null >"$build/build.log" 2>&1; then
     grep -E "ERROR|FAIL" "$build/build.log" | head -40
     echo "build $variant: FAILED (networked JDK 8 build, log in $build/build.log)"
     exit 1

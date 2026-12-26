@@ -20,9 +20,9 @@ def _step(name: str, status: str, *facts: dict[str, int]) -> dict[str, Any]:
     decisions = [
         {
             "attempt": number,
-            "outcome": "OPEN_PR" if status == "READY" and number == last else "RETRY",
+            "outcome": "OPEN_PR" if status.startswith("READY") and number == last else "RETRY",
             "facts": values,
-            "findings": [] if status == "READY" and number == last else [{"rule": "builds"}],
+            "findings": [] if status.startswith("READY") and number == last else [{"rule": "builds"}],
         }
         for number, values in enumerate(facts, start=1)
     ]
@@ -46,11 +46,11 @@ class FullRunTest(unittest.TestCase):
         (self.variant / "oracles.tsv").write_text(oracles, encoding="utf-8")
 
     def test_counts(self) -> None:
-        """One step is ready with the recipes and fails an oracle, one with the agent, one goes to a person."""
+        """The recipes finish a step that fails an oracle, the agent one with a warning, and a person gets another."""
         used = {"agent.tokens": 5, "agent.tool_calls": 2, "agent.seconds": 1}
         steps = [
             _step("a", "READY", {}),
-            _step("b", "READY", {}, used),
+            _step("b", "READY_FLAGGED", {}, used),
             _step("c", "ESCALATED", {}, used, used),
             _step("d", "BLOCKED"),
         ]
@@ -62,7 +62,7 @@ class FullRunTest(unittest.TestCase):
         self.assertEqual(
             {
                 "steps": 4,
-                "status": {"BLOCKED": 1, "ESCALATED": 1, "READY": 2},
+                "status": {"BLOCKED": 1, "ESCALATED": 1, "READY": 1, "READY_FLAGGED": 1},
                 "ready_with_the_agent": 1,
                 "false_greens": 1,
                 "tokens": 15,

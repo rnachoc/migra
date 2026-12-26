@@ -42,7 +42,7 @@ public class MigrationWorkflowImpl implements MigrationWorkflow {
             Optional<String> missing = step.dependsOn().stream().filter(before -> !ready.contains(before)).findFirst();
             if (missing.isPresent()) {
                 journal.blocked(request.run(), step.id(), missing.get());
-            } else if (runStep(request, step, base).opensPullRequest()) {
+            } else if (runStep(request, step, base)) {
                 ready.add(step.id());
                 base = step.id();
             }
@@ -50,15 +50,34 @@ public class MigrationWorkflowImpl implements MigrationWorkflow {
         journal.finished(request.run());
     }
 
-    /** Tries a step until the gate says anything but {@code RETRY}. */
-    private Outcome runStep(MigrationRequest request, PlannedStep step, String base) {
+    /** Tries a step until the gate says anything but {@code RETRY}. Returns true if it has a pull request then. */
+    private boolean runStep(MigrationRequest request, PlannedStep step, String base) {
         for (int attempt = 1;; attempt++) {
             Facts facts = measure(new StepAttempt(request.run(), request.target(), step.id(), attempt, base,
                     step.javaBefore(), step.javaAfter()));
-            Outcome outcome = journal.decide(request.run(), step.id(), attempt, facts, attempt < request.attempts());
-            if (outcome != Outcome.RETRY) {
-                return outcome;
+            Verdict verdict = journal.decide(request.run(), step.id(), attempt, facts, attempt < request.attempts());
+            if (verdict.outcome().opensPullRequest()) {
+                return publish(new Publication(request.run(), request.target(), step.id(), attempt, base,
+                        verdict.brokenRules()));
             }
+            if (verdict.outcome() != Outcome.RETRY) {
+                return false;
+            }
+        }
+    }
+
+    /** Opens the pull request. Without one nobody can review the step, so nothing can build on it. */
+    private boolean publish(Publication publication) {
+        try {
+            journal.published(publication.run(), publication.step(), tools.publish(publication));
+            return true;
+        } catch (ActivityFailure e) {
+            if (e.getCause() instanceof CanceledFailure) {
+                throw e;
+            }
+            Workflow.getLogger(MigrationWorkflowImpl.class).warn("no pull request for {}", publication.step());
+            journal.notPublished(publication.run(), publication.step());
+            return false;
         }
     }
 

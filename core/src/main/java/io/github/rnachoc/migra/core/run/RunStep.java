@@ -8,12 +8,13 @@ import java.util.Map;
 /**
  * A step of a run with its decisions.
  *
- * @param plan      what the plan says about it
- * @param status    where it is
- * @param decisions what the gate said about each attempt, oldest first
+ * @param plan        what the plan says about it
+ * @param status      where it is
+ * @param decisions   what the gate said about each attempt, oldest first
+ * @param pullRequest number of its pull request, or null
  * @author Ignacio Rodriguez Caro
  */
-public record RunStep(PlannedStep plan, StepStatus status, List<Attempt> decisions) {
+public record RunStep(PlannedStep plan, StepStatus status, List<Attempt> decisions, Long pullRequest) {
 
     /** Copies the list. */
     public RunStep {

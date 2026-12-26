@@ -51,6 +51,48 @@ rules:
     otherwise: retry
     hint: The build is green, but the analyzer still finds what this step has to remove.
 
+  - id: same-answers
+    fact: replay.different
+    at_most: 0
+    otherwise: retry
+    hint: A recorded request gets another answer than from the legacy application. Read the documented change behind it.
+
+  - id: same-behavior
+    fact: net.tests_failed
+    at_most: 0
+    otherwise: retry
+    hint: A characterization test of the legacy application fails on the new code.
+
+  - id: latency-in-budget
+    fact: latency.p95_increase
+    at_most: 20
+    otherwise: escalate
+    hint: The reads are much slower than before (95th percentile, in percent).
+
+  - id: latency-close
+    fact: latency.p95_increase
+    at_most: 10
+    otherwise: flag
+    hint: The reads are slower than before (95th percentile, in percent).
+
+  - id: no-new-advisory
+    fact: cves.added
+    at_most: 0
+    otherwise: flag
+    hint: A library has a known vulnerability that the legacy application does not have.
+
+  - id: net-complete
+    fact: net.tests_lost
+    at_most: 0
+    otherwise: flag
+    hint: A characterization test does not compile against the new code, so it can no longer say anything.
+
+  - id: net-strong-enough
+    fact: net.mutation_score
+    at_least: 80
+    otherwise: flag
+    hint: The safety net of this application notices too few changes to be trusted alone.
+
   - id: recipes-complete
     fact: recipes.unresolved
     at_most: 0

@@ -30,11 +30,12 @@ import java.util.stream.Stream;
  * explore  --classes DIRS --base-url URL --ready PATH [--users FILE] [--requests FILE] --recording OUT --coverage OUT
  * replay   --recording FILE --base-url URL --ready PATH [--users FILE] --out OUT
  * baseline --recording FILE --replays FILES --rules FILE --out OUT
+ * latency  --recording FILE --base-url URL --ready PATH [--users FILE] --out OUT
  * compare  --baseline FILE --replay FILE --rules FILE --out OUT
  * </pre>
  *
- * <p>Lists have commas between their elements. The first two commands need a running application with its initial data.
- * The last two only read files.
+ * <p>Lists have commas between their elements. The first two commands and {@code latency} need a running application with
+ * its initial data. The others only read files.
  *
  * @author Ignacio Rodriguez Caro
  */
@@ -44,6 +45,9 @@ public final class VerifierApplication {
     static final int DIFFERENT = 1;
     /** The check could not be done. */
     static final int FAILED = 2;
+    /** The JVM compiles the code that runs often. Without these rounds, the first version to do so would look slower. */
+    private static final int WARM_UP_ROUNDS = 15;
+    private static final int ROUNDS = 11;
     private static final Duration START_LIMIT = Duration.ofMinutes(3);
 
     /** Not meant to be created. */
@@ -63,6 +67,7 @@ public final class VerifierApplication {
                 case "explore" -> explore(options, out);
                 case "replay" -> replay(options, out);
                 case "baseline" -> baseline(options, out);
+                case "latency" -> latency(options, out);
                 case "compare" -> compare(options, out);
                 case "passed", "select", "score" -> CharacterizationCommands.run(arguments[0], options, out);
                 default -> throw new VerifierException("unknown command: " + arguments[0]);
@@ -81,7 +86,7 @@ public final class VerifierApplication {
     /** Reads {@code --name value} pairs. */
     private static Map<String, String> options(String[] arguments) {
         if (arguments.length % 2 != 1) {
-            throw new VerifierException("usage: explore|replay|baseline|compare|passed|select|score --name value ...");
+            throw new VerifierException("usage: explore|replay|baseline|latency|compare|passed|select|score --name value ...");
         }
         Map<String, String> options = new TreeMap<>();
         for (int i = 1; i < arguments.length; i += 2) {
@@ -161,6 +166,19 @@ public final class VerifierApplication {
                 baseline.size(), replays.size(), replays.size());
         unstable.forEach(exchange -> out.printf("unstable: %s %s %s (%s)%n", exchange.request().id(),
                 exchange.request().method(), exchange.request().path(), exchange.unstable()));
+        return 0;
+    }
+
+    /** Measures how long the application needs for the reads of a recording. */
+    private static int latency(Map<String, String> options, PrintStream out) {
+        List<Exchange> recording = Recording.read(Path.of(required(options, "recording")));
+        Latency latency;
+        try (HttpSender sender = new HttpSender(required(options, "base-url"), users(options))) {
+            sender.waitUntilReady(required(options, "ready"), START_LIMIT);
+            latency = Latency.measure(recording, sender, WARM_UP_ROUNDS, ROUNDS, System::nanoTime);
+        }
+        JsonFiles.write(Path.of(required(options, "out")), latency);
+        out.printf("measured %d reads in %d rounds%n", latency.reads(), latency.rounds());
         return 0;
     }
 

@@ -15,6 +15,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+# Both states have a pull request (docs/EVALS.md).
+OPENED = ("READY", "READY_FLAGGED")
 SUMMED = ("agent.tool_calls", "agent.tokens", "agent.seconds")
 
 
@@ -51,7 +53,7 @@ def read_steps(directory: Path) -> list[dict[str, Any]]:
 
 def summarize(steps: list[dict[str, Any]]) -> dict[str, Any]:
     """Count how the steps ended, the ones that the agent finished and the false greens."""
-    ready = [step for step in steps if step["status"] == "READY"]
+    ready = [step for step in steps if step["status"] in OPENED]
     unchecked = [step["step"] for step in ready if "oracles" not in step]
     if unchecked:
         raise ValueError(f"no oracles for: {', '.join(unchecked)}")

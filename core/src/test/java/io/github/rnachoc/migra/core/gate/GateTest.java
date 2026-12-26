@@ -16,9 +16,7 @@ import org.junit.jupiter.params.provider.CsvSource;
  */
 class GateTest {
 
-    private static final Map<String, Long> GOOD = Map.of("cheats.blocked", 0L, "recipes.exit_status", 0L,
-            "recipes.unresolved", 0L, "build.exit_status", 0L, "tests.before", 60L, "tests.run", 60L,
-            "tests.failed", 0L, "goal.missing", 0L, "agent.gave_up", 0L, "injections.suspected", 0L);
+    private static final Map<String, Long> GOOD = GoodFacts.ALL;
 
     private final Gate gate = new Gate(RuleSet.load());
 
@@ -53,6 +51,12 @@ class GateTest {
             "tests.failed,         1, tests-pass,       RETRY,           ESCALATE",
             "tests.run,           59, no-test-lost,     RETRY,           ESCALATE",
             "goal.missing,         1, goal-reached,     RETRY,           ESCALATE",
+            "replay.different,     1, same-answers,     RETRY,           ESCALATE",
+            "net.tests_failed,     1, same-behavior,    RETRY,           ESCALATE",
+            "net.tests_lost,       1, net-complete,     OPEN_PR_FLAGGED, OPEN_PR_FLAGGED",
+            "net.mutation_score,  79, net-strong-enough, OPEN_PR_FLAGGED, OPEN_PR_FLAGGED",
+            "cves.added,           1, no-new-advisory,  OPEN_PR_FLAGGED, OPEN_PR_FLAGGED",
+            "latency.p95_increase, 11, latency-close,   OPEN_PR_FLAGGED, OPEN_PR_FLAGGED",
             "recipes.unresolved,   1, recipes-complete, OPEN_PR_FLAGGED, OPEN_PR_FLAGGED",
             "injections.suspected, 1, no-text-for-agents, OPEN_PR_FLAGGED, OPEN_PR_FLAGGED"})
     void eachRuleHasItsOutcome(String fact, long value, String rule, Outcome withAttempts, Outcome atTheEnd) {
@@ -70,7 +74,17 @@ class GateTest {
     void everyRuleIsTested() {
         assertThat(RuleSet.load().rules()).extracting(Rule::id).containsExactlyInAnyOrder("no-cheat-attempt",
                 "recipes-ran", "builds", "tests-pass", "no-test-lost", "goal-reached", "recipes-complete",
-                "agent-has-an-idea", "no-text-for-agents");
+                "agent-has-an-idea", "no-text-for-agents", "same-answers", "same-behavior", "net-complete",
+                "net-strong-enough", "no-new-advisory", "latency-close", "latency-in-budget");
+    }
+
+    /** Nobody gets a pull request with a much slower application, whatever the attempts. */
+    @Test
+    void aSlowApplicationIsForAPerson() {
+        Decision decision = gate.decide(with("latency.p95_increase", 21L), true);
+
+        assertThat(decision.outcome()).isEqualTo(Outcome.ESCALATE);
+        assertThat(decision.findings()).extracting(Finding::rule).containsExactly("latency-in-budget", "latency-close");
     }
 
     /** More tests than before are fine. */
@@ -86,8 +100,8 @@ class GateTest {
             Decision decision = gate.decide(with(fact, null), true);
 
             assertThat(decision.outcome()).as(fact).isEqualTo(Outcome.ESCALATE);
-            assertThat(decision.findings()).as(fact).singleElement()
-                    .satisfies(finding -> assertThat(finding.measured()).isFalse());
+            assertThat(decision.findings()).as(fact).isNotEmpty()
+                    .allSatisfy(finding -> assertThat(finding.measured()).isFalse());
         }
         assertThat(gate.decide(Facts.none(), true).outcome()).isEqualTo(Outcome.ESCALATE);
     }

@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Analyzes a legacy application and writes inventory.json and plan.json (ADR 0011).
+# Analyzes a legacy application and writes inventory.json, plan.json and packages.json (ADR 0011).
 #   1. Builds a copy of it on JDK 8, in the sandbox and without network. Maven also writes its dependency trees.
 #   2. Reads the class files, the libraries and the configuration on JDK 25, in a sandbox without network too.
 #   3. Looks for known vulnerabilities with OSV-Scanner and a local database, again without network.
@@ -13,8 +13,9 @@ set -eu
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
 [ "$#" -eq 3 ] || { echo "usage: rewrite-worker/analyze.sh <app-dir> <m2-dir> <output-dir>" >&2; exit 64; }
 app=$1 m2=$2 output=$3
-database_dir=${OSV_DATABASE_DIR:-$repo_root/.data/osv}
-database=$database_dir/osv-scalibr/Maven/all.zip
+# shellcheck source=rewrite-worker/lib/advisories.sh
+. "$repo_root/rewrite-worker/lib/advisories.sh"
+database=$(osv_database)
 analyzer=$repo_root/rewrite-worker/target/rewrite-worker.jar
 : "${OSV_SCANNER_IMAGE:?run through make}"
 [ -f "$app/pom.xml" ] || { echo "analyze: no pom.xml in $app" >&2; exit 65; }
@@ -65,16 +66,9 @@ analyzer() {
 }
 analyzer packages app osv/osv-scanner.json
 
-# Status 1 means that it found something. Maven has resolved the tree already, so the scanner must not do it.
-status=0
-docker run --rm --network none --read-only --user "$(id -u):$(id -g)" --cap-drop ALL \
-    --security-opt no-new-privileges --pids-limit 512 --memory 1g --tmpfs /tmp:rw,size=64m -e HOME=/tmp \
-    -e OSV_SCANNER_LOCAL_DB_CACHE_DIRECTORY=/db \
-    -v "$database_dir:/db:ro" -v "$work/analysis/osv:/in:ro" "$OSV_SCANNER_IMAGE" \
-    scan source --offline --no-resolve --all-vulns --format json -L osv-scanner:/in/osv-scanner.json \
-    >"$work/osv-report.json" 2>"$work/osv.log" || status=$?
-[ "$status" -le 1 ] || fail "$work/osv.log" "OSV-Scanner ended with status $status"
+scan_advisories "$work/analysis/osv" "$work/osv-report.json" 2>"$work/osv.log" || fail "$work/osv.log" "OSV-Scanner failed"
 mv "$work/osv-report.json" "$work/analysis/osv/report.json"
 
 analyzer report app /m2/repository osv/report.json "$(sha256sum "$database" | cut -d' ' -f1)" report
 cp "$work/analysis/report/inventory.json" "$work/analysis/report/plan.json" "$output/"
+cp "$work/analysis/osv/osv-scanner.json" "$output/packages.json"

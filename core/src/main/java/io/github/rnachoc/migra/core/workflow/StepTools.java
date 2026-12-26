@@ -13,4 +13,7 @@ public interface StepTools {
 
     /** Does one attempt of a step and returns what was measured. */
     Facts run(StepAttempt attempt);
+
+    /** Opens the pull request of a step that passed the gate, and returns its number. */
+    long publish(Publication publication);
 }

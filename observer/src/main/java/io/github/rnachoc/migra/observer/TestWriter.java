@@ -1,6 +1,7 @@
 package io.github.rnachoc.migra.observer;
 
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * Writes the source of a JUnit 4 test that expects what was observed.
@@ -11,6 +12,9 @@ final class TestWriter {
 
     /** The end of the name of every test class that this program proposes. */
     static final String SUFFIX = "CharacterizationTest";
+
+    /** An exception without a message or a cause: a library or the JVM made it. */
+    private static final Pattern FROM_A_LIBRARY = Pattern.compile("throws \\w+( after .*)?", Pattern.DOTALL);
 
     private final String packageName;
     private final Class<?> type;
@@ -32,9 +36,14 @@ final class TestWriter {
                 .append("() {\n");
         for (Map.Entry<Call, String> entry : cases.entrySet()) {
             methods.append("        assertEquals(").append(Argument.quote(entry.getValue()))
-                    .append(",\n                observed.outcome(() -> ").append(entry.getKey().code(observed, imports)).append("));\n");
+                    .append(",\n                observed.").append(method(entry.getValue())).append("(() -> ").append(entry.getKey().code(observed, imports)).append("));\n");
         }
         methods.append("    }\n");
+    }
+
+    /** Returns the method of the helper that a test compares with a recorded text. */
+    private static String method(String recorded) {
+        return FROM_A_LIBRARY.matcher(recorded).matches() ? "failure" : "outcome";
     }
 
     /** Says whether there is anything to test. */

@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 public class StatusService {
 
     static final String SERVICE_NAME = "migra-core";
-    static final int CURRENT_PHASE = 8;
+    static final int CURRENT_PHASE = 9;
 
     /** Returns the status, which is fixed in the code. */
     public ServiceStatus current() {

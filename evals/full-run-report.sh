@@ -20,6 +20,6 @@ mode="keyless baseline"
 commit=$(git -C "$repo_root" rev-parse --short HEAD 2>/dev/null || echo unknown)
 docker run --rm --user "$(id -u):$(id -g)" --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
     -v "$repo_root/evals:/evals:ro" -v "$run:/run:ro" "$PYTHON_IMAGE" python -B /evals/full_run.py \
-    ablation="C, without the replay and the characterization tests in the gate" mode="$mode" \
+    ablation="C, full Migra" mode="$mode" \
     set="dev, seed 42: for development, not for publication" date="$(date -u +%Y-%m-%d)" commit="$commit" \
     command="make keyless-run" plugin="$REWRITE_PLUGIN" "$@"

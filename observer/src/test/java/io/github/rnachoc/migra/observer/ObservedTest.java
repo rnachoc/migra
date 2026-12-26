@@ -61,6 +61,18 @@ public class ObservedTest {
         }));
     }
 
+    /** Of an exception that a library made, only the name has to stay. The calls still count. */
+    @Test
+    public void comparesOnlyTheNameOfAFailureInALibrary() {
+        assertEquals("throws IllegalArgumentException",
+                observed.failure(() -> observed.create(ItemService.class, Observed.EMPTY).year("x")));
+        assertEquals("throws IOException", observed.failure(() -> {
+            throw new IOException("of the test", new IllegalStateException("of the test too"));
+        }));
+        assertEquals("['code'] after [ItemDao.search('a', 20)]",
+                observed.failure(() -> observed.create(ItemService.class, Observed.FILLED).codes("a", 2)));
+    }
+
     /** Does not take a wrong class path for behavior. */
     @Test(expected = NoClassDefFoundError.class)
     public void failsWhenAClassIsMissing() {

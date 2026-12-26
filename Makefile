@@ -25,7 +25,7 @@ SYNTHETIC := synthetic-0
 VARIANTS := dev-0 dev-1 dev-2 eval-0 eval-1 eval-2
 
 .DEFAULT_GOAL := help
-.PHONY: help up down ps gate-dirs test test-core test-run agent-image test-agent test-sandbox test-maven-gate test-escape tool-server test-tool-server maven-allowlist analyzer osv-database targets-golden test-analyzer analyzer-golden verifier test-verifier observer test-characterization characterization-report test-recipes recipes-report keyless-run synthetic-build test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock demo eval
+.PHONY: help up down ps gate-dirs test test-core test-run agent-image test-agent test-sandbox test-maven-gate test-escape tool-server test-tool-server maven-allowlist analyzer osv-database targets-golden test-analyzer analyzer-golden verifier test-verifier observer test-characterization characterization-report test-recipes recipes-report keyless-run synthetic-build test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock run-tools osv-fixture test-forge demo demo-stop eval
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -45,7 +45,7 @@ down: .env ## Stop the local infrastructure (volumes are kept)
 ps: .env ## Show service status
 	$(COMPOSE) ps
 
-test: test-core test-run test-agent test-sandbox test-maven-gate test-escape test-tool-server test-analyzer test-probes test-targets test-verifier test-characterization test-recipes lint-ci ## Run every test suite and check (no infrastructure needed)
+test: test-core test-run test-forge test-agent test-sandbox test-maven-gate test-escape test-tool-server test-analyzer test-probes test-targets test-verifier test-characterization test-recipes lint-ci ## Run every test suite and check (no infrastructure needed)
 
 test-core: ## Build and test core with a real PostgreSQL, Kafka and Temporal, and tamper with its audit log
 	@mkdir -p "$(M2_DIR)"
@@ -54,11 +54,20 @@ test-core: ## Build and test core with a real PostgreSQL, Kafka and Temporal, an
 		sh -c "ruff check --no-cache . && ruff format --no-cache --check . && PYTHONPATH=. python -B -m unittest discover -s tests"
 	sh core/test.sh "$(M2_DIR)"
 
-test-run: .env gate-dirs analyzer tool-server synthetic-build agent-image ## A run of core on the synthetic application, with real recipes, builds and the agent without a key (after make test-core)
-	sh core/run-test.sh $(SYNTHETIC)
+# Everything that a run needs, except core itself, which make test-core builds.
+run-tools: .env gate-dirs analyzer tool-server observer verifier synthetic-build agent-image
+
+test-run: run-tools osv-fixture ## A run of core on the synthetic application: recipes, agent without a key, safety net, gate and pull requests (after make test-core)
+	OSV_DATABASE_DIR="$(CURDIR)/.data/osv-fixture" sh core/run-test.sh $(SYNTHETIC)
+
+test-forge: ## Lint and test the evidence report, then show on a real Gitea that Migra cannot merge
+	docker build -q --target test -t migra-agent-test $(AGENT_BUILD_ARGS) agent >/dev/null
+	docker run --rm -v "$(CURDIR)/forge:/forge:ro" -w /forge migra-agent-test \
+		sh -c "ruff check --no-cache . && ruff format --no-cache --check . && PYTHONPATH=. python -B -m unittest discover -s tests"
+	sh forge/test.sh
 
 agent-image: ## Build the image that agent/run-agent.sh starts
-	docker build -q --target runtime -t migra-agent $(AGENT_BUILD_ARGS) agent >/dev/null
+	docker build -q --target runtime -t $${MIGRA_AGENT_IMAGE:-migra-agent} $(AGENT_BUILD_ARGS) agent >/dev/null
 
 test-agent: ## Lint and test the Python agent, with the real SDK against an API that the test plays
 	docker build -q --target test -t migra-agent-test $(AGENT_BUILD_ARGS) agent >/dev/null
@@ -108,10 +117,12 @@ osv-database: ## Download the current OSV advisories for Maven into .data/osv (n
 		curl -fsS --retry 3 -o /out/all.zip.part https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip
 	mv .data/osv/osv-scalibr/Maven/all.zip.part .data/osv/osv-scalibr/Maven/all.zip
 
-targets-golden: ## Generate the dev variants, fetch the open source targets and pack the frozen advisories
-	@mkdir -p .data/osv-fixture
+targets-golden: osv-fixture ## Generate the dev variants, fetch the open source targets and pack the frozen advisories
 	$(GEN) brisa_gen $(GEN_ROOTS) --sets dev
 	sh targets/fetch-oss.sh
+
+osv-fixture: ## Pack the frozen advisories, so that a test gives the same result on every day
+	@mkdir -p .data/osv-fixture
 	docker run --rm $(AS_USER) -v "$(CURDIR)/targets/advisories:/advisories:ro" -v "$(CURDIR)/.data/osv-fixture:/out" \
 		$(PYTHON_IMAGE) python /advisories/fixture.py pack /advisories/advisories.jsonl /out/osv-scalibr/Maven/all.zip
 
@@ -162,7 +173,7 @@ recipes-report: .env gate-dirs analyzer ## Measure ablation A (recipes only) on 
 	sh evals/recipes-report.sh $(filter dev-%,$(VARIANTS)) > .data/recipes-only-dev.json
 	mv .data/recipes-only-dev.json evals/reports/recipes-only-dev.json
 
-keyless-run: .env gate-dirs analyzer tool-server agent-image ## Let Migra work on the whole plan of dev-0 without a key, and run the hidden oracles on the result (after make test-core)
+keyless-run: .env gate-dirs analyzer tool-server observer verifier osv-database agent-image ## Let Migra work on the whole plan of dev-0 without a key, and run the hidden oracles on the result (after make test-core)
 	@mkdir -p .data/keyless-run evals/reports
 	$(GEN) brisa_gen $(GEN_ROOTS) --sets dev
 	sh targets/build.sh dev-0
@@ -202,8 +213,11 @@ agent-lock: ## Regenerate agent/uv.lock after changing agent/pyproject.toml
 	docker build -q --target tooling -t migra-agent-tooling $(AGENT_BUILD_ARGS) agent >/dev/null
 	docker run --rm -v "$(CURDIR)/agent:/app" migra-agent-tooling uv lock
 
-demo: ## End-to-end demo run (phase 9)
-	@echo "make demo: not implemented until phase 9 (see PLAN.md)" >&2; exit 1
+demo: test-core run-tools osv-database ## The end-to-end demo without a key. Its pull requests stay at http://127.0.0.1:3002
+	sh core/demo.sh $(SYNTHETIC)
+
+demo-stop: ## Remove the git host of the demo
+	sh core/demo.sh stop
 
 eval: ## Benchmark and ablations (phase 12)
 	@echo "make eval: not implemented until phase 12 (see PLAN.md)" >&2; exit 1

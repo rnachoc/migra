@@ -103,6 +103,13 @@ public class ProposerTest {
         assertProposed("throws IllegalArgumentException: code is required");
     }
 
+    /** A failure without a message comes from a library, so its test does not ask for one. */
+    @Test
+    public void asksOnlyForTheNameOfAFailureInALibrary() {
+        assertProposed("\"throws NullPointerException\",\n                observed.failure(() ->");
+        assertProposed("code is required\",\n                observed.outcome(() ->");
+    }
+
     /** Finds a value that a method accepts. */
     @Test
     public void repairsTheTypicalArguments() {

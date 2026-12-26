@@ -12,8 +12,9 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 - **Phase 5: done, 2026-12-26.** CI green on GitHub (run 51950317137).
 - **Phase 6: done, 2026-12-26.** CI green on GitHub (run 51956678670).
 - **Phase 7: done, 2026-12-26.** CI green on GitHub (run 51960975888).
-- **Phase 8: done, 2026-12-26.**
-- **Next: phase 9** (`prompts/09-full-gate-and-gitea-prs.md`).
+- **Phase 8: done, 2026-12-26.** CI green on GitHub (run 51985570114).
+- **Phase 9: done, 2026-12-26.**
+- **Next: phase 10** (`prompts/10-*.md`).
 
 ## Phase 0 (2026-12-21)
 
@@ -292,3 +293,37 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 ### Known problems
 
 - With a model, the agent container can reach the whole internet (ADR 0016, limitations).
+
+## Phase 9 (2026-12-26)
+
+### Done
+
+- The whole net is in the gate (ADR 0017): the replay, the characterization tests with their mutation score, the advisories and the latency are facts with rules. `verifier/record-net.sh` records the net of a legacy application once, and `verifier/check-net.sh` compares each green build with it.
+- A step that passes becomes a pull request on a git host, with a table of the evidence, the warnings first and what it does not prove. Migra has a token that cannot merge, and `make test-forge` tries it.
+- `make demo` shows the five ends of a step on a git host that stays open, without a key.
+- The repairer got two rules for what the net found: the empty string of commons-lang and the suffixes of Spring MVC.
+- The latency rule found that a repair of Migra made every login compute a slow hash. The answers were the same, so no other rule could see it. The rule for plain passwords names `NoOpPasswordEncoder` now, and the one for suffixes turns on both options that Spring turned off.
+- The net found another mistake of Migra itself. The rule for Joda-Time let a new exception through, and the client would have got an error of the server instead of "bad request". The rule keeps the old exception now. It also showed that the observer recorded messages of a library, which no honest repair can keep, so it records only the name of such an exception.
+
+### Measured (keyless baseline, dev set, one run each, not for publication)
+
+| What | Result |
+|---|---|
+| `make test` in a clean clone | every suite passes: core 83 unit and 6 integration, observer 23, verifier 148, forge 9, agent 75, tool server 467 and analyzer 196 tests, plus the scripts |
+| `make test-run` on `synthetic-0` | two steps READY with a pull request, one ESCALATED, one ABORTED, one BLOCKED, and an audit log of 13 entries without problems, in 27 minutes next to other work |
+| Mutation score of the net of the test-run application | 45.7% before, 100.0% after |
+| `spring-5.3` of `dev-0`, first try of the repairer | build and tests green, 21 of 1087 answers different, p95 of the reads 320% higher |
+| `spring-5.3` of `dev-0`, after the correction | 2 of 1087 answers different, p95 not higher |
+
+The whole plan of `dev-0` with the complete net is measured apart, in `evals/reports/`.
+
+### Missing or open
+
+- Turning the application into Spring Boot is still work for a model or a person. The keyless mode ends there.
+- `spring-5.3` still goes to a person: Spring 5 answers 400 to a wrong date where Spring 4 answered 500. That is better, and the gate does not decide it (ADR 0017).
+- A pull request goes into the branch of the step before. After a merge nobody moves the later ones to `main`.
+
+### Known problems
+
+- The net of an application takes minutes to record, most of them for the mutation score.
+- The latency is measured on a machine that also does other things. Both versions run at the same time, so a slow machine slows both, but a short run can still be noisy.

@@ -4,7 +4,7 @@
 
 Migra is an agent that modernizes legacy Java applications (Java 8, Java EE/javax, Spring 4 with XML, Hibernate 4/5) to Java 25 and Spring Boot 4.2, in small pull requests. Before it opens each pull request, it shows with tests that the behavior did not change.
 
-> **Status: phase 8.** The repository skeleton and the local infrastructure exist. So do the trap catalogue, the generator of the synthetic legacy app with its hidden oracles, the sandbox with the tools that the agent will use, the analyzer that writes the inventory and the migration plan of an application, the replay that compares two versions over HTTP, the characterization tests that are kept only when they raise the mutation score, the runner that applies the OpenRewrite recipes of a step, the service that walks the plan, decides each step with a gate of rules and keeps an audit log, and the agent that repairs what the recipes leave. Without a key a small list of rules does that work, and it is not enough for a whole application. Migra has not run with a real model yet, and it does not open pull requests yet. There are no results to report, and this README contains no numbers on purpose. See [PROGRESS.md](PROGRESS.md) and [PLAN.md](PLAN.md) (in Spanish).
+> **Status: phase 9.** The repository skeleton and the local infrastructure exist. So do the trap catalogue, the generator of the synthetic legacy app with its hidden oracles, the sandbox with the tools that the agent will use, the analyzer that writes the inventory and the migration plan of an application, the replay that compares two versions over HTTP, the characterization tests that are kept only when they raise the mutation score, the runner that applies the OpenRewrite recipes of a step, the service that walks the plan, decides each step with a gate of rules and keeps an audit log, the agent that repairs what the recipes leave, and the pull requests with their evidence on a local git host. Without a key a small list of rules does that work, and it is not enough for a whole application. Migra has not run with a real model yet. There are no results to report, and this README contains no numbers on purpose. See [PROGRESS.md](PROGRESS.md) and [PLAN.md](PLAN.md) (in Spanish).
 
 ## The problem
 
@@ -28,9 +28,12 @@ Requirements: Docker (with Compose v2) and GNU make. On Windows, run `make` from
 make up      # start PostgreSQL, Kafka, Temporal, Gitea, the Maven proxy and Grafana, wait until healthy
 make test    # every test suite, inside containers
 make targets # generate the synthetic legacy apps into .data/targets
+make demo    # let Migra work on a small legacy app and open its pull requests on a local git host
 make hooks   # install the gitleaks pre-commit hook
 make down
 ```
+
+The demo takes about half an hour the first time. It shows the ways in which a step can end: two pull requests with evidence, one step that a person has to solve, one that stops because the agent touched the safety net, and one that never starts. `make demo-stop` removes its git host.
 
 No API key is needed. The agent uses a deterministic model made of rules (keyless mode) unless `MIGRA_MODEL` names a real one and `ANTHROPIC_API_KEY` is set. When results with a real model are published, they will say which model and on which date.
 

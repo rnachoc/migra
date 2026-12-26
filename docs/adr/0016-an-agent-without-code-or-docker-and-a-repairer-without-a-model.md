@@ -34,7 +34,9 @@ The recipes leave work that no recipe does: a configuration file in an old forma
 |---|---|---|
 | `log4j-properties` | `log4j-2` | writes `log4j2.properties` from `log4j.properties` when it knows every line |
 | `joda-formatters` | `java-time` | writes the ISO week with `IsoFields`, which does not depend on the locale |
-| `plain-passwords` | `spring-5.3` | says with `{noop}` that the users in memory have passwords that are not encoded, and tells the reviewer |
+| `empty-strings` | `commons-lang-3` | accepts an empty string again where commons-lang 2 accepted it, and tells the reviewer |
+| `suffix-patterns` | `spring-5.3` | turns the suffixes of Spring MVC on again, for the address and for the format of the answer, and tells the reviewer |
+| `plain-passwords` | `spring-5.3` | says with `NoOpPasswordEncoder` that the users in memory have passwords that are not encoded, and tells the reviewer. With the prefix `{noop}`, the first login would turn the password into a slow hash that every later request computes again |
 | `base64-import` | `java-11` | adds the import of `java.util.Base64` that a recipe left out |
 | `unused-library` | `log4j-2`, `commons-lang-3`, `java-time` | removes the old library from the build when nothing names it |
 
@@ -57,6 +59,7 @@ The recipes leave work that no recipe does: a configuration file in an old forma
 ## Limitations
 
 - **The repairer is not a migration tool.** It knows a few problems, and they are problems of the applications that this repository generates. Its results say nothing about what a model can do.
+- Joda-Time reads some dates that java.time refuses, such as `2024-9-5`. The repairer keeps the exception for a wrong date, and not that tolerance.
 - With a model, the agent container can reach the whole internet, and it sees the code that its tools return. The model has no tool to send it anywhere, and the SDK process is trusted. A proxy that only lets the API through would be better.
 - The look for instructions knows some wordings in English. A text in another language or with another wording is not reported. It is a hint for a reviewer and not a defence.
 - The limit of tokens is checked after each answer, so the last answer can go over it.

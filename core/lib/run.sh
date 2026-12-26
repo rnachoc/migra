@@ -8,9 +8,12 @@
 . "$repo_root/sandbox/gate-service.sh"
 # shellcheck source=core/lib/services.sh
 . "$repo_root/core/lib/services.sh"
+# shellcheck source=forge/lib/forge.sh
+. "$repo_root/forge/lib/forge.sh"
 run_runner='' run='' run_name='' run_tmp=''
 
-# start_run <target> <plan.json>: starts the services, core and the step runner, and asks for a run. Sets run.
+# start_run <target> <plan.json>: starts the services, the git host, core and the step runner, and asks for a run. The
+# safety net of the application has to be there (verifier/record-net.sh). Sets run.
 start_run() {
     run_target=$1 run_plan=$2
     run_jar=$repo_root/core/target/migra-core-0.0.1-SNAPSHOT.jar
@@ -26,6 +29,10 @@ start_run() {
 
     start_gate >"$run_tmp/up.log" 2>&1 || { cat "$run_tmp/up.log" >&2; return 1; }
     start_services "$run_name"
+    stop_forge
+    start_forge
+    forge_accounts
+    forge_repository "$run_target" >"$run_tmp/forge.log" 2>&1 || { cat "$run_tmp/forge.log" >&2; return 1; }
     # shellcheck disable=SC2086
     docker run -d --name "$run_name-core" --network "$run_name" --user "$(id -u):$(id -g)" --read-only --tmpfs /tmp \
         --cap-drop ALL --security-opt no-new-privileges --memory 1g $core_env -e MIGRA_API_KEYS="$run_entry" \
@@ -70,8 +77,13 @@ run_audit() {
         "$(run_sql "SELECT seq || ':' || hash FROM audit_log ORDER BY seq DESC LIMIT 1")"
 }
 
-# run_logs: shows the end of every log, for somebody who has to find a fault.
+# run_pulls: prints the pull requests as "number branch-of-the-step>branch-it-goes-into", the first one first.
+run_pulls() { forge_api maintainer -- list maintainer "$run_target"; }
+
+# run_logs: shows the rules that did not hold and the end of every log, for somebody who has to find a fault.
 run_logs() {
+    run_sql "SELECT step_id || ' ' || attempt || ' ' || outcome || ' ' || findings FROM gate_decision ORDER BY decided_at"
+    tail -n 5 "$repo_root/.data/steps/r-$run"-*/task/*.json "$repo_root/.data/steps/r-$run"-*/net/*.txt 2>/dev/null || true
     docker logs "$run_name-core" 2>&1 | tail -15
     cat "$run_tmp/runner.log" "$run_tmp"/jobs/out/*.log 2>/dev/null | tail -30
 }
@@ -80,6 +92,8 @@ run_logs() {
 end_run() {
     [ -z "$run_runner" ] || { kill "$run_runner" 2>/dev/null; wait "$run_runner" 2>/dev/null || true; }
     [ -z "$run_name" ] || { docker rm -f "$run_name-core" >/dev/null 2>&1 || true; stop_services "$run_name"; }
+    # Somebody wants to look at the pull requests.
+    [ -n "${FORGE_PORT:-}" ] || stop_forge
     stop_gate
     if [ -n "$run" ]; then
         for run_left in "$repo_root/.data/steps/r-$run-"*; do

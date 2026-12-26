@@ -74,6 +74,24 @@ public final class Observed {
 
     /** Describes what a call gives back, or the exception that it throws, and the calls to the stand-ins. */
     public String outcome(Callable<?> call) {
+        return describe(call, true);
+    }
+
+    /**
+     * Describes a call like {@link #outcome(Callable)}, but of an exception it only gives the name. It is for a call that
+     * failed inside a library: its next version, or the code that replaces it, may write another message.
+     */
+    public String failure(Callable<?> call) {
+        return describe(call, false);
+    }
+
+    /** Describes a call that returns nothing, and of an exception only its name. */
+    public String failure(Action action) {
+        return failure(resultOf(action));
+    }
+
+    /** Makes a call and describes it, with or without the messages and the causes of an exception. */
+    private String describe(Callable<?> call, boolean details) {
         calls.clear();
         beans.clear();
         String text;
@@ -83,7 +101,7 @@ public final class Observed {
             // A class is missing, so this is a wrong class path and not something that the application does.
             throw failure;
         } catch (Throwable failure) {
-            text = describeFailure(failure);
+            text = details ? describeFailure(failure) : "throws " + failure.getClass().getSimpleName();
         }
         synchronized (calls) {
             return calls.isEmpty() ? text : text + " after " + calls;
@@ -91,15 +109,20 @@ public final class Observed {
     }
 
     /** Describes what a call that returns nothing does to its arguments and to the stand-ins. */
-    public String outcome(final Action action) {
-        return outcome(new Callable<Object>() {
+    public String outcome(Action action) {
+        return outcome(resultOf(action));
+    }
+
+    /** Turns an action into a call that gives back what the action may have changed. */
+    private Callable<Object> resultOf(final Action action) {
+        return new Callable<Object>() {
             /** Runs the action and gives back the filled objects of the test, as they are afterwards. */
             @Override
             public Object call() throws Exception {
                 action.run();
                 return beans;
             }
-        });
+        };
     }
 
     /** Says whether a class belongs to the application. */

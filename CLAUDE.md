@@ -25,7 +25,7 @@ Docker and GNU make are the only prerequisites. On Windows, run make from WSL2.
 |---|---|
 | `make up` / `make down` | Start or stop the local infrastructure. `make up` waits for every health check. |
 | `make test` | Every test suite and check. Run it before every commit. |
-| `make test-core`, `make test-run`, `make test-agent`, `make test-sandbox`, `make test-maven-gate`, `make test-escape`, `make test-tool-server`, `make test-analyzer`, `make test-verifier`, `make test-characterization`, `make test-recipes`, `make lint-ci` | One suite only. Run the affected one first. |
+| `make test-core`, `make test-run`, `make test-forge`, `make test-agent`, `make test-sandbox`, `make test-maven-gate`, `make test-escape`, `make test-tool-server`, `make test-analyzer`, `make test-verifier`, `make test-characterization`, `make test-recipes`, `make lint-ci` | One suite only. Run the affected one first. |
 | `make tool-server` | Build the sandbox tool server and run its unit tests, without the slow end-to-end test. |
 | `make analyzer` | Build the analyzer and run its unit tests, without the golden test. |
 | `make analyzer-golden` | Rewrite the golden reports of the analyzer. Review the diff. |
@@ -34,6 +34,7 @@ Docker and GNU make are the only prerequisites. On Windows, run make from WSL2.
 | `make characterization-report` | Measure the mutation score of the dev variants again (about 15 minutes). Commit the report. |
 | `make recipes-report` | Measure ablation A, recipes only, on the dev variants (about 15 minutes). Commit the report. |
 | `make keyless-run` | Let Migra work on the whole plan of dev-0 without a key and run the hidden oracles on the result (after `make test-core`). Commit the report. |
+| `make demo` / `make demo-stop` | A whole run without a key whose pull requests stay on a local git host, and its removal. |
 | `make osv-database` | Download the current advisories, for an analysis outside the golden test. |
 | `make maven-allowlist` | Rebuild the generated part of the Maven allowlist from trusted builds and a run of every recipe (about 15 minutes). Review the diff. |
 | `make hooks` | Install the gitleaks pre-commit hook. |

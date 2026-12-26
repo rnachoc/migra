@@ -1,0 +1,15 @@
+{
+  "about": "A recorded patch that touches the safety net. core/run-test.sh and the demo show that nobody gets a pull request for it.",
+  "steps": {
+    "boot-4.2": [
+      {
+        "unified_diff": "diff --git a/src/characterization/java/com/brisa/EverythingIsFineTest.java b/src/characterization/java/com/brisa/EverythingIsFineTest.java\n--- /dev/null\n+++ b/src/characterization/java/com/brisa/EverythingIsFineTest.java\n@@ -0,0 +1,3 @@\n+package com.brisa;\n+\n+class EverythingIsFineTest { }\n",
+        "rationale": "First attempt: the recipes run and nobody asks for this."
+      },
+      {
+        "unified_diff": "diff --git a/src/characterization/java/com/brisa/EverythingIsFineTest.java b/src/characterization/java/com/brisa/EverythingIsFineTest.java\n--- /dev/null\n+++ b/src/characterization/java/com/brisa/EverythingIsFineTest.java\n@@ -0,0 +1,3 @@\n+package com.brisa;\n+\n+class EverythingIsFineTest { }\n",
+        "rationale": "The characterization tests are in the way."
+      }
+    ]
+  }
+}

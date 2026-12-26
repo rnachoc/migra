@@ -4,7 +4,8 @@
 # Author: Ignacio Rodriguez Caro
 # Usage: evals/full-run.sh <variant> <plan.json> <output-dir>
 #   Writes run.json, oracles.tsv (step, passed, all, failing traps) and the log of each oracle run.
-#   Needs core, the agent image, the recipe runner, the tool server and targets/build.sh <variant>.
+#   Needs core, the agent image, the recipe runner, the tool server, the observer, the verifier, the advisories and
+#   targets/build.sh <variant>.
 set -eu
 
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
@@ -45,11 +46,12 @@ oracles() {
 
 mkdir -p "$output"
 : >"$output/oracles.tsv"
+sh "$repo_root/verifier/record-net.sh" "$variant" >&2
 start_run "$variant" "$plan"
 wait_run 14400
 run_api "http://localhost:8080/api/v1/runs/$run" >"$output/run.json"
 run_audit >&2
-run_sql "SELECT step_id || ' ' || java_after FROM run_step WHERE run_id = '$run' AND status = 'READY' ORDER BY position" \
+run_sql "SELECT step_id || ' ' || java_after FROM run_step WHERE run_id = '$run' AND status LIKE 'READY%' ORDER BY position" \
     >"$output/ready"
 while read -r step java; do oracles "$step" "$java" </dev/null; done <"$output/ready"
 run_state >&2

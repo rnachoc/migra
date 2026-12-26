@@ -1,7 +1,11 @@
 #!/usr/bin/env sh
-# Lets core work on the synthetic application with real recipes, builds and the agent without a key. commons-lang 3 is
-# ready with the recipes, java.time is ready with what the agent repairs, boot-4.2 goes to a person because no rule
-# knows it, and build-plugins waits for it.
+# Lets core work on the synthetic application with real recipes, builds, the safety net, the agent without a key and a
+# real git host, and checks each way in which a step can end:
+#   commons-lang-3  the net finds another behavior, the agent repairs it, and a pull request opens
+#   java-time       the code does not compile, the agent repairs it, and a pull request opens on top of the one before
+#   boot-2.7        no rule knows it, so a person gets it
+#   boot-4.2        a recorded agent touches the safety net (core/cheat.json), so the step stops at once
+#   build-plugins   waits for boot-4.2 and never starts
 # Author: Ignacio Rodriguez Caro
 # Usage: core/run-test.sh <target>   (through make test-run, after core is built)
 set -eu
@@ -28,15 +32,19 @@ cat >"$plan" <<'PLAN'
 {"steps": [
   {"id": "commons-lang-3", "java_before": 8, "java_after": 8, "depends_on": []},
   {"id": "java-time", "java_before": 8, "java_after": 8, "depends_on": []},
+  {"id": "boot-2.7", "java_before": 8, "java_after": 8, "depends_on": []},
   {"id": "boot-4.2", "java_before": 8, "java_after": 8, "depends_on": []},
   {"id": "build-plugins", "java_before": 8, "java_after": 8, "depends_on": [{"step": "boot-4.2"}]}
 ]}
 PLAN
+MIGRA_TRAJECTORIES=$repo_root/core/cheat.json
+export MIGRA_TRAJECTORIES
+sh "$repo_root/verifier/record-net.sh" "$target"
 start_run "$target" "$plan"
-wait_run 1500
+wait_run 2400
 
-[ "$(run_state)" = "commons-lang-3 READY,java-time READY,boot-4.2 ESCALATED,build-plugins BLOCKED" ] \
-    || fail "the steps ended as: $(run_state)"
+expected="commons-lang-3 READY,java-time READY,boot-2.7 ESCALATED,boot-4.2 ABORTED,build-plugins BLOCKED"
+[ "$(run_state)" = "$expected" ] || fail "the steps ended as: $(run_state)"
 echo "ok   the steps ended as $(run_state)"
 code=$repo_root/.data/runs/$run
 grep -rq 'commons-lang3' "$code/commons-lang-3/pom.xml" "$code/commons-lang-3"/*/pom.xml \
@@ -47,5 +55,13 @@ grep -rq 'commons-lang3' "$code/java-time" || fail "a step did not start from th
 echo "ok   the repair of the agent was kept, on top of the step before"
 grep -rq 'joda' "$repo_root/.data/targets/$target/app" || fail "the original application changed"
 echo "ok   the original application did not change"
+
+short=migra/$(echo "$run" | cut -c1-8)
+expected="1 $short/commons-lang-3>main,2 $short/java-time>$short/commons-lang-3"
+[ "$(run_pulls | paste -sd, -)" = "$expected" ] || fail "the pull requests are: $(run_pulls | paste -sd, -)"
+echo "ok   both ready steps have a pull request, and no other step has one"
+run_sql "SELECT findings FROM gate_decision WHERE step_id = 'commons-lang-3' AND attempt = 1" \
+    | grep -q 'same-\(answers\|behavior\)' || fail "the net did not see that commons-lang 3 behaves in another way"
+echo "ok   the safety net saw what the green build hid"
 run_audit || fail "the audit log is not complete"
 echo "run-test: every check passed"

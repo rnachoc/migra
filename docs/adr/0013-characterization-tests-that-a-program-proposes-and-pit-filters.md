@@ -48,6 +48,7 @@ The plan was that a model writes these tests, with a fake model in this phase. A
 - **A high mutation score here does not mean the same in a real application.** The generated applications are regular: many small classes with the same shape, without hidden state. The observer was written while looking at them. Expect less from code with long methods, static state or many libraries.
 - The mutation score says how many small changes the tests notice. It does not say that a migration makes changes of that kind. Whether the net finds the planted traps is another metric, measured in phase 12.
 - **The tests are strict.** They expect the calls to a DAO one by one. An honest change that asks the database in another way makes them fail, and a person has to decide.
+- Of an exception that a library made, the tests only ask for its class. The code after a migration may write another message, and a client could read it. A change of the message inside the application is seen.
 - The tests pin errors too. That is their purpose, but a reader could take a wrong result for a wanted one. The comment of each class says it.
 - The stand-ins are simple: nothing, or one object with typical values. Behavior that needs two different objects, or an answer that depends on the question, does not appear.
 - Nothing here covers DAO classes, jobs that stop the JVM or the start of the application. The recorded traffic reaches the first ones through HTTP.

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.github.rnachoc.migra.core.audit.Sha256;
+import io.github.rnachoc.migra.core.gate.GoodFacts;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -20,6 +21,7 @@ import java.util.Properties;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.junit.jupiter.api.Test;
@@ -43,18 +45,8 @@ import tools.jackson.databind.json.JsonMapper;
 class MigraCoreApplicationIT {
 
     private static final Duration PATIENCE = Duration.ofSeconds(60);
-    private static final String GOOD = """
-            cheats.blocked 0
-            recipes.exit_status 0
-            recipes.unresolved 0
-            agent.gave_up 0
-            injections.suspected 0
-            build.exit_status 0
-            tests.before 5
-            tests.run 5
-            tests.failed 0
-            goal.missing 0
-            """;
+    private static final String GOOD = GoodFacts.ALL.entrySet().stream()
+            .map(fact -> fact.getKey() + " " + fact.getValue() + "\n").collect(Collectors.joining());
 
     @TempDir
     private static Path directory;
@@ -89,7 +81,7 @@ class MigraCoreApplicationIT {
         HttpResponse<String> response = call("GET", "/api/v1/status", null, null);
 
         assertThat(response.statusCode()).isEqualTo(200);
-        assertThat(response.body()).contains("\"service\":\"migra-core\"").contains("\"phase\":8");
+        assertThat(response.body()).contains("\"service\":\"migra-core\"").contains("\"phase\":9");
     }
 
     /** The service is healthy with its database. */
@@ -135,6 +127,7 @@ class MigraCoreApplicationIT {
         String run = json.readTree(started.body()).path("id").asString();
 
         answer(run + "_log4j-2_1", GOOD);
+        answer(run + "_log4j-2_pr", "pull_request.number 12\n");
         String broken = GOOD.replace("build.exit_status 0", "build.exit_status 1");
         answer(run + "_java-time_1", broken);
         answer(run + "_java-time_2", broken);
@@ -144,6 +137,8 @@ class MigraCoreApplicationIT {
         assertThat(details.path("run").path("startedBy").asString()).isEqualTo("ops");
         assertThat(details.path("steps").valueStream().map(step -> step.path("status").asString()))
                 .containsExactly("READY", "ESCALATED", "BLOCKED");
+        assertThat(details.path("steps").path(0).path("pullRequest").asInt()).isEqualTo(12);
+        assertThat(details.path("steps").path(1).path("pullRequest").isNull()).isTrue();
         JsonNode decisions = details.path("steps").path(1).path("decisions");
         assertThat(decisions.valueStream().map(it -> it.path("outcome").asString()))
                 .containsExactly("RETRY", "ESCALATE");
@@ -153,7 +148,7 @@ class MigraCoreApplicationIT {
 
         List<JsonNode> audit = read("/api/v1/runs/" + run + "/audit").valueStream().toList();
         assertThat(audit).extracting(entry -> entry.path("type").asString()).containsExactly("RUN_STARTED",
-                "GATE_DECISION", "GATE_DECISION", "GATE_DECISION", "STEP_BLOCKED", "RUN_FINISHED");
+                "GATE_DECISION", "PULL_REQUEST_OPENED", "GATE_DECISION", "GATE_DECISION", "STEP_BLOCKED", "RUN_FINISHED");
         assertThat(audit.getFirst().path("actor").asString()).isEqualTo("ops");
         assertThat(read("/api/v1/runs/" + run + "/audit?after=" + audit.get(audit.size() - 2).path("seq").asLong()).size()).isOne();
 

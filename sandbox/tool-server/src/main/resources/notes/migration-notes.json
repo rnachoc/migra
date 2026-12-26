@@ -161,7 +161,7 @@
   {
     "key": "stored-passwords",
     "title": "Spring Security 5 has to know how a stored password is encoded",
-    "text": "Since Spring Security 5 the default PasswordEncoder reads the encoding from a prefix, such as {bcrypt}. A stored password without a prefix makes every login fail with IllegalArgumentException: There is no PasswordEncoder mapped for the id null, which is an answer 500 over HTTP. Version 4 compared the passwords of users in memory as plain text. The prefix {noop} keeps that behavior. If the stored passwords are encoded, add the prefix of their encoding, or declare the PasswordEncoder that was used.",
+    "text": "Since Spring Security 5 the default PasswordEncoder reads the encoding from a prefix, such as {bcrypt}. A stored password without a prefix makes every login fail with IllegalArgumentException: There is no PasswordEncoder mapped for the id null, which is an answer 500 over HTTP. Version 4 compared the passwords of users in memory as plain text. The prefix {noop} accepts the same passwords, but since 5.1 the first login of a user in memory replaces the password by its bcrypt hash, so every later request with basic authentication gets much slower. NoOpPasswordEncoder does not do that. If the stored passwords are encoded, add the prefix of their encoding, or declare the PasswordEncoder that was used.",
     "sources": [
       "https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html"
     ]

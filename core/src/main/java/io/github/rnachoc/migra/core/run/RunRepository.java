@@ -73,6 +73,12 @@ class RunRepository {
                 .update();
     }
 
+    /** Stores the pull request of a step. Returns false if it has one. */
+    boolean insertPullRequest(UUID run, String step, long number) {
+        return jdbc.sql("INSERT INTO pull_request (run_id, step_id, number) VALUES (?, ?, ?) ON CONFLICT DO NOTHING")
+                .params(run, step, number).update() == 1;
+    }
+
     /** Returns the decision about an attempt, if the gate has decided. */
     Optional<Decision> findDecision(UUID run, String step, int attempt) {
         return jdbc.sql("SELECT * FROM gate_decision WHERE run_id = ? AND step_id = ? AND attempt = ?")
@@ -100,9 +106,12 @@ class RunRepository {
                 .collect(Collectors.groupingBy(Map.Entry::getKey,
                         Collectors.mapping(Map.Entry::getValue,
                                 Collectors.toList())));
-        return jdbc.sql("SELECT * FROM run_step WHERE run_id = ? ORDER BY position").param(run)
+        return jdbc.sql("""
+                SELECT run_step.*, pull_request.number FROM run_step LEFT JOIN pull_request USING (run_id, step_id)
+                WHERE run_id = ? ORDER BY position""").param(run)
                 .query((row, number) -> new RunStep(plan(row), StepStatus.valueOf(row.getString("status")),
-                        decisions.getOrDefault(row.getString("step_id"), List.of())))
+                        decisions.getOrDefault(row.getString("step_id"), List.of()),
+                        row.getObject("number", Long.class)))
                 .list();
     }
 

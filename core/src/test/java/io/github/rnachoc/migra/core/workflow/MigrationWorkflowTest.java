@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.rnachoc.migra.core.gate.Facts;
 import io.github.rnachoc.migra.core.gate.Gate;
-import io.github.rnachoc.migra.core.gate.Outcome;
+import io.github.rnachoc.migra.core.gate.GoodFacts;
 import io.github.rnachoc.migra.core.gate.RuleSet;
 import io.github.rnachoc.migra.core.run.PlannedStep;
 import io.temporal.client.WorkflowOptions;
@@ -13,8 +13,10 @@ import io.temporal.worker.Worker;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,12 +30,11 @@ import org.junit.jupiter.api.Test;
 class MigrationWorkflowTest {
 
     private static final UUID RUN = UUID.fromString("00000000-0000-0000-0000-000000000001");
-    private static final Map<String, Long> GOOD = Map.of("cheats.blocked", 0L, "recipes.exit_status", 0L,
-            "recipes.unresolved", 0L, "build.exit_status", 0L, "tests.before", 1L, "tests.run", 1L, "tests.failed", 0L,
-            "goal.missing", 0L, "agent.gave_up", 0L, "injections.suspected", 0L);
 
     private final List<String> journal = Collections.synchronizedList(new ArrayList<>());
     private final List<StepAttempt> calls = Collections.synchronizedList(new ArrayList<>());
+    private final List<Publication> publications = Collections.synchronizedList(new ArrayList<>());
+    private final Set<String> noPullRequest = new HashSet<>();
     private final Map<String, Map<String, Long>> changes = new HashMap<>();
     private TestWorkflowEnvironment temporal;
 
@@ -70,7 +71,9 @@ class MigrationWorkflowTest {
     void stepsBuildOnEachOther() {
         migrate(1, step("a"), step("b", "a"));
 
-        assertThat(journal).containsExactly("a 1 OPEN_PR", "b 1 OPEN_PR", "finished");
+        assertThat(journal).containsExactly("a 1 OPEN_PR", "a pull request 1", "b 1 OPEN_PR", "b pull request 2",
+                "finished");
+        assertThat(publications).extracting(Publication::base).containsExactly(null, "a");
         assertThat(calls).extracting(StepAttempt::base).containsExactly(null, "a");
     }
 
@@ -81,8 +84,8 @@ class MigrationWorkflowTest {
 
         migrate(1, step("a"), step("b", "a"), step("c", "a", "b"), step("d", "c"), step("e", "a"));
 
-        assertThat(journal).containsExactly("a 1 OPEN_PR", "b 1 ESCALATE", "c blocked by b", "d blocked by c",
-                "e 1 OPEN_PR", "finished");
+        assertThat(journal).containsExactly("a 1 OPEN_PR", "a pull request 1", "b 1 ESCALATE", "c blocked by b",
+                "d blocked by c", "e 1 OPEN_PR", "e pull request 2", "finished");
         assertThat(calls).extracting(StepAttempt::step, StepAttempt::base).last()
                 .hasToString("(\"e\", \"a\")");
     }
@@ -96,7 +99,8 @@ class MigrationWorkflowTest {
 
         migrate(2, step("a"), step("b"));
 
-        assertThat(journal).containsExactly("a 1 RETRY", "a 2 OPEN_PR", "b 1 RETRY", "b 2 ESCALATE", "finished");
+        assertThat(journal).containsExactly("a 1 RETRY", "a 2 OPEN_PR", "a pull request 1", "b 1 RETRY",
+                "b 2 ESCALATE", "finished");
     }
 
     /** A cheat ends the step at once, with attempts left. */
@@ -120,6 +124,29 @@ class MigrationWorkflowTest {
         assertThat(calls).hasSize(2);
     }
 
+    /** The reviewer has to know which warning the gate saw. */
+    @Test
+    void aWarningGoesToThePullRequest() {
+        changes.put("a/1", Map.of("recipes.unresolved", 1L));
+
+        migrate(1, step("a"));
+
+        assertThat(journal).containsExactly("a 1 OPEN_PR_FLAGGED", "a pull request 1", "finished");
+        assertThat(publications.getFirst().warnings()).containsExactly("recipes-complete");
+    }
+
+    /** Without its pull request a step is not ready, and what depends on it does not start. */
+    @Test
+    void aStepWithoutItsPullRequestIsNotReady() {
+        noPullRequest.add("a");
+
+        migrate(1, step("a"), step("b", "a"), step("c"));
+
+        assertThat(journal).containsExactly("a 1 OPEN_PR", "a has no pull request", "b blocked by a", "c 1 OPEN_PR",
+                "c pull request 1", "finished");
+        assertThat(calls).extracting(StepAttempt::base).containsOnlyNulls();
+    }
+
     /** Tools that give good facts, except where the test says something else. */
     private final class ScriptedTools implements StepTools {
 
@@ -130,9 +157,18 @@ class MigrationWorkflowTest {
             if (changes.containsKey(key) && changes.get(key) == null) {
                 throw new IllegalStateException("the sandbox does not start");
             }
-            Map<String, Long> facts = new HashMap<>(GOOD);
+            Map<String, Long> facts = new HashMap<>(GoodFacts.ALL);
             facts.putAll(changes.getOrDefault(key, Map.of()));
             return Facts.of(facts);
+        }
+
+        @Override
+        public long publish(Publication publication) {
+            if (noPullRequest.contains(publication.step())) {
+                throw new IllegalStateException("the git host does not answer");
+            }
+            publications.add(publication);
+            return publications.size();
         }
     }
 
@@ -142,10 +178,20 @@ class MigrationWorkflowTest {
         private final Gate gate = new Gate(RuleSet.load());
 
         @Override
-        public Outcome decide(UUID run, String step, int attempt, Facts facts, boolean attemptsLeft) {
-            Outcome outcome = gate.decide(facts, attemptsLeft).outcome();
-            journal.add(step + " " + attempt + " " + outcome);
-            return outcome;
+        public Verdict decide(UUID run, String step, int attempt, Facts facts, boolean attemptsLeft) {
+            Verdict verdict = Verdict.of(gate.decide(facts, attemptsLeft));
+            journal.add(step + " " + attempt + " " + verdict.outcome());
+            return verdict;
+        }
+
+        @Override
+        public void published(UUID run, String step, long number) {
+            journal.add(step + " pull request " + number);
+        }
+
+        @Override
+        public void notPublished(UUID run, String step) {
+            journal.add(step + " has no pull request");
         }
 
         @Override

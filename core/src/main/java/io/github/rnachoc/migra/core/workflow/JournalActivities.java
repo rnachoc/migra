@@ -1,7 +1,6 @@
 package io.github.rnachoc.migra.core.workflow;
 
 import io.github.rnachoc.migra.core.gate.Facts;
-import io.github.rnachoc.migra.core.gate.Outcome;
 import io.temporal.activity.ActivityInterface;
 import java.util.UUID;
 
@@ -14,7 +13,13 @@ import java.util.UUID;
 public interface JournalActivities {
 
     /** Asks the gate about an attempt and stores its answer. */
-    Outcome decide(UUID run, String step, int attempt, Facts facts, boolean attemptsLeft);
+    Verdict decide(UUID run, String step, int attempt, Facts facts, boolean attemptsLeft);
+
+    /** Stores the pull request of a step. */
+    void published(UUID run, String step, long number);
+
+    /** Stores that a step passed the gate and its pull request could not be opened. */
+    void notPublished(UUID run, String step);
 
     /** Stores that a step cannot start because of another one. */
     void blocked(UUID run, String step, String because);
