@@ -7,8 +7,9 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 - **Phase 0: done, 2026-12-21.** CI green on GitHub (run 50804923071: `make test` and gitleaks over the full history).
 - **Phase 1: done, 2026-12-25.** CI green on GitHub, together with the first commits of phase 2 (run 51867766437).
 - **Phase 2: done, 2026-12-26.** Every commit is pushed (the author asked for a push after each commit on 2026-12-26).
-- **Phase 3: done, 2026-12-26.** The author asked for the next phases to follow without a stop for approval.
-- **Next: phase 4** (`prompts/04-safety-net-traffic-replay.md`).
+- **Phase 3: done, 2026-12-26.** CI green on GitHub (run 51943554760). The author asked for the next phases to follow without a stop for approval.
+- **Phase 4: done, 2026-12-26.**
+- **Next: phase 5** (`prompts/05-safety-net-characterization-tests.md`).
 
 ## Phase 0 (2026-12-21)
 
@@ -157,3 +158,34 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 
 - `make help` still prints the name of the Makefile (from phase 0).
 - JPetStore declares its whole directory as a resource directory. The analyzer does not read it and says so in `skipped`.
+
+## Phase 4 (2026-12-26)
+
+### Done
+
+- `verifier/`: records the HTTP traffic of a legacy application, replays it, and compares another version with it (Java 25, ADR 0012). No model is involved.
+- The explorer makes the requests by itself. It finds the operations in the class files, takes real values from earlier answers, and also sends what clients do and versions treat in another way: slashes, extensions, other types, other users and broken content.
+- Rules in YAML say what may be different, with a reason. The three variants need two rules, both for the error pages of the server. No value of the application needs one.
+- `verifier/replay.sh` for one application, and `make test-verifier` for the synthetic one with every trap.
+- `targets/lib/brisa-stack.sh`: the start of an application with its database, shared by the replay and the oracles.
+- One review of the code. Its 15 findings are fixed. The worst one: a replay that stopped half way took requests out of later comparisons, and the result could be "no difference".
+
+### Measured (same machine as phase 0, one run each, not averages)
+
+- Requests in the scenario: dev-0 1087, dev-1 1150, dev-2 1150. All of them got the same answer in 3 of 3 replays.
+- Operations with at least one success: dev-0 139 of 139, dev-1 147 of 147, dev-2 147 of 147. The explorer alone gets all but five in each variant. A person wrote six requests for those five.
+- The same build against its recording: 0 differences in the three variants.
+- The same build with the path rules of Spring Framework 6: dev-0 157 differences, dev-1 166, dev-2 166, all of them in requests with a slash or an extension at the end.
+- The same build with the default charset and locale data of a new JDK: 4 differences in each variant, all of them in the names of an imported file.
+- Verifier: 130 unit tests. Line coverage 96.4% and branch coverage 92.7%, measured with JaCoCo 0.8.14 from the command line.
+- `make test-verifier`: about two minutes for one variant, of which half is the recording.
+
+### Missing or open
+
+- The upgrades of the test are simulated with configuration. The first real comparison comes with the recipes of phase 6.
+- Petclinic and jpetstore have no recording. They answer with HTML pages, and the explorer only knows JSON over Spring MVC.
+- A value that depends on the date is not detected as unstable (ADR 0012, limitations).
+
+### Known problems
+
+- The locale data of a new JDK (trap 10) made no difference in the simulation. The legacy JDK has the CLDR data of its time, and it is not the data of JDK 25.
