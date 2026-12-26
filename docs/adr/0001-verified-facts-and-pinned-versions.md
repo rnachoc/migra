@@ -80,23 +80,35 @@ Sources: recipe YAML files under `src/main/resources/META-INF/rewrite/` in githu
 | Latest PIT | pitest-maven 1.31.1. Since 1.31.0 the minimum runtime is Java 17 | https://repo1.maven.org/maven2/org/pitest/pitest-maven/, https://github.com/hcoles/pitest/releases |
 | Last PIT that runs on Java 8 | 1.17.4 (1.18.0 raised the minimum runtime to Java 11) | https://github.com/hcoles/pitest/releases/tag/1.18.0 |
 | JUnit 5 plugin | pitest-junit5-plugin 1.2.3 needs pitest >= 1.19.4. 1.2.1 needs pitest >= 1.15.2 and compiles to Java 8 | https://github.com/pitest/pitest-junit5-plugin, https://raw.githubusercontent.com/pitest/pitest-junit5-plugin/1.2.1/pom.xml |
-| OSV-Scanner | v2.8.0. Maven transitive resolution is on by default (deps.dev), `--offline` disables it, test dependencies are not supported | https://github.com/google/osv-scanner/releases, https://google.github.io/osv-scanner/supported-languages-and-lockfiles/ |
+| OSV-Scanner | v2.8.1 (2026-12-22), Apache-2.0. Maven transitive resolution is on by default (deps.dev), `--offline` disables it, test dependencies are not supported when it resolves by itself. Offline it reads `osv-scalibr/Maven/all.zip` below the directory in `OSV_SCANNER_LOCAL_DB_CACHE_DIRECTORY` (tried on 2026-12-26) | https://github.com/google/osv-scanner/releases, https://google.github.io/osv-scanner/supported-languages-and-lockfiles/, https://google.github.io/osv-scanner/usage/offline-mode/ |
+| OSV database for Maven | `https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip`, 10.9 MB and 7,427 advisories on 2026-12-26. It changes every day. Its advisories come from the GitHub Advisory Database, CC-BY 4.0 | https://google.github.io/osv.dev/data/, https://github.com/github/advisory-database |
 | jdeps, jdeprscan | `jdeps --jdk-internals`, `jdeprscan --for-removal --release` (no release 6, 7 or 8) | https://docs.oracle.com/en/java/javase/17/docs/specs/man/jdeps.html, https://docs.oracle.com/en/java/javase/17/docs/specs/man/jdeprscan.html |
+| Maven plugins for the analyzer | maven-dependency-plugin 3.8.1 (writes the tree as JSON) and maven-help-plugin 3.5.1. Both run on Java 8 (tried on JDK 8 on 2026-12-26) | https://maven.apache.org/plugins/maven-dependency-plugin/tree-mojo.html, https://maven.apache.org/plugins/maven-help-plugin/ |
 
 **Decisions:**
 - On JDK 8: pitest-maven 1.17.4 (plus pitest-junit5-plugin 1.2.1 when the code uses JUnit 5). On JDK 17 and later: pitest-maven 1.31.1 and pitest-junit5-plugin 1.2.3.
 - The safety net mutation score (before and after characterization tests) is measured on the legacy app with PIT 1.17.4 only, so both numbers use the same PIT version.
 - The gate rule "mutation score does not drop" compares steps that run on the same PIT version. When a step changes the PIT version, the gate compares against a re-baseline on the new version, and the report says so.
-- OSV-Scanner runs inside the sandbox network through the Maven proxy with `--maven-registry`, or offline with a downloaded database. Phase 3 picks one and records it here.
+- OSV-Scanner runs offline with a downloaded database, in a container without network (decided in phase 3, ADR 0011).
 
 ## 5. Open source targets
 
 | Target | Facts | Source |
 |---|---|---|
 | spring-petclinic/spring-framework-petclinic | Apache-2.0. `main` is Java 17 + Spring 7.1 + jakarta. Tag `v5.3.22` (2022-09-17) is Java 8, Spring 5.3.22, javax, JUnit 5.8.1, XML config | https://github.com/spring-petclinic/spring-framework-petclinic, https://raw.githubusercontent.com/spring-petclinic/spring-framework-petclinic/v5.3.22/pom.xml |
-| mybatis/jpetstore-6 | Apache-2.0. `master` declares `java.version` 8 and Spring 5.3.39, but its parent and JUnit 6 likely need JDK 17 to build. Older tag `jpetstore-6.1.0` (2022-12-12) is Spring 5.3.24 | https://github.com/mybatis/jpetstore-6, https://raw.githubusercontent.com/mybatis/jpetstore-6/master/pom.xml |
+| mybatis/jpetstore-6 | Apache-2.0. Tag `jpetstore-6.0.2` (2016-11-28, commit `6fa36aad5fe55571a13b76a85802d31e6e355ed4`) is Java 6 bytecode, Spring 4.3.4, MyBatis 3.4.1, Stripes 1.6.0, log4j 1.2.17, JUnit 4.12 | https://github.com/mybatis/jpetstore-6, https://raw.githubusercontent.com/mybatis/jpetstore-6/jpetstore-6.0.2/pom.xml |
 
-**Decisions:** use petclinic at tag `v5.3.22`. For jpetstore, phase 3 checks whether `jpetstore-6.1.0` builds on JDK 8; if not, it picks another tag and records the result here. Both start at Spring 5.3, not Spring 4, so the Spring 4 to 5 step is covered only by the synthetic app.
+**Decisions:** use petclinic at tag `v5.3.22` (commit `f5ab6274bd81911b1aa6b8059f71d488c9e062d1`) and jpetstore at tag `jpetstore-6.0.2`. Both commits are pinned in `versions.env`.
+
+Tried with the pinned JDK 8 image on 2026-12-26:
+
+| Tag | `mvn package` on JDK 8 |
+|---|---|
+| petclinic `v5.3.22` | green, 62 tests |
+| `jpetstore-6.1.0` | fails: its enforcer rule only allows JDK 11, 17, 18, 19 and 20. Without the rule, git-commit-id-plugin 5.0.0 cannot load on Java 8 |
+| `jpetstore-6.0.2` | green, 4 tests |
+
+The later tags `jpetstore-6.2.0` and `jpetstore-6.3.0` are Java 17. jpetstore 6.0.2 starts at Spring 4.3, so the Spring 4 to 5 step is also tested on code that Migra's author did not write. It has only 4 tests of its own, which makes it a good target for the characterization tests of phase 5.
 
 ## 6. Container images
 

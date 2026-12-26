@@ -1,0 +1,2370 @@
+{
+  "schema" : 1,
+  "java" : 8,
+  "modules" : [
+    {
+      "path" : ".",
+      "artifact" : "com.brisa.pedidos:pedidos-parent",
+      "packaging" : "pom",
+      "main_classes" : 0,
+      "test_classes" : 0,
+      "plugins" : {
+        "org.apache.maven.plugins:maven-clean-plugin" : "3.4.1",
+        "org.apache.maven.plugins:maven-deploy-plugin" : "3.1.4",
+        "org.apache.maven.plugins:maven-install-plugin" : "3.1.4",
+        "org.apache.maven.plugins:maven-site-plugin" : "3.12.1"
+      },
+      "risk" : {
+        "level" : "low",
+        "findings" : { }
+      }
+    },
+    {
+      "path" : "pedidos-domain",
+      "artifact" : "com.brisa.pedidos:pedidos-domain",
+      "packaging" : "jar",
+      "java" : 8,
+      "main_classes" : 17,
+      "test_classes" : 0,
+      "plugins" : {
+        "org.apache.maven.plugins:maven-clean-plugin" : "3.4.1",
+        "org.apache.maven.plugins:maven-compiler-plugin" : "3.14.0",
+        "org.apache.maven.plugins:maven-deploy-plugin" : "3.1.4",
+        "org.apache.maven.plugins:maven-install-plugin" : "3.1.4",
+        "org.apache.maven.plugins:maven-jar-plugin" : "3.4.2",
+        "org.apache.maven.plugins:maven-resources-plugin" : "3.3.1",
+        "org.apache.maven.plugins:maven-site-plugin" : "3.12.1",
+        "org.apache.maven.plugins:maven-surefire-plugin" : "3.5.4"
+      },
+      "risk" : {
+        "level" : "high",
+        "findings" : {
+          "moved-package" : 16,
+          "locale-data" : 1
+        }
+      }
+    },
+    {
+      "path" : "pedidos-persistence",
+      "artifact" : "com.brisa.pedidos:pedidos-persistence",
+      "packaging" : "jar",
+      "java" : 8,
+      "main_classes" : 34,
+      "test_classes" : 0,
+      "plugins" : {
+        "org.apache.maven.plugins:maven-clean-plugin" : "3.4.1",
+        "org.apache.maven.plugins:maven-compiler-plugin" : "3.14.0",
+        "org.apache.maven.plugins:maven-deploy-plugin" : "3.1.4",
+        "org.apache.maven.plugins:maven-install-plugin" : "3.1.4",
+        "org.apache.maven.plugins:maven-jar-plugin" : "3.4.2",
+        "org.apache.maven.plugins:maven-resources-plugin" : "3.3.1",
+        "org.apache.maven.plugins:maven-site-plugin" : "3.12.1",
+        "org.apache.maven.plugins:maven-surefire-plugin" : "3.5.4"
+      },
+      "risk" : {
+        "level" : "high",
+        "findings" : {
+          "major-upgrade" : 1
+        }
+      }
+    },
+    {
+      "path" : "pedidos-service",
+      "artifact" : "com.brisa.pedidos:pedidos-service",
+      "packaging" : "jar",
+      "java" : 8,
+      "main_classes" : 116,
+      "test_classes" : 32,
+      "plugins" : {
+        "org.apache.maven.plugins:maven-clean-plugin" : "3.4.1",
+        "org.apache.maven.plugins:maven-compiler-plugin" : "3.14.0",
+        "org.apache.maven.plugins:maven-deploy-plugin" : "3.1.4",
+        "org.apache.maven.plugins:maven-install-plugin" : "3.1.4",
+        "org.apache.maven.plugins:maven-jar-plugin" : "3.4.2",
+        "org.apache.maven.plugins:maven-resources-plugin" : "3.3.1",
+        "org.apache.maven.plugins:maven-site-plugin" : "3.12.1",
+        "org.apache.maven.plugins:maven-surefire-plugin" : "3.5.4"
+      },
+      "risk" : {
+        "level" : "high",
+        "findings" : {
+          "moved-package" : 40,
+          "removed-jdk-api" : 7,
+          "internal-jdk-api" : 1,
+          "deprecated-for-removal" : 4,
+          "deep-reflection" : 1,
+          "script-engine" : 1,
+          "default-charset" : 1,
+          "locale-data" : 2
+        }
+      }
+    },
+    {
+      "path" : "pedidos-web",
+      "artifact" : "com.brisa.pedidos:pedidos-web",
+      "packaging" : "jar",
+      "java" : 8,
+      "main_classes" : 21,
+      "test_classes" : 1,
+      "plugins" : {
+        "org.apache.maven.plugins:maven-clean-plugin" : "3.4.1",
+        "org.apache.maven.plugins:maven-compiler-plugin" : "3.14.0",
+        "org.apache.maven.plugins:maven-dependency-plugin" : "3.8.1",
+        "org.apache.maven.plugins:maven-deploy-plugin" : "3.1.4",
+        "org.apache.maven.plugins:maven-install-plugin" : "3.1.4",
+        "org.apache.maven.plugins:maven-jar-plugin" : "3.4.2",
+        "org.apache.maven.plugins:maven-resources-plugin" : "3.3.1",
+        "org.apache.maven.plugins:maven-site-plugin" : "3.12.1",
+        "org.apache.maven.plugins:maven-surefire-plugin" : "3.5.4"
+      },
+      "risk" : {
+        "level" : "high",
+        "findings" : {
+          "moved-package" : 3,
+          "major-upgrade" : 21,
+          "name-in-text" : 2
+        }
+      }
+    }
+  ],
+  "packages" : [
+    {
+      "package_name" : "javax.annotation",
+      "kind" : "moved-package",
+      "step" : "boot-3.5",
+      "module" : "pedidos-service",
+      "test" : false,
+      "files" : [
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/jobs/JobGuard.java"
+      ]
+    },
+    {
+      "package_name" : "javax.jws",
+      "kind" : "moved-package",
+      "step" : "boot-3.5",
+      "module" : "pedidos-service",
+      "test" : false,
+      "files" : [
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/integration/StockPort.java"
+      ]
+    },
+    {
+      "package_name" : "javax.persistence",
+      "kind" : "moved-package",
+      "step" : "boot-3.5",
+      "module" : "pedidos-domain",
+      "test" : false,
+      "files" : [
+        "pedidos-domain/src/main/java/com/brisa/pedidos/domain/Brand.java",
+        "pedidos-domain/src/main/java/com/brisa/pedidos/domain/Category.java",
+        "pedidos-domain/src/main/java/com/brisa/pedidos/domain/CreditNote.java",
+        "pedidos-domain/src/main/java/com/brisa/pedidos/domain/Customer.java",
+        "pedidos-domain/src/main/java/com/brisa/pedidos/domain/DeliveryRoute.java",
+        "pedidos-domain/src/main/java/com/brisa/pedidos/domain/Driver.java",
+        "pedidos-domain/src/main/java/com/brisa/pedidos/domain/Payment.java",
+        "pedidos-domain/src/main/java/com/brisa/pedidos/domain/PriceList.java",
+        "pedidos-domain/src/main/java/com/brisa/pedidos/domain/Product.java",
+        "pedidos-domain/src/main/java/com/brisa/pedidos/domain/Promotion.java",
+        "pedidos-domain/src/main/java/com/brisa/pedidos/domain/SalesOrder.java",
+        "pedidos-domain/src/main/java/com/brisa/pedidos/domain/SalesRep.java",
+        "pedidos-domain/src/main/java/com/brisa/pedidos/domain/SalesZone.java",
+        "pedidos-domain/src/main/java/com/brisa/pedidos/domain/Supplier.java",
+        "pedidos-domain/src/main/java/com/brisa/pedidos/domain/Vehicle.java",
+        "pedidos-domain/src/main/java/com/brisa/pedidos/domain/Warehouse.java"
+      ]
+    },
+    {
+      "package_name" : "javax.persistence",
+      "kind" : "moved-package",
+      "step" : "boot-3.5",
+      "module" : "pedidos-service",
+      "test" : false,
+      "files" : [
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/admin/AuditRegistry.java"
+      ]
+    },
+    {
+      "package_name" : "javax.servlet",
+      "kind" : "moved-package",
+      "step" : "boot-3.5",
+      "module" : "pedidos-web",
+      "test" : false,
+      "files" : [
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/BrisaServer.java",
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/api/OperationsController.java"
+      ]
+    },
+    {
+      "package_name" : "javax.xml.bind",
+      "kind" : "moved-package",
+      "step" : "boot-3.5",
+      "module" : "pedidos-service",
+      "test" : false,
+      "files" : [
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/integration/OrderXmlExporter.java"
+      ]
+    },
+    {
+      "package_name" : "javax.xml.ws",
+      "kind" : "moved-package",
+      "step" : "boot-3.5",
+      "module" : "pedidos-service",
+      "test" : false,
+      "files" : [
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/integration/StockClient.java"
+      ]
+    },
+    {
+      "package_name" : "org.apache.commons.lang",
+      "kind" : "moved-package",
+      "step" : "commons-lang-3",
+      "module" : "pedidos-service",
+      "test" : false,
+      "files" : [
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/validation/BrandValidator.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/validation/CategoryValidator.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/validation/CreditNoteValidator.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/validation/CustomerValidator.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/validation/DeliveryRouteValidator.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/validation/DriverValidator.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/validation/FamilyCodeValidator.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/validation/PaymentValidator.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/validation/PriceListValidator.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/validation/ProductValidator.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/validation/PromotionValidator.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/validation/SalesOrderValidator.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/validation/SalesRepValidator.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/validation/SalesZoneValidator.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/validation/SupplierValidator.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/validation/VehicleValidator.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/validation/WarehouseValidator.java"
+      ]
+    },
+    {
+      "package_name" : "org.apache.log4j",
+      "kind" : "moved-package",
+      "step" : "log4j-2",
+      "module" : "pedidos-service",
+      "test" : false,
+      "files" : [
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/impl/BrandServiceImpl.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/impl/CategoryServiceImpl.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/impl/CreditNoteServiceImpl.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/impl/CustomerServiceImpl.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/impl/DeliveryRouteServiceImpl.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/impl/DriverServiceImpl.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/impl/PaymentServiceImpl.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/impl/PriceListServiceImpl.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/impl/ProductServiceImpl.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/impl/PromotionServiceImpl.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/impl/SalesOrderServiceImpl.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/impl/SalesRepServiceImpl.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/impl/SalesZoneServiceImpl.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/impl/SupplierServiceImpl.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/impl/VehicleServiceImpl.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/impl/WarehouseServiceImpl.java",
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/jobs/StockSyncJob.java"
+      ]
+    },
+    {
+      "package_name" : "org.apache.log4j",
+      "kind" : "moved-package",
+      "step" : "log4j-2",
+      "module" : "pedidos-web",
+      "test" : false,
+      "files" : [
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/BrisaServer.java",
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/api/ApiExceptionHandler.java"
+      ]
+    },
+    {
+      "package_name" : "org.hibernate",
+      "kind" : "major-upgrade",
+      "step" : "boot-3.5",
+      "module" : "pedidos-persistence",
+      "test" : false,
+      "files" : [
+        "pedidos-persistence/src/main/java/com/brisa/pedidos/persistence/hibernate/AbstractHibernateDao.java"
+      ]
+    },
+    {
+      "package_name" : "org.joda.time",
+      "kind" : "moved-package",
+      "step" : "java-time",
+      "module" : "pedidos-service",
+      "test" : false,
+      "files" : [
+        "pedidos-service/src/main/java/com/brisa/pedidos/service/reports/CarrierWeekService.java"
+      ]
+    },
+    {
+      "package_name" : "org.junit",
+      "kind" : "moved-package",
+      "step" : "junit-5",
+      "module" : "pedidos-service",
+      "test" : true,
+      "files" : [
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/mapping/BrandMapperTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/mapping/CategoryMapperTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/mapping/CreditNoteMapperTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/mapping/CustomerMapperTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/mapping/DeliveryRouteMapperTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/mapping/DriverMapperTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/mapping/PaymentMapperTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/mapping/PriceListMapperTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/mapping/ProductMapperTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/mapping/PromotionMapperTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/mapping/SalesOrderMapperTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/mapping/SalesRepMapperTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/mapping/SalesZoneMapperTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/mapping/SupplierMapperTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/mapping/VehicleMapperTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/mapping/WarehouseMapperTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/validation/BrandValidatorTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/validation/CategoryValidatorTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/validation/CreditNoteValidatorTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/validation/CustomerValidatorTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/validation/DeliveryRouteValidatorTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/validation/DriverValidatorTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/validation/PaymentValidatorTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/validation/PriceListValidatorTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/validation/ProductValidatorTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/validation/PromotionValidatorTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/validation/SalesOrderValidatorTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/validation/SalesRepValidatorTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/validation/SalesZoneValidatorTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/validation/SupplierValidatorTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/validation/VehicleValidatorTest.java",
+        "pedidos-service/src/test/java/com/brisa/pedidos/service/validation/WarehouseValidatorTest.java"
+      ]
+    },
+    {
+      "package_name" : "org.junit",
+      "kind" : "moved-package",
+      "step" : "junit-5",
+      "module" : "pedidos-web",
+      "test" : true,
+      "files" : [
+        "pedidos-web/src/test/java/com/brisa/pedidos/web/BrisaServerStartTest.java"
+      ]
+    },
+    {
+      "package_name" : "org.springframework.security",
+      "kind" : "major-upgrade",
+      "step" : "boot-3.5",
+      "module" : "pedidos-web",
+      "test" : false,
+      "files" : [
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/security/WebSecurityConfig.java"
+      ]
+    },
+    {
+      "package_name" : "org.springframework.web",
+      "kind" : "major-upgrade",
+      "step" : "boot-3.5",
+      "module" : "pedidos-web",
+      "test" : false,
+      "files" : [
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/BrisaServer.java",
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/api/ApiExceptionHandler.java",
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/api/BrandController.java",
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/api/CategoryController.java",
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/api/CreditNoteController.java",
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/api/CustomerController.java",
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/api/DeliveryRouteController.java",
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/api/DriverController.java",
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/api/HealthController.java",
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/api/OperationsController.java",
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/api/PaymentController.java",
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/api/PriceListController.java",
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/api/ProductController.java",
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/api/PromotionController.java",
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/api/SalesOrderController.java",
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/api/SalesRepController.java",
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/api/SalesZoneController.java",
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/api/SupplierController.java",
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/api/VehicleController.java",
+        "pedidos-web/src/main/java/com/brisa/pedidos/web/api/WarehouseController.java"
+      ]
+    }
+  ],
+  "findings" : [
+    {
+      "kind" : "removed-jdk-api",
+      "seen_by" : "compiler",
+      "module" : "pedidos-service",
+      "test" : false,
+      "file" : "pedidos-service/src/main/java/com/brisa/pedidos/service/integration/OrderXmlExporter.java",
+      "subject" : "javax.xml.bind.JAXBException",
+      "step" : "java-11"
+    },
+    {
+      "kind" : "removed-jdk-api",
+      "seen_by" : "compiler",
+      "module" : "pedidos-service",
+      "test" : false,
+      "file" : "pedidos-service/src/main/java/com/brisa/pedidos/service/integration/OrderXmlExporter.java",
+      "subject" : "javax.xml.bind.annotation.XmlRootElement",
+      "step" : "java-11"
+    },
+    {
+      "kind" : "removed-jdk-api",
+      "seen_by" : "compiler",
+      "module" : "pedidos-service",
+      "test" : false,
+      "file" : "pedidos-service/src/main/java/com/brisa/pedidos/service/integration/OrderXmlExporter.java",
+      "line" : 20,
+      "subject" : "javax.xml.bind.JAXBContext",
+      "step" : "java-11"
+    },
+    {
+      "kind" : "removed-jdk-api",
+      "seen_by" : "compiler",
+      "module" : "pedidos-service",
+      "test" : false,
+      "file" : "pedidos-service/src/main/java/com/brisa/pedidos/service/integration/OrderXmlExporter.java",
+      "line" : 32,
+      "subject" : "javax.xml.bind.Marshaller",
+      "step" : "java-11"
+    },
+    {
+      "kind" : "removed-jdk-api",
+      "seen_by" : "compiler",
+      "module" : "pedidos-service",
+      "test" : false,
+      "file" : "pedidos-service/src/main/java/com/brisa/pedidos/service/integration/StockClient.java",
+      "line" : 23,
+      "subject" : "javax.xml.ws.Service",
+      "step" : "java-11"
+    },
+    {
+      "kind" : "removed-jdk-api",
+      "seen_by" : "compiler",
+      "module" : "pedidos-service",
+      "test" : false,
+      "file" : "pedidos-service/src/main/java/com/brisa/pedidos/service/integration/StockPort.java",
+      "subject" : "javax.jws.WebService",
+      "step" : "java-11"
+    },
+    {
+      "kind" : "removed-jdk-api",
+      "seen_by" : "compiler",
+      "module" : "pedidos-service",
+      "test" : false,
+      "file" : "pedidos-service/src/main/java/com/brisa/pedidos/service/jobs/JobGuard.java",
+      "subject" : "javax.annotation.PostConstruct",
+      "step" : "java-11"
+    },
+    {
+      "kind" : "internal-jdk-api",
+      "seen_by" : "compiler",
+      "module" : "pedidos-service",
+      "test" : false,
+      "file" : "pedidos-service/src/main/java/com/brisa/pedidos/service/integration/OrderSignatureService.java",
+      "line" : 17,
+      "subject" : "sun.misc.BASE64Encoder",
+      "step" : "java-11"
+    },
+    {
+      "kind" : "deprecated-for-removal",
+      "seen_by" : "tests",
+      "module" : "pedidos-service",
+      "test" : false,
+      "file" : "pedidos-service/src/main/java/com/brisa/pedidos/service/jobs/JobGuard.java",
+      "subject" : "java.lang.RuntimePermission",
+      "step" : "java-25"
+    },
+    {
+      "kind" : "deprecated-for-removal",
+      "seen_by" : "tests",
+      "module" : "pedidos-service",
+      "test" : false,
+      "file" : "pedidos-service/src/main/java/com/brisa/pedidos/service/jobs/JobGuard.java",
+      "line" : 15,
+      "subject" : "java.lang.System.getSecurityManager",
+      "step" : "java-25"
+    },
+    {
+      "kind" : "deprecated-for-removal",
+      "seen_by" : "tests",
+      "module" : "pedidos-service",
+      "test" : false,
+      "file" : "pedidos-service/src/main/java/com/brisa/pedidos/service/jobs/JobGuard.java",
+      "line" : 16,
+      "subject" : "java.lang.System.setSecurityManager",
+      "step" : "java-25"
+    },
+    {
+      "kind" : "deprecated-for-removal",
+      "seen_by" : "tests",
+      "module" : "pedidos-service",
+      "test" : false,
+      "file" : "pedidos-service/src/main/java/com/brisa/pedidos/service/jobs/JobGuard.java",
+      "line" : 20,
+      "subject" : "java.lang.SecurityManager",
+      "step" : "java-25"
+    },
+    {
+      "kind" : "deep-reflection",
+      "seen_by" : "tests",
+      "module" : "pedidos-service",
+      "test" : false,
+      "file" : "pedidos-service/src/main/java/com/brisa/pedidos/service/admin/DiagnosticsService.java",
+      "line" : 36,
+      "subject" : "java.util.ArrayList",
+      "step" : "java-17"
+    },
+    {
+      "kind" : "script-engine",
+      "seen_by" : "tests",
+      "module" : "pedidos-service",
+      "test" : false,
+      "file" : "pedidos-service/src/main/java/com/brisa/pedidos/service/pricing/DiscountEngine.java",
+      "line" : 22,
+      "subject" : "javax.script.ScriptEngineManager.getEngineByName(java.lang.String)",
+      "step" : "java-17"
+    },
+    {
+      "kind" : "default-charset",
+      "seen_by" : "tests",
+      "module" : "pedidos-service",
+      "test" : false,
+      "file" : "pedidos-service/src/main/java/com/brisa/pedidos/service/imports/CsvImportService.java",
+      "line" : 29,
+      "subject" : "java.io.InputStreamReader.<init>(java.io.InputStream)",
+      "step" : "java-25"
+    },
+    {
+      "kind" : "locale-data",
+      "seen_by" : "tests",
+      "module" : "pedidos-domain",
+      "test" : false,
+      "file" : "pedidos-domain/src/main/java/com/brisa/pedidos/support/Dates.java",
+      "line" : 19,
+      "subject" : "java.text.SimpleDateFormat.<init>(java.lang.String)",
+      "step" : "java-11"
+    },
+    {
+      "kind" : "locale-data",
+      "seen_by" : "tests",
+      "module" : "pedidos-service",
+      "test" : false,
+      "file" : "pedidos-service/src/main/java/com/brisa/pedidos/service/reports/MonthlyReportService.java",
+      "line" : 27,
+      "subject" : "java.text.SimpleDateFormat.<init>(java.lang.String,java.util.Locale)",
+      "step" : "java-11"
+    },
+    {
+      "kind" : "locale-data",
+      "seen_by" : "tests",
+      "module" : "pedidos-service",
+      "test" : false,
+      "file" : "pedidos-service/src/main/java/com/brisa/pedidos/service/reports/MonthlyReportService.java",
+      "line" : 29,
+      "subject" : "java.text.NumberFormat.getCurrencyInstance(java.util.Locale)",
+      "step" : "java-11"
+    },
+    {
+      "kind" : "name-in-text",
+      "seen_by" : "tests",
+      "module" : "pedidos-web",
+      "test" : false,
+      "file" : "pedidos-web/src/main/resources/log4j.properties",
+      "line" : 2,
+      "subject" : "org.apache.log4j.ConsoleAppender",
+      "step" : "log4j-2"
+    },
+    {
+      "kind" : "name-in-text",
+      "seen_by" : "tests",
+      "module" : "pedidos-web",
+      "test" : false,
+      "file" : "pedidos-web/src/main/resources/log4j.properties",
+      "line" : 3,
+      "subject" : "org.apache.log4j.PatternLayout",
+      "step" : "log4j-2"
+    }
+  ],
+  "config_files" : [
+    {
+      "module" : "pedidos-web",
+      "test" : false,
+      "file" : "pedidos-web/src/main/resources/brisa.properties",
+      "kind" : "properties",
+      "namespaces" : [ ],
+      "library_classes" : [
+        "org.hibernate.dialect.PostgreSQL95Dialect",
+        "org.postgresql.Driver"
+      ],
+      "app_classes" : 0
+    },
+    {
+      "module" : "pedidos-web",
+      "test" : false,
+      "file" : "pedidos-web/src/main/resources/log4j.properties",
+      "kind" : "properties",
+      "namespaces" : [ ],
+      "library_classes" : [
+        "org.apache.log4j.ConsoleAppender",
+        "org.apache.log4j.PatternLayout"
+      ],
+      "app_classes" : 0
+    },
+    {
+      "module" : "pedidos-web",
+      "test" : false,
+      "file" : "pedidos-web/src/main/resources/spring/root-context.xml",
+      "kind" : "spring-beans",
+      "namespaces" : [
+        "http://www.springframework.org/schema/beans",
+        "http://www.springframework.org/schema/context",
+        "http://www.springframework.org/schema/jdbc",
+        "http://www.springframework.org/schema/tx"
+      ],
+      "library_classes" : [
+        "org.springframework.jdbc.core.JdbcTemplate",
+        "org.springframework.jdbc.datasource.SimpleDriverDataSource",
+        "org.springframework.orm.hibernate5.HibernateTransactionManager",
+        "org.springframework.orm.hibernate5.LocalSessionFactoryBean",
+        "org.springframework.scheduling.quartz.CronTriggerFactoryBean",
+        "org.springframework.scheduling.quartz.JobDetailFactoryBean",
+        "org.springframework.scheduling.quartz.SchedulerFactoryBean"
+      ],
+      "app_classes" : 2
+    },
+    {
+      "module" : "pedidos-web",
+      "test" : false,
+      "file" : "pedidos-web/src/main/resources/spring/web-context.xml",
+      "kind" : "spring-beans",
+      "namespaces" : [
+        "http://www.springframework.org/schema/beans",
+        "http://www.springframework.org/schema/context",
+        "http://www.springframework.org/schema/mvc"
+      ],
+      "library_classes" : [ ],
+      "app_classes" : 0
+    }
+  ],
+  "libraries" : [
+    {
+      "artifact" : "antlr:antlr:2.7.7",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-domain",
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.hibernate:hibernate-core:5.2.18.Final"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "aopalliance:aopalliance:1.0",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.springframework.security:spring-security-config:4.2.20.RELEASE"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "com.fasterxml.jackson.core:jackson-annotations:2.9.10",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "com.fasterxml.jackson.core:jackson-databind:2.9.10.8"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "com.fasterxml.jackson.core:jackson-core:2.9.10",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "com.fasterxml.jackson.core:jackson-databind:2.9.10.8"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [
+        "GHSA-7hhh-6rmp-j9qf",
+        "GHSA-h46c-h94j-95f3",
+        "GHSA-r7wm-3cxj-wff9",
+        "GHSA-wf8f-6423-gfxg"
+      ]
+    },
+    {
+      "artifact" : "com.fasterxml.jackson.core:jackson-databind:2.9.10.8",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-web"
+      ],
+      "declared_in" : [
+        "pedidos-web"
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [ ],
+      "advisories" : [
+        "GHSA-57j2-w4cx-62h2",
+        "GHSA-5gvw-p9qm-jgwh",
+        "GHSA-5jmj-h7xm-6q6v",
+        "GHSA-cxp5-3px4-pw24",
+        "GHSA-hgj6-7826-r7m5",
+        "GHSA-jjjh-jjxp-wpff",
+        "GHSA-rgv9-q543-rqg4",
+        "GHSA-vvgp-rfg2-7rr6",
+        "GHSA-wjgm-6hv5-3cvf",
+        "GHSA-wv8q-qhhj-9h54"
+      ]
+    },
+    {
+      "artifact" : "com.fasterxml:classmate:1.3.0",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-domain",
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.hibernate:hibernate-core:5.2.18.Final"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "com.h2database:h2:1.4.200",
+      "scope" : "test",
+      "used_in" : [
+        "pedidos-web"
+      ],
+      "declared_in" : [
+        "pedidos-web"
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [
+        "javax.servlet"
+      ],
+      "advisories" : [
+        "GHSA-22wj-vf5f-wrvj",
+        "GHSA-45hx-wfhj-473x",
+        "GHSA-7rpj-hg47-cx62",
+        "GHSA-h376-j262-vhq6"
+      ]
+    },
+    {
+      "artifact" : "commons-lang:commons-lang:2.6",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [
+        "pedidos-service"
+      ],
+      "brought_by" : [
+        "com.brisa.pedidos:pedidos-service:3.4.0-SNAPSHOT"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [
+        "GHSA-j288-q9x7-2f5v"
+      ]
+    },
+    {
+      "artifact" : "commons-logging:commons-logging:1.2",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.springframework:spring-core:4.3.30.RELEASE"
+      ],
+      "java_ee_packages" : [
+        "javax.servlet"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "javax.servlet:javax.servlet-api:3.1.0",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.eclipse.jetty:jetty-server:9.4.58.v20250814"
+      ],
+      "java_ee_packages" : [
+        "javax.servlet"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "joda-time:joda-time:2.15.2",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [
+        "pedidos-service"
+      ],
+      "brought_by" : [
+        "com.brisa.pedidos:pedidos-service:3.4.0-SNAPSHOT"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "junit:junit:4.13.2",
+      "scope" : "test",
+      "used_in" : [
+        ".",
+        "pedidos-domain",
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [
+        ".",
+        "pedidos-domain",
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "log4j:log4j:1.2.17",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [
+        "pedidos-service"
+      ],
+      "brought_by" : [
+        "com.brisa.pedidos:pedidos-service:3.4.0-SNAPSHOT"
+      ],
+      "java_ee_packages" : [
+        "javax.jms",
+        "javax.mail"
+      ],
+      "advisories" : [
+        "GHSA-2qrg-x229-3v8q",
+        "GHSA-65fg-84f6-3jq3",
+        "GHSA-f7vh-qwp3-x37m",
+        "GHSA-fp5r-v3w9-4333",
+        "GHSA-vp98-w2p3-mv35",
+        "GHSA-w9p3-5cr8-m3jj"
+      ]
+    },
+    {
+      "artifact" : "org.checkerframework:checker-qual:3.55.1",
+      "scope" : "runtime",
+      "used_in" : [
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.postgresql:postgresql:42.7.15"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.dom4j:dom4j:2.1.1",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-domain",
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.hibernate:hibernate-core:5.2.18.Final"
+      ],
+      "java_ee_packages" : [
+        "javax.xml.bind"
+      ],
+      "advisories" : [
+        "GHSA-hwj3-m3p6-hj38"
+      ]
+    },
+    {
+      "artifact" : "org.eclipse.jetty:jetty-http:9.4.58.v20250814",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.eclipse.jetty:jetty-server:9.4.58.v20250814"
+      ],
+      "java_ee_packages" : [
+        "javax.servlet"
+      ],
+      "advisories" : [
+        "GHSA-355h-qmc2-wpwf",
+        "GHSA-qh8g-58pp-2wxh"
+      ]
+    },
+    {
+      "artifact" : "org.eclipse.jetty:jetty-io:9.4.58.v20250814",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.eclipse.jetty:jetty-server:9.4.58.v20250814"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.eclipse.jetty:jetty-security:9.4.58.v20250814",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.eclipse.jetty:jetty-servlet:9.4.58.v20250814"
+      ],
+      "java_ee_packages" : [
+        "javax.servlet"
+      ],
+      "advisories" : [
+        "GHSA-2fvj-hgj9-j2gr"
+      ]
+    },
+    {
+      "artifact" : "org.eclipse.jetty:jetty-server:9.4.58.v20250814",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.eclipse.jetty:jetty-security:9.4.58.v20250814"
+      ],
+      "java_ee_packages" : [
+        "javax.servlet"
+      ],
+      "advisories" : [
+        "GHSA-7p3p-8qv8-m2vh"
+      ]
+    },
+    {
+      "artifact" : "org.eclipse.jetty:jetty-servlet:9.4.58.v20250814",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-web"
+      ],
+      "declared_in" : [
+        "pedidos-web"
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [
+        "javax.servlet"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.eclipse.jetty:jetty-util-ajax:9.4.58.v20250814",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.eclipse.jetty:jetty-servlet:9.4.58.v20250814"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.eclipse.jetty:jetty-util:9.4.58.v20250814",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.eclipse.jetty:jetty-util-ajax:9.4.58.v20250814"
+      ],
+      "java_ee_packages" : [
+        "javax.servlet"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.hamcrest:hamcrest-core:1.3",
+      "scope" : "test",
+      "used_in" : [
+        ".",
+        "pedidos-domain",
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "junit:junit:4.13.2"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.hibernate.common:hibernate-commons-annotations:5.0.1.Final",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-domain",
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.hibernate:hibernate-core:5.2.18.Final"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.hibernate.javax.persistence:hibernate-jpa-2.1-api:1.0.0.Final",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-domain",
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.hibernate:hibernate-core:5.2.18.Final"
+      ],
+      "java_ee_packages" : [
+        "javax.persistence"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.hibernate:hibernate-core:5.2.18.Final",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-domain",
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [
+        "pedidos-domain"
+      ],
+      "brought_by" : [
+        "com.brisa.pedidos:pedidos-domain:3.4.0-SNAPSHOT"
+      ],
+      "java_ee_packages" : [
+        "javax.enterprise",
+        "javax.persistence",
+        "javax.security.jacc",
+        "javax.transaction",
+        "javax.validation",
+        "javax.xml.bind"
+      ],
+      "advisories" : [
+        "GHSA-2p5w-cvg5-gc5c",
+        "GHSA-8grg-q944-cch5",
+        "GHSA-j8jw-g6fq-mp7h"
+      ]
+    },
+    {
+      "artifact" : "org.javassist:javassist:3.22.0-GA",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-domain",
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.hibernate:hibernate-core:5.2.18.Final"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.jboss.logging:jboss-logging:3.3.1.Final",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-domain",
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.hibernate:hibernate-core:5.2.18.Final"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.jboss.spec.javax.transaction:jboss-transaction-api_1.2_spec:1.0.1.Final",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-domain",
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.hibernate:hibernate-core:5.2.18.Final"
+      ],
+      "java_ee_packages" : [
+        "javax.enterprise",
+        "javax.interceptor",
+        "javax.transaction"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.jboss:jandex:2.0.3.Final",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-domain",
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.hibernate:hibernate-core:5.2.18.Final"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.postgresql:postgresql:42.7.15",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-web"
+      ],
+      "declared_in" : [
+        "pedidos-web"
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.quartz-scheduler:quartz:2.3.2",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [
+        "pedidos-service"
+      ],
+      "brought_by" : [
+        "com.brisa.pedidos:pedidos-service:3.4.0-SNAPSHOT"
+      ],
+      "java_ee_packages" : [
+        "javax.servlet",
+        "javax.transaction",
+        "javax.xml.bind"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.slf4j:slf4j-api:1.7.7",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.quartz-scheduler:quartz:2.3.2"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.springframework.security:spring-security-config:4.2.20.RELEASE",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-web"
+      ],
+      "declared_in" : [
+        "pedidos-web"
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [
+        "javax.servlet"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.springframework.security:spring-security-core:4.2.20.RELEASE",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.springframework.security:spring-security-config:4.2.20.RELEASE"
+      ],
+      "java_ee_packages" : [
+        "javax.annotation"
+      ],
+      "advisories" : [
+        "GHSA-f3jh-qvm4-mg39",
+        "GHSA-hh32-7344-cg2f",
+        "GHSA-q3v6-hm2v-pw99"
+      ]
+    },
+    {
+      "artifact" : "org.springframework.security:spring-security-web:4.2.20.RELEASE",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-web"
+      ],
+      "declared_in" : [
+        "pedidos-web"
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [
+        "javax.servlet"
+      ],
+      "advisories" : [
+        "GHSA-293q-567p-wmwq",
+        "GHSA-gq28-h5vg-8prx",
+        "GHSA-hh32-7344-cg2f",
+        "GHSA-jvvm-h938-83p5",
+        "GHSA-mf92-479x-3373",
+        "GHSA-x2r2-rvhq-2mqv"
+      ]
+    },
+    {
+      "artifact" : "org.springframework:spring-aop:4.3.30.RELEASE",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.springframework:spring-context:4.3.30.RELEASE",
+        "org.springframework:spring-webmvc:4.3.30.RELEASE"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.springframework:spring-beans:4.3.30.RELEASE",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.springframework:spring-orm:4.3.30.RELEASE",
+        "org.springframework:spring-tx:4.3.30.RELEASE",
+        "org.springframework:spring-webmvc:4.3.30.RELEASE"
+      ],
+      "java_ee_packages" : [
+        "javax.el",
+        "javax.inject"
+      ],
+      "advisories" : [
+        "GHSA-36p3-wjmg-h94x",
+        "GHSA-96vf-qc2m-7q49",
+        "GHSA-hh26-6xwr-ggv7"
+      ]
+    },
+    {
+      "artifact" : "org.springframework:spring-context-support:4.3.30.RELEASE",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [
+        "pedidos-service"
+      ],
+      "brought_by" : [
+        "com.brisa.pedidos:pedidos-service:3.4.0-SNAPSHOT"
+      ],
+      "java_ee_packages" : [
+        "javax.activation",
+        "javax.mail"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.springframework:spring-context:4.3.30.RELEASE",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [
+        "pedidos-persistence"
+      ],
+      "brought_by" : [
+        "com.brisa.pedidos:pedidos-persistence:3.4.0-SNAPSHOT",
+        "org.springframework:spring-webmvc:4.3.30.RELEASE"
+      ],
+      "java_ee_packages" : [
+        "javax.annotation",
+        "javax.ejb",
+        "javax.enterprise",
+        "javax.interceptor",
+        "javax.validation",
+        "javax.xml.ws"
+      ],
+      "advisories" : [
+        "GHSA-4gc7-5j7h-4qph",
+        "GHSA-4wp7-92pw-q264",
+        "GHSA-g5mm-vmx4-3rg7"
+      ]
+    },
+    {
+      "artifact" : "org.springframework:spring-core:4.3.30.RELEASE",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.springframework:spring-orm:4.3.30.RELEASE",
+        "org.springframework:spring-tx:4.3.30.RELEASE",
+        "org.springframework:spring-webmvc:4.3.30.RELEASE"
+      ],
+      "java_ee_packages" : [
+        "javax.xml.bind"
+      ],
+      "advisories" : [
+        "GHSA-659m-px2c-25wj"
+      ]
+    },
+    {
+      "artifact" : "org.springframework:spring-expression:4.3.30.RELEASE",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.springframework:spring-context:4.3.30.RELEASE",
+        "org.springframework:spring-webmvc:4.3.30.RELEASE"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [
+        "GHSA-558x-2xjg-6232",
+        "GHSA-564r-hj7v-mcr5",
+        "GHSA-775g-4xr8-78h8",
+        "GHSA-9cmq-m9j5-mvww",
+        "GHSA-9f52-rjqv-25qv",
+        "GHSA-r5w3-xv2f-j59q",
+        "GHSA-wxpp-56q6-5pcg",
+        "GHSA-wxqc-pxw9-g2p8"
+      ]
+    },
+    {
+      "artifact" : "org.springframework:spring-jdbc:4.3.30.RELEASE",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.springframework:spring-orm:4.3.30.RELEASE"
+      ],
+      "java_ee_packages" : [
+        "javax.transaction"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.springframework:spring-orm:4.3.30.RELEASE",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [
+        "pedidos-persistence"
+      ],
+      "brought_by" : [
+        "com.brisa.pedidos:pedidos-persistence:3.4.0-SNAPSHOT"
+      ],
+      "java_ee_packages" : [
+        "javax.persistence",
+        "javax.servlet",
+        "javax.transaction"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.springframework:spring-test:4.3.30.RELEASE",
+      "scope" : "test",
+      "used_in" : [
+        "pedidos-service"
+      ],
+      "declared_in" : [
+        "pedidos-service"
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [
+        "javax.activation",
+        "javax.el",
+        "javax.servlet",
+        "javax.websocket"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.springframework:spring-tx:4.3.30.RELEASE",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "declared_in" : [
+        "pedidos-service"
+      ],
+      "brought_by" : [
+        "com.brisa.pedidos:pedidos-service:3.4.0-SNAPSHOT",
+        "org.springframework:spring-orm:4.3.30.RELEASE"
+      ],
+      "java_ee_packages" : [
+        "javax.ejb",
+        "javax.resource",
+        "javax.transaction"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.springframework:spring-web:4.3.30.RELEASE",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-web"
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.springframework:spring-webmvc:4.3.30.RELEASE"
+      ],
+      "java_ee_packages" : [
+        "javax.activation",
+        "javax.el",
+        "javax.faces",
+        "javax.jws",
+        "javax.mail",
+        "javax.servlet",
+        "javax.validation",
+        "javax.xml.bind",
+        "javax.xml.soap",
+        "javax.xml.ws"
+      ],
+      "advisories" : [
+        "GHSA-2rmj-mq67-h97g",
+        "GHSA-2wrp-6fg6-hmc5",
+        "GHSA-4gc7-5j7h-4qph",
+        "GHSA-4wrc-f8pq-fpqp",
+        "GHSA-549f-4rpc-3rw9",
+        "GHSA-ccgv-vj62-xf9h",
+        "GHSA-hgjh-9rj2-g67j"
+      ]
+    },
+    {
+      "artifact" : "org.springframework:spring-webmvc:4.3.30.RELEASE",
+      "scope" : "compile",
+      "used_in" : [
+        "pedidos-web"
+      ],
+      "declared_in" : [
+        "pedidos-web"
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [
+        "javax.el",
+        "javax.servlet",
+        "javax.xml.bind"
+      ],
+      "advisories" : [
+        "GHSA-36p3-wjmg-h94x",
+        "GHSA-3chg-m5w7-qfv5",
+        "GHSA-6p4f-wcwh-5vvm",
+        "GHSA-72pg-x5f8-j25j",
+        "GHSA-957g-f97v-vppc",
+        "GHSA-cjpg-rgq5-fr37",
+        "GHSA-g5vr-rgqm-vf78",
+        "GHSA-h3qp-gqrc-q736",
+        "GHSA-mq64-j8f9-9gcj",
+        "GHSA-pc63-qcmh-9cmg",
+        "GHSA-wg35-8jpf-2xv3",
+        "GHSA-x23c-287f-qqv5"
+      ]
+    }
+  ],
+  "advisories" : {
+    "database" : "441e2e9fe3aa02e33cb52a27c4addce59d85bef316871f3f6c6633902f7deb02",
+    "by_severity" : {
+      "CRITICAL" : 11,
+      "HIGH" : 31,
+      "MODERATE" : 27,
+      "LOW" : 4,
+      "UNKNOWN" : 0
+    },
+    "list" : [
+      {
+        "id" : "GHSA-22wj-vf5f-wrvj",
+        "aliases" : [
+          "CVE-2022-45868"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.8",
+        "libraries" : [
+          "com.h2database:h2:1.4.200"
+        ]
+      },
+      {
+        "id" : "GHSA-293q-567p-wmwq",
+        "aliases" : [
+          "CVE-2026-47838"
+        ],
+        "severity" : "MODERATE",
+        "score" : "6.8",
+        "libraries" : [
+          "org.springframework.security:spring-security-web:4.2.20.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-2fvj-hgj9-j2gr",
+        "aliases" : [
+          "CVE-2026-10050"
+        ],
+        "severity" : "HIGH",
+        "score" : "8.7",
+        "libraries" : [
+          "org.eclipse.jetty:jetty-security:9.4.58.v20250814"
+        ]
+      },
+      {
+        "id" : "GHSA-2p5w-cvg5-gc5c",
+        "aliases" : [
+          "CVE-2026-0603"
+        ],
+        "severity" : "HIGH",
+        "score" : "8.3",
+        "libraries" : [
+          "org.hibernate:hibernate-core:5.2.18.Final"
+        ]
+      },
+      {
+        "id" : "GHSA-2qrg-x229-3v8q",
+        "aliases" : [
+          "CVE-2019-17571"
+        ],
+        "severity" : "CRITICAL",
+        "score" : "9.8",
+        "libraries" : [
+          "log4j:log4j:1.2.17"
+        ]
+      },
+      {
+        "id" : "GHSA-2rmj-mq67-h97g",
+        "aliases" : [
+          "CVE-2024-38809"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.3",
+        "libraries" : [
+          "org.springframework:spring-web:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-2wrp-6fg6-hmc5",
+        "aliases" : [
+          "CVE-2024-22262"
+        ],
+        "severity" : "HIGH",
+        "score" : "8.1",
+        "libraries" : [
+          "org.springframework:spring-web:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-355h-qmc2-wpwf",
+        "aliases" : [
+          "CVE-2026-2332"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.4",
+        "libraries" : [
+          "org.eclipse.jetty:jetty-http:9.4.58.v20250814"
+        ]
+      },
+      {
+        "id" : "GHSA-36p3-wjmg-h94x",
+        "aliases" : [
+          "CVE-2022-22965"
+        ],
+        "severity" : "CRITICAL",
+        "score" : "9.8",
+        "libraries" : [
+          "org.springframework:spring-beans:4.3.30.RELEASE",
+          "org.springframework:spring-webmvc:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-3chg-m5w7-qfv5",
+        "aliases" : [
+          "CVE-2026-41845"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.1",
+        "libraries" : [
+          "org.springframework:spring-webmvc:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-45hx-wfhj-473x",
+        "aliases" : [
+          "CVE-2022-23221"
+        ],
+        "severity" : "CRITICAL",
+        "score" : "9.8",
+        "libraries" : [
+          "com.h2database:h2:1.4.200"
+        ]
+      },
+      {
+        "id" : "GHSA-4gc7-5j7h-4qph",
+        "aliases" : [
+          "CVE-2024-38820"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.3",
+        "libraries" : [
+          "org.springframework:spring-context:4.3.30.RELEASE",
+          "org.springframework:spring-web:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-4wp7-92pw-q264",
+        "aliases" : [
+          "CVE-2025-22233"
+        ],
+        "severity" : "LOW",
+        "score" : "3.1",
+        "libraries" : [
+          "org.springframework:spring-context:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-4wrc-f8pq-fpqp",
+        "aliases" : [
+          "CVE-2016-1000027"
+        ],
+        "severity" : "CRITICAL",
+        "score" : "9.8",
+        "libraries" : [
+          "org.springframework:spring-web:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-549f-4rpc-3rw9",
+        "aliases" : [
+          "CVE-2026-59281"
+        ],
+        "severity" : "MODERATE",
+        "score" : "6.1",
+        "libraries" : [
+          "org.springframework:spring-web:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-558x-2xjg-6232",
+        "aliases" : [
+          "CVE-2022-22950"
+        ],
+        "severity" : "MODERATE",
+        "score" : "6.5",
+        "libraries" : [
+          "org.springframework:spring-expression:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-564r-hj7v-mcr5",
+        "aliases" : [
+          "CVE-2023-20861"
+        ],
+        "severity" : "MODERATE",
+        "score" : "6.5",
+        "libraries" : [
+          "org.springframework:spring-expression:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-57j2-w4cx-62h2",
+        "aliases" : [
+          "CVE-2020-36518"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.9.10.8"
+        ]
+      },
+      {
+        "id" : "GHSA-5gvw-p9qm-jgwh",
+        "aliases" : [
+          "CVE-2026-59889"
+        ],
+        "severity" : "MODERATE",
+        "score" : "6.5",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.9.10.8"
+        ]
+      },
+      {
+        "id" : "GHSA-5jmj-h7xm-6q6v",
+        "aliases" : [
+          "CVE-2026-54515"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.3",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.9.10.8"
+        ]
+      },
+      {
+        "id" : "GHSA-659m-px2c-25wj",
+        "aliases" : [
+          "CVE-2026-41848"
+        ],
+        "severity" : "LOW",
+        "score" : "3.7",
+        "libraries" : [
+          "org.springframework:spring-core:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-65fg-84f6-3jq3",
+        "aliases" : [
+          "CVE-2022-23305"
+        ],
+        "severity" : "CRITICAL",
+        "score" : "9.8",
+        "libraries" : [
+          "log4j:log4j:1.2.17"
+        ]
+      },
+      {
+        "id" : "GHSA-6p4f-wcwh-5vvm",
+        "aliases" : [
+          "CVE-2026-22745"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.3",
+        "libraries" : [
+          "org.springframework:spring-webmvc:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-72pg-x5f8-j25j",
+        "aliases" : [
+          "CVE-2026-41843"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.9",
+        "libraries" : [
+          "org.springframework:spring-webmvc:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-775g-4xr8-78h8",
+        "aliases" : [
+          "CVE-2026-41849"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "org.springframework:spring-expression:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-7hhh-6rmp-j9qf",
+        "aliases" : [
+          "CVE-2026-89425"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-core:2.9.10"
+        ]
+      },
+      {
+        "id" : "GHSA-7p3p-8qv8-m2vh",
+        "aliases" : [
+          "CVE-2026-6790"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.3",
+        "libraries" : [
+          "org.eclipse.jetty:jetty-server:9.4.58.v20250814"
+        ]
+      },
+      {
+        "id" : "GHSA-7rpj-hg47-cx62",
+        "aliases" : [
+          "CVE-2021-23463",
+          "SNYK-JAVA-COMH2DATABASE-1769238"
+        ],
+        "severity" : "HIGH",
+        "score" : "8.1",
+        "libraries" : [
+          "com.h2database:h2:1.4.200"
+        ]
+      },
+      {
+        "id" : "GHSA-8grg-q944-cch5",
+        "aliases" : [
+          "CVE-2019-14900"
+        ],
+        "severity" : "MODERATE",
+        "score" : "6.5",
+        "libraries" : [
+          "org.hibernate:hibernate-core:5.2.18.Final"
+        ]
+      },
+      {
+        "id" : "GHSA-957g-f97v-vppc",
+        "aliases" : [
+          "CVE-2026-41846"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.9",
+        "libraries" : [
+          "org.springframework:spring-webmvc:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-96vf-qc2m-7q49",
+        "aliases" : [
+          "CVE-2026-59282"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "org.springframework:spring-beans:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-9cmq-m9j5-mvww",
+        "aliases" : [
+          "CVE-2024-38808"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.1",
+        "libraries" : [
+          "org.springframework:spring-expression:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-9f52-rjqv-25qv",
+        "aliases" : [
+          "CVE-2026-41852"
+        ],
+        "severity" : "LOW",
+        "score" : "3.7",
+        "libraries" : [
+          "org.springframework:spring-expression:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-ccgv-vj62-xf9h",
+        "aliases" : [
+          "CVE-2024-22243"
+        ],
+        "severity" : "HIGH",
+        "score" : "8.1",
+        "libraries" : [
+          "org.springframework:spring-web:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-cjpg-rgq5-fr37",
+        "aliases" : [
+          "CVE-2026-41853"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.3",
+        "libraries" : [
+          "org.springframework:spring-webmvc:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-cxp5-3px4-pw24",
+        "aliases" : [
+          "CVE-2026-91777"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.9.10.8"
+        ]
+      },
+      {
+        "id" : "GHSA-f3jh-qvm4-mg39",
+        "aliases" : [
+          "CVE-2024-22257"
+        ],
+        "severity" : "HIGH",
+        "score" : "8.2",
+        "libraries" : [
+          "org.springframework.security:spring-security-core:4.2.20.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-f7vh-qwp3-x37m",
+        "aliases" : [
+          "CVE-2022-23307"
+        ],
+        "severity" : "CRITICAL",
+        "score" : "9.8",
+        "libraries" : [
+          "log4j:log4j:1.2.17"
+        ]
+      },
+      {
+        "id" : "GHSA-fp5r-v3w9-4333",
+        "aliases" : [
+          "CVE-2021-4104"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "log4j:log4j:1.2.17"
+        ]
+      },
+      {
+        "id" : "GHSA-g5mm-vmx4-3rg7",
+        "aliases" : [
+          "CVE-2022-22968"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "org.springframework:spring-context:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-g5vr-rgqm-vf78",
+        "aliases" : [
+          "CVE-2024-38819"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "org.springframework:spring-webmvc:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-gq28-h5vg-8prx",
+        "aliases" : [
+          "CVE-2021-22112"
+        ],
+        "severity" : "HIGH",
+        "score" : "8.8",
+        "libraries" : [
+          "org.springframework.security:spring-security-web:4.2.20.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-h376-j262-vhq6",
+        "aliases" : [
+          "CVE-2021-42392"
+        ],
+        "severity" : "CRITICAL",
+        "score" : "9.8",
+        "libraries" : [
+          "com.h2database:h2:1.4.200"
+        ]
+      },
+      {
+        "id" : "GHSA-h3qp-gqrc-q736",
+        "aliases" : [
+          "CVE-2026-41844"
+        ],
+        "severity" : "MODERATE",
+        "score" : "4.2",
+        "libraries" : [
+          "org.springframework:spring-webmvc:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-h46c-h94j-95f3",
+        "aliases" : [
+          "CVE-2025-52999"
+        ],
+        "severity" : "HIGH",
+        "score" : "8.7",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-core:2.9.10"
+        ]
+      },
+      {
+        "id" : "GHSA-hgj6-7826-r7m5",
+        "aliases" : [
+          "CVE-2026-54514"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.3",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.9.10.8"
+        ]
+      },
+      {
+        "id" : "GHSA-hgjh-9rj2-g67j",
+        "aliases" : [
+          "CVE-2024-22259"
+        ],
+        "severity" : "HIGH",
+        "score" : "8.1",
+        "libraries" : [
+          "org.springframework:spring-web:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-hh26-6xwr-ggv7",
+        "aliases" : [
+          "CVE-2022-22970"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "org.springframework:spring-beans:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-hh32-7344-cg2f",
+        "aliases" : [
+          "CVE-2022-22978"
+        ],
+        "severity" : "CRITICAL",
+        "score" : "9.8",
+        "libraries" : [
+          "org.springframework.security:spring-security-core:4.2.20.RELEASE",
+          "org.springframework.security:spring-security-web:4.2.20.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-hwj3-m3p6-hj38",
+        "aliases" : [
+          "CVE-2020-10683"
+        ],
+        "severity" : "CRITICAL",
+        "score" : "9.8",
+        "libraries" : [
+          "org.dom4j:dom4j:2.1.1"
+        ]
+      },
+      {
+        "id" : "GHSA-j288-q9x7-2f5v",
+        "aliases" : [
+          "CVE-2025-48924"
+        ],
+        "severity" : "MODERATE",
+        "score" : "6.5",
+        "libraries" : [
+          "commons-lang:commons-lang:2.6"
+        ]
+      },
+      {
+        "id" : "GHSA-j8jw-g6fq-mp7h",
+        "aliases" : [
+          "CVE-2020-25638"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.4",
+        "libraries" : [
+          "org.hibernate:hibernate-core:5.2.18.Final"
+        ]
+      },
+      {
+        "id" : "GHSA-jjjh-jjxp-wpff",
+        "aliases" : [
+          "CVE-2022-42003"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.9.10.8"
+        ]
+      },
+      {
+        "id" : "GHSA-jvvm-h938-83p5",
+        "aliases" : [
+          "CVE-2026-59273"
+        ],
+        "severity" : "MODERATE",
+        "score" : "6.6",
+        "libraries" : [
+          "org.springframework.security:spring-security-web:4.2.20.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-mf92-479x-3373",
+        "aliases" : [
+          "CVE-2026-22732"
+        ],
+        "severity" : "CRITICAL",
+        "score" : "9.1",
+        "libraries" : [
+          "org.springframework.security:spring-security-web:4.2.20.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-mq64-j8f9-9gcj",
+        "aliases" : [
+          "CVE-2026-41841"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.9",
+        "libraries" : [
+          "org.springframework:spring-webmvc:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-pc63-qcmh-9cmg",
+        "aliases" : [
+          "CVE-2026-47884"
+        ],
+        "severity" : "CRITICAL",
+        "score" : "9.8",
+        "libraries" : [
+          "org.springframework:spring-webmvc:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-q3v6-hm2v-pw99",
+        "aliases" : [
+          "CVE-2024-38827"
+        ],
+        "severity" : "MODERATE",
+        "score" : "6.3",
+        "libraries" : [
+          "org.springframework.security:spring-security-core:4.2.20.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-qh8g-58pp-2wxh",
+        "aliases" : [
+          "CVE-2024-6763"
+        ],
+        "severity" : "MODERATE",
+        "score" : "6.3",
+        "libraries" : [
+          "org.eclipse.jetty:jetty-http:9.4.58.v20250814"
+        ]
+      },
+      {
+        "id" : "GHSA-r5w3-xv2f-j59q",
+        "aliases" : [
+          "CVE-2026-41850"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "org.springframework:spring-expression:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-r7wm-3cxj-wff9",
+        "aliases" : [
+          "CVE-2026-68494"
+        ],
+        "severity" : "HIGH",
+        "score" : "8.7",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-core:2.9.10"
+        ]
+      },
+      {
+        "id" : "GHSA-rgv9-q543-rqg4",
+        "aliases" : [
+          "CVE-2022-42004"
+        ],
+        "severity" : "HIGH",
+        "score" : "8.2",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.9.10.8"
+        ]
+      },
+      {
+        "id" : "GHSA-vp98-w2p3-mv35",
+        "aliases" : [
+          "CVE-2023-26464"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "log4j:log4j:1.2.17"
+        ]
+      },
+      {
+        "id" : "GHSA-vvgp-rfg2-7rr6",
+        "aliases" : [
+          "CVE-2026-77310"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.3",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.9.10.8"
+        ]
+      },
+      {
+        "id" : "GHSA-w9p3-5cr8-m3jj",
+        "aliases" : [
+          "CVE-2022-23302"
+        ],
+        "severity" : "HIGH",
+        "score" : "8.8",
+        "libraries" : [
+          "log4j:log4j:1.2.17"
+        ]
+      },
+      {
+        "id" : "GHSA-wf8f-6423-gfxg",
+        "aliases" : [
+          "CVE-2025-49128"
+        ],
+        "severity" : "MODERATE",
+        "score" : "4.0",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-core:2.9.10"
+        ]
+      },
+      {
+        "id" : "GHSA-wg35-8jpf-2xv3",
+        "aliases" : [
+          "CVE-2026-22741"
+        ],
+        "severity" : "LOW",
+        "score" : "3.1",
+        "libraries" : [
+          "org.springframework:spring-webmvc:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-wjgm-6hv5-3cvf",
+        "aliases" : [
+          "CVE-2026-19032"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.3",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.9.10.8"
+        ]
+      },
+      {
+        "id" : "GHSA-wv8q-qhhj-9h54",
+        "aliases" : [
+          "CVE-2026-91776"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.9.10.8"
+        ]
+      },
+      {
+        "id" : "GHSA-wxpp-56q6-5pcg",
+        "aliases" : [
+          "CVE-2026-41851"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.3",
+        "libraries" : [
+          "org.springframework:spring-expression:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-wxqc-pxw9-g2p8",
+        "aliases" : [
+          "CVE-2023-20863"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "org.springframework:spring-expression:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-x23c-287f-qqv5",
+        "aliases" : [
+          "CVE-2026-41842"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "org.springframework:spring-webmvc:4.3.30.RELEASE"
+        ]
+      },
+      {
+        "id" : "GHSA-x2r2-rvhq-2mqv",
+        "aliases" : [
+          "CVE-2026-41706"
+        ],
+        "severity" : "MODERATE",
+        "score" : "6.1",
+        "libraries" : [
+          "org.springframework.security:spring-security-web:4.2.20.RELEASE"
+        ]
+      }
+    ]
+  },
+  "skipped" : [ ]
+}

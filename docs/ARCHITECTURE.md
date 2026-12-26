@@ -1,6 +1,6 @@
 # Architecture
 
-Status: phase 2. Most of this document describes the target design. The section "What exists today" says what is built.
+Status: phase 3. Most of this document describes the target design. The section "What exists today" says what is built.
 
 ## The idea in one paragraph
 
@@ -11,7 +11,7 @@ Before Migra changes any code, it builds a safety net around the legacy applicat
 | Module | Language | Role | Phase |
 |---|---|---|---|
 | `core/` | Java 25, Spring Boot 4.2 | API, migration workflow (Temporal), declarative gate, hash-chained audit log, PR service, Kafka events through a transactional outbox, API-key roles | skeleton in 0, real in 7 |
-| `rewrite-worker/` | Java | Analyzer (inventory, risks, plan DAG) and OpenRewrite recipe runner | 3, 6 |
+| `rewrite-worker/` | Java | Analyzer (inventory, risks, plan DAG) and OpenRewrite recipe runner | analyzer in 3, recipes in 6 |
 | `verifier/` | Java | Test runs, PIT, differential replay, OSV-Scanner, performance budget, cheat checks | 4, 5, 9 |
 | `shadow/` | Java | Proxy that mirrors traffic to the old and new version, compares responses, publishes divergences to Kafka | 11 |
 | `agent/` | Python 3.13 | Claude Agent SDK with Migra tools only (built-in tools disabled), plus the deterministic fake model | skeleton in 0, real in 8 |
@@ -66,7 +66,7 @@ sandbox of a run ── network of that run ── maven-gate ── maven ─�
 
 The network of a run and `maven` are internal and isolated: no route outside Docker, and no address of the host. `infra` holds the other services and touches none of these.
 
-## What exists today (phase 2)
+## What exists today (phase 3)
 
 - `core`: Spring Boot 4.2.1 on Java 25 with `GET /api/v1/status` and the actuator health endpoint, one unit test and one HTTP integration test.
 - `agent`: the deterministic fake model that replays recorded proposals and returns nothing when nothing was recorded, with tests.
@@ -77,9 +77,10 @@ The network of a run and `maven` are internal and isolated: no route outside Doc
 - `sandbox/run.sh`: the launcher of every sandbox. It mounts only a workspace, refuses the oracle store, gives each run its own network with the gate, and stops a run at its limits. An isolation test and escape tests with positive controls check it.
 - `sandbox/maven-gate`: the allowlist proxy in front of Reposilite, with a log line per download and step.
 - `sandbox/tool-server`: the seven tools of the agent over MCP (stdio), with protected paths and the cheat checks, started by `sandbox/tool-server.sh`. Nothing calls it yet: the agent arrives in phase 8.
+- `rewrite-worker`: the analyzer (ADR 0011). `rewrite-worker/analyze.sh` builds a copy of a legacy application on JDK 8, reads its class files, libraries and configuration on JDK 25, asks OSV-Scanner for known vulnerabilities, and writes `inventory.json` and `plan.json`. None of the three has network. Golden files over the dev variants, petclinic and jpetstore check it. Nothing runs the plan yet: that is phase 7.
 
 ## Limitations
 
-- Everything after phase 2 in this document is design, not code. It will change as phases land, and the ADRs record why.
+- Everything after phase 3 in this document is design, not code. It will change as phases land, and the ADRs record why.
 - The Temporal dev server stores its state in a single file. It is fine for a local demo and not a production setup.
 - Container isolation is not a virtual machine (ADR 0004).

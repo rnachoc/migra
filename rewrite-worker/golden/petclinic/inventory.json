@@ -1,0 +1,2335 @@
+{
+  "schema" : 1,
+  "java" : 8,
+  "modules" : [
+    {
+      "path" : ".",
+      "artifact" : "org.springframework.samples:spring-framework-petclinic",
+      "packaging" : "war",
+      "java" : 8,
+      "main_classes" : 45,
+      "test_classes" : 13,
+      "plugins" : {
+        "com.google.cloud.tools:jib-maven-plugin" : "2.6.0",
+        "org.apache.maven.plugins:maven-assembly-plugin" : "3.3.0",
+        "org.apache.maven.plugins:maven-clean-plugin" : "3.2.0",
+        "org.apache.maven.plugins:maven-compiler-plugin" : "3.8.1",
+        "org.apache.maven.plugins:maven-deploy-plugin" : "3.1.4",
+        "org.apache.maven.plugins:maven-eclipse-plugin" : "2.10",
+        "org.apache.maven.plugins:maven-install-plugin" : "3.1.4",
+        "org.apache.maven.plugins:maven-resources-plugin" : "3.1.0",
+        "org.apache.maven.plugins:maven-site-plugin" : "3.12.1",
+        "org.apache.maven.plugins:maven-surefire-plugin" : "2.22.1",
+        "org.apache.maven.plugins:maven-war-plugin" : "3.3.1",
+        "org.eclipse.jetty:jetty-maven-plugin" : "9.4.43.v20210629",
+        "org.jacoco:jacoco-maven-plugin" : "0.8.6",
+        "ro.isdc.wro4j:wro4j-maven-plugin" : "1.8.0"
+      },
+      "risk" : {
+        "level" : "high",
+        "findings" : {
+          "moved-package" : 18,
+          "major-upgrade" : 6
+        }
+      }
+    }
+  ],
+  "packages" : [
+    {
+      "package_name" : "javax.persistence",
+      "kind" : "moved-package",
+      "step" : "boot-3.5",
+      "module" : ".",
+      "test" : false,
+      "files" : [
+        "src/main/java/org/springframework/samples/petclinic/model/BaseEntity.java",
+        "src/main/java/org/springframework/samples/petclinic/model/NamedEntity.java",
+        "src/main/java/org/springframework/samples/petclinic/model/Owner.java",
+        "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+        "src/main/java/org/springframework/samples/petclinic/model/Pet.java",
+        "src/main/java/org/springframework/samples/petclinic/model/PetType.java",
+        "src/main/java/org/springframework/samples/petclinic/model/Specialty.java",
+        "src/main/java/org/springframework/samples/petclinic/model/Vet.java",
+        "src/main/java/org/springframework/samples/petclinic/model/Visit.java",
+        "src/main/java/org/springframework/samples/petclinic/repository/jpa/JpaOwnerRepositoryImpl.java",
+        "src/main/java/org/springframework/samples/petclinic/repository/jpa/JpaPetRepositoryImpl.java",
+        "src/main/java/org/springframework/samples/petclinic/repository/jpa/JpaVetRepositoryImpl.java",
+        "src/main/java/org/springframework/samples/petclinic/repository/jpa/JpaVisitRepositoryImpl.java"
+      ]
+    },
+    {
+      "package_name" : "javax.servlet",
+      "kind" : "moved-package",
+      "step" : "boot-3.5",
+      "module" : ".",
+      "test" : false,
+      "files" : [
+        "src/main/java/org/springframework/samples/petclinic/PetclinicInitializer.java"
+      ]
+    },
+    {
+      "package_name" : "javax.validation",
+      "kind" : "moved-package",
+      "step" : "boot-3.5",
+      "module" : ".",
+      "test" : false,
+      "files" : [
+        "src/main/java/org/springframework/samples/petclinic/model/Owner.java",
+        "src/main/java/org/springframework/samples/petclinic/model/Person.java",
+        "src/main/java/org/springframework/samples/petclinic/model/Visit.java",
+        "src/main/java/org/springframework/samples/petclinic/web/OwnerController.java",
+        "src/main/java/org/springframework/samples/petclinic/web/PetController.java",
+        "src/main/java/org/springframework/samples/petclinic/web/VisitController.java"
+      ]
+    },
+    {
+      "package_name" : "javax.validation",
+      "kind" : "moved-package",
+      "step" : "boot-3.5",
+      "module" : ".",
+      "test" : true,
+      "files" : [
+        "src/test/java/org/springframework/samples/petclinic/model/ValidatorTests.java"
+      ]
+    },
+    {
+      "package_name" : "javax.xml.bind",
+      "kind" : "moved-package",
+      "step" : "boot-3.5",
+      "module" : ".",
+      "test" : false,
+      "files" : [
+        "src/main/java/org/springframework/samples/petclinic/model/Vet.java",
+        "src/main/java/org/springframework/samples/petclinic/model/Vets.java"
+      ]
+    },
+    {
+      "package_name" : "org.springframework.web",
+      "kind" : "major-upgrade",
+      "step" : "boot-3.5",
+      "module" : ".",
+      "test" : false,
+      "files" : [
+        "src/main/java/org/springframework/samples/petclinic/PetclinicInitializer.java",
+        "src/main/java/org/springframework/samples/petclinic/web/CrashController.java",
+        "src/main/java/org/springframework/samples/petclinic/web/OwnerController.java",
+        "src/main/java/org/springframework/samples/petclinic/web/PetController.java",
+        "src/main/java/org/springframework/samples/petclinic/web/VetController.java",
+        "src/main/java/org/springframework/samples/petclinic/web/VisitController.java"
+      ]
+    },
+    {
+      "package_name" : "org.springframework.web",
+      "kind" : "major-upgrade",
+      "step" : "boot-3.5",
+      "module" : ".",
+      "test" : true,
+      "files" : [
+        "src/test/java/org/springframework/samples/petclinic/web/CrashControllerTests.java"
+      ]
+    }
+  ],
+  "findings" : [ ],
+  "config_files" : [
+    {
+      "module" : ".",
+      "test" : false,
+      "file" : "src/main/resources/cache/ehcache.xml",
+      "kind" : "other",
+      "namespaces" : [ ],
+      "library_classes" : [ ],
+      "app_classes" : 0
+    },
+    {
+      "module" : ".",
+      "test" : false,
+      "file" : "src/main/resources/logback.xml",
+      "kind" : "logback",
+      "namespaces" : [ ],
+      "library_classes" : [
+        "ch.qos.logback.classic.jul.LevelChangePropagator",
+        "ch.qos.logback.core.ConsoleAppender"
+      ],
+      "app_classes" : 0
+    },
+    {
+      "module" : ".",
+      "test" : false,
+      "file" : "src/main/resources/spring/business-config.xml",
+      "kind" : "spring-beans",
+      "namespaces" : [
+        "http://www.springframework.org/schema/beans",
+        "http://www.springframework.org/schema/context",
+        "http://www.springframework.org/schema/data/jpa",
+        "http://www.springframework.org/schema/p",
+        "http://www.springframework.org/schema/tx"
+      ],
+      "library_classes" : [
+        "org.springframework.dao.annotation.PersistenceExceptionTranslationPostProcessor",
+        "org.springframework.jdbc.core.JdbcTemplate",
+        "org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate",
+        "org.springframework.jdbc.datasource.DataSourceTransactionManager",
+        "org.springframework.orm.jpa.JpaTransactionManager",
+        "org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean",
+        "org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter"
+      ],
+      "app_classes" : 0
+    },
+    {
+      "module" : ".",
+      "test" : false,
+      "file" : "src/main/resources/spring/datasource-config.xml",
+      "kind" : "spring-beans",
+      "namespaces" : [
+        "http://www.springframework.org/schema/beans",
+        "http://www.springframework.org/schema/context",
+        "http://www.springframework.org/schema/jdbc",
+        "http://www.springframework.org/schema/jee",
+        "http://www.springframework.org/schema/p"
+      ],
+      "library_classes" : [
+        "org.apache.tomcat.jdbc.pool.DataSource"
+      ],
+      "app_classes" : 0
+    },
+    {
+      "module" : ".",
+      "test" : false,
+      "file" : "src/main/resources/spring/mvc-core-config.xml",
+      "kind" : "spring-beans",
+      "namespaces" : [
+        "http://www.springframework.org/schema/beans",
+        "http://www.springframework.org/schema/context",
+        "http://www.springframework.org/schema/mvc",
+        "http://www.springframework.org/schema/p"
+      ],
+      "library_classes" : [
+        "org.springframework.context.support.ResourceBundleMessageSource",
+        "org.springframework.format.support.FormattingConversionServiceFactoryBean",
+        "org.springframework.web.servlet.handler.SimpleMappingExceptionResolver"
+      ],
+      "app_classes" : 1
+    },
+    {
+      "module" : ".",
+      "test" : false,
+      "file" : "src/main/resources/spring/mvc-view-config.xml",
+      "kind" : "spring-beans",
+      "namespaces" : [
+        "http://www.springframework.org/schema/beans",
+        "http://www.springframework.org/schema/mvc",
+        "http://www.springframework.org/schema/oxm"
+      ],
+      "library_classes" : [
+        "org.springframework.web.servlet.view.JstlView",
+        "org.springframework.web.servlet.view.xml.MarshallingView"
+      ],
+      "app_classes" : 1
+    },
+    {
+      "module" : ".",
+      "test" : false,
+      "file" : "src/main/resources/spring/tools-config.xml",
+      "kind" : "spring-beans",
+      "namespaces" : [
+        "http://www.springframework.org/schema/aop",
+        "http://www.springframework.org/schema/beans",
+        "http://www.springframework.org/schema/cache",
+        "http://www.springframework.org/schema/context",
+        "http://www.springframework.org/schema/p"
+      ],
+      "library_classes" : [
+        "org.springframework.cache.ehcache.EhCacheCacheManager",
+        "org.springframework.cache.ehcache.EhCacheManagerFactoryBean"
+      ],
+      "app_classes" : 1
+    },
+    {
+      "module" : ".",
+      "test" : false,
+      "file" : "src/main/webapp/WEB-INF/jetty-web.xml",
+      "kind" : "other",
+      "namespaces" : [ ],
+      "library_classes" : [ ],
+      "app_classes" : 0
+    },
+    {
+      "module" : ".",
+      "test" : false,
+      "file" : "src/main/wro/wro.xml",
+      "kind" : "other",
+      "namespaces" : [
+        "http://www.isdc.ro/wro"
+      ],
+      "library_classes" : [ ],
+      "app_classes" : 0
+    },
+    {
+      "module" : ".",
+      "test" : true,
+      "file" : "src/test/resources/spring/mvc-test-config.xml",
+      "kind" : "spring-beans",
+      "namespaces" : [
+        "http://www.springframework.org/schema/beans"
+      ],
+      "library_classes" : [
+        "org.mockito.Mockito"
+      ],
+      "app_classes" : 1
+    }
+  ],
+  "libraries" : [
+    {
+      "artifact" : "antlr:antlr:2.7.7",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.hibernate:hibernate-core:5.6.11.Final"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "ch.qos.logback:logback-classic:1.2.6",
+      "scope" : "runtime",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [
+        "javax.servlet"
+      ],
+      "advisories" : [
+        "GHSA-vmq6-5m68-f53m"
+      ]
+    },
+    {
+      "artifact" : "ch.qos.logback:logback-core:1.2.6",
+      "scope" : "runtime",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "ch.qos.logback:logback-classic:1.2.6"
+      ],
+      "java_ee_packages" : [
+        "javax.mail",
+        "javax.servlet"
+      ],
+      "advisories" : [
+        "GHSA-25qh-j22f-pwp8",
+        "GHSA-668q-qrv7-99fm",
+        "GHSA-6v67-2wr5-gvf4",
+        "GHSA-jhq6-gfmj-v8fx",
+        "GHSA-p47f-322f-whfh",
+        "GHSA-pr98-23f8-jwxv",
+        "GHSA-qqpg-mvqg-649v",
+        "GHSA-vmq6-5m68-f53m"
+      ]
+    },
+    {
+      "artifact" : "com.fasterxml.jackson.core:jackson-annotations:2.12.4",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "com.fasterxml.jackson.core:jackson-databind:2.12.4"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "com.fasterxml.jackson.core:jackson-core:2.12.4",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [ ],
+      "advisories" : [
+        "GHSA-7hhh-6rmp-j9qf",
+        "GHSA-h46c-h94j-95f3",
+        "GHSA-r7wm-3cxj-wff9",
+        "GHSA-wf8f-6423-gfxg"
+      ]
+    },
+    {
+      "artifact" : "com.fasterxml.jackson.core:jackson-databind:2.12.4",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [ ],
+      "advisories" : [
+        "GHSA-3wrr-7qpf-2prh",
+        "GHSA-3x8x-79m2-3w2w",
+        "GHSA-57j2-w4cx-62h2",
+        "GHSA-5gvw-p9qm-jgwh",
+        "GHSA-5jmj-h7xm-6q6v",
+        "GHSA-cxp5-3px4-pw24",
+        "GHSA-gx83-3vf8-gh7j",
+        "GHSA-hgj6-7826-r7m5",
+        "GHSA-j3rv-43j4-c7qm",
+        "GHSA-jjjh-jjxp-wpff",
+        "GHSA-rgv9-q543-rqg4",
+        "GHSA-rmj7-2vxq-3g9f",
+        "GHSA-vvgp-rfg2-7rr6",
+        "GHSA-wjgm-6hv5-3cvf",
+        "GHSA-wv8q-qhhj-9h54"
+      ]
+    },
+    {
+      "artifact" : "com.fasterxml:classmate:1.5.1",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.hibernate.validator:hibernate-validator:6.2.0.Final"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "com.h2database:h2:2.1.214",
+      "scope" : "runtime",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [
+        "javax.servlet"
+      ],
+      "advisories" : [
+        "GHSA-22wj-vf5f-wrvj"
+      ]
+    },
+    {
+      "artifact" : "com.jayway.jsonpath:json-path:2.6.0",
+      "scope" : "test",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [ ],
+      "advisories" : [
+        "GHSA-pfh2-hfmq-phg5"
+      ]
+    },
+    {
+      "artifact" : "com.sun.activation:jakarta.activation:1.2.2",
+      "scope" : "runtime",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.glassfish.jaxb:jaxb-runtime:2.3.4"
+      ],
+      "java_ee_packages" : [
+        "javax.activation"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "com.sun.istack:istack-commons-runtime:3.0.12",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.glassfish.jaxb:jaxb-runtime:2.3.4"
+      ],
+      "java_ee_packages" : [
+        "javax.activation"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "jakarta.validation:jakarta.validation-api:2.0.2",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.hibernate.validator:hibernate-validator:6.2.0.Final"
+      ],
+      "java_ee_packages" : [
+        "javax.validation"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.glassfish.jaxb:jaxb-runtime:2.3.4"
+      ],
+      "java_ee_packages" : [
+        "javax.activation",
+        "javax.xml.bind"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "javax.activation:javax.activation-api:1.2.0",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [
+        "javax.activation"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "javax.persistence:javax.persistence-api:2.2",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.hibernate:hibernate-entitymanager:5.6.11.Final"
+      ],
+      "java_ee_packages" : [
+        "javax.persistence"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "javax.xml.bind:jaxb-api:2.3.1",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [
+        "javax.activation",
+        "javax.xml.bind"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "net.bytebuddy:byte-buddy-agent:1.11.19",
+      "scope" : "test",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.mockito:mockito-core:4.0.0"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "net.bytebuddy:byte-buddy:1.12.9",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.hibernate:hibernate-entitymanager:5.6.11.Final"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "net.minidev:accessors-smart:2.4.7",
+      "scope" : "test",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "net.minidev:json-smart:2.4.7"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "net.minidev:json-smart:2.4.7",
+      "scope" : "test",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "com.jayway.jsonpath:json-path:2.6.0"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [
+        "GHSA-493p-pfq6-5258"
+      ]
+    },
+    {
+      "artifact" : "net.sf.ehcache:ehcache:2.10.6",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.hibernate:hibernate-ehcache:5.6.11.Final"
+      ],
+      "java_ee_packages" : [
+        "javax.servlet",
+        "javax.transaction"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.apache.taglibs:taglibs-standard-impl:1.2.5",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.apache.taglibs:taglibs-standard-jstlel:1.2.5"
+      ],
+      "java_ee_packages" : [
+        "javax.el",
+        "javax.servlet"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.apache.taglibs:taglibs-standard-jstlel:1.2.5",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [
+        "javax.servlet"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.apache.taglibs:taglibs-standard-spec:1.2.5",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.apache.taglibs:taglibs-standard-jstlel:1.2.5"
+      ],
+      "java_ee_packages" : [
+        "javax.el",
+        "javax.servlet"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.apache.tomcat:tomcat-el-api:9.0.46",
+      "scope" : "provided",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.apache.tomcat:tomcat-jasper-el:9.0.46"
+      ],
+      "java_ee_packages" : [
+        "javax.el"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.apache.tomcat:tomcat-jasper-el:9.0.46",
+      "scope" : "provided",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [
+        "javax.el"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.apache.tomcat:tomcat-jdbc:9.0.46",
+      "scope" : "runtime",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.apache.tomcat:tomcat-juli:9.0.46",
+      "scope" : "runtime",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.apache.tomcat:tomcat-jdbc:9.0.46"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.apache.tomcat:tomcat-servlet-api:9.0.46",
+      "scope" : "provided",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [
+        "javax.servlet"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.apiguardian:apiguardian-api:1.1.2",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.junit.jupiter:junit-jupiter-engine:5.8.1"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.aspectj:aspectjrt:1.9.7",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.aspectj:aspectjweaver:1.9.7",
+      "scope" : "runtime",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.assertj:assertj-core:3.21.0",
+      "scope" : "test",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [ ],
+      "advisories" : [
+        "GHSA-rqfh-9r24-8c9r"
+      ]
+    },
+    {
+      "artifact" : "org.glassfish.jaxb:jaxb-runtime:2.3.4",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [
+        "javax.activation",
+        "javax.xml.bind"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.glassfish.jaxb:txw2:2.3.4",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.glassfish.jaxb:jaxb-runtime:2.3.4"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.hamcrest:hamcrest:2.2",
+      "scope" : "test",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.hibernate.common:hibernate-commons-annotations:5.1.2.Final",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.hibernate:hibernate-entitymanager:5.6.11.Final"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.hibernate.validator:hibernate-validator:6.2.0.Final",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [
+        "javax.el",
+        "javax.persistence",
+        "javax.validation"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.hibernate:hibernate-core:5.6.11.Final",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.hibernate:hibernate-entitymanager:5.6.11.Final"
+      ],
+      "java_ee_packages" : [
+        "javax.enterprise",
+        "javax.inject",
+        "javax.persistence",
+        "javax.security.jacc",
+        "javax.transaction",
+        "javax.validation",
+        "javax.xml.bind"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.hibernate:hibernate-ehcache:5.6.11.Final",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [
+        "javax.transaction"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.hibernate:hibernate-entitymanager:5.6.11.Final",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.jboss.logging:jboss-logging:3.4.3.Final",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.hibernate:hibernate-entitymanager:5.6.11.Final"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.jboss.spec.javax.transaction:jboss-transaction-api_1.2_spec:1.1.1.Final",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.hibernate:hibernate-entitymanager:5.6.11.Final"
+      ],
+      "java_ee_packages" : [
+        "javax.enterprise",
+        "javax.interceptor",
+        "javax.transaction"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.jboss:jandex:2.4.2.Final",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.hibernate:hibernate-core:5.6.11.Final"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.junit.jupiter:junit-jupiter-api:5.8.1",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.junit.jupiter:junit-jupiter-engine:5.8.1"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.junit.jupiter:junit-jupiter-engine:5.8.1",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.junit.platform:junit-platform-commons:1.8.1",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.junit.platform:junit-platform-engine:1.8.1"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.junit.platform:junit-platform-engine:1.8.1",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.junit.jupiter:junit-jupiter-engine:5.8.1"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.mockito:mockito-core:4.0.0",
+      "scope" : "test",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.mockito:mockito-junit-jupiter:4.0.0",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.objenesis:objenesis:3.2",
+      "scope" : "test",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.mockito:mockito-core:4.0.0"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.opentest4j:opentest4j:1.2.0",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.junit.platform:junit-platform-engine:1.8.1"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.ow2.asm:asm:9.1",
+      "scope" : "test",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "net.minidev:accessors-smart:2.4.7"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.slf4j:slf4j-api:1.7.32",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.springframework.data:spring-data-commons:2.6.0-RC1",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.springframework.data:spring-data-jpa:2.6.0-RC1"
+      ],
+      "java_ee_packages" : [
+        "javax.enterprise",
+        "javax.inject",
+        "javax.xml.bind"
+      ],
+      "advisories" : [
+        "GHSA-5m4m-73w9-8433",
+        "GHSA-5vpf-xvv7-c8vh",
+        "GHSA-9fw2-h3hf-293r"
+      ]
+    },
+    {
+      "artifact" : "org.springframework.data:spring-data-jpa:2.6.0-RC1",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [
+        "javax.annotation",
+        "javax.enterprise",
+        "javax.persistence"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.springframework:spring-aop:5.3.11",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.springframework.data:spring-data-jpa:2.6.0-RC1"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.springframework:spring-beans:5.3.11",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.springframework.data:spring-data-jpa:2.6.0-RC1"
+      ],
+      "java_ee_packages" : [
+        "javax.inject"
+      ],
+      "advisories" : [
+        "GHSA-36p3-wjmg-h94x",
+        "GHSA-96vf-qc2m-7q49",
+        "GHSA-hh26-6xwr-ggv7"
+      ]
+    },
+    {
+      "artifact" : "org.springframework:spring-context-support:5.3.22",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [
+        "javax.activation",
+        "javax.mail"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.springframework:spring-context:5.3.11",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.springframework.data:spring-data-jpa:2.6.0-RC1"
+      ],
+      "java_ee_packages" : [
+        "javax.annotation",
+        "javax.ejb",
+        "javax.enterprise",
+        "javax.validation",
+        "javax.xml.ws"
+      ],
+      "advisories" : [
+        "GHSA-4gc7-5j7h-4qph",
+        "GHSA-4wp7-92pw-q264",
+        "GHSA-g5mm-vmx4-3rg7"
+      ]
+    },
+    {
+      "artifact" : "org.springframework:spring-core:5.3.11",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.springframework.data:spring-data-jpa:2.6.0-RC1"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [
+        "GHSA-659m-px2c-25wj",
+        "GHSA-6gf2-pvqw-37ph",
+        "GHSA-jmp9-x22r-554x"
+      ]
+    },
+    {
+      "artifact" : "org.springframework:spring-expression:5.3.22",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.springframework:spring-webmvc:5.3.22"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [
+        "GHSA-564r-hj7v-mcr5",
+        "GHSA-775g-4xr8-78h8",
+        "GHSA-9cmq-m9j5-mvww",
+        "GHSA-9f52-rjqv-25qv",
+        "GHSA-r5w3-xv2f-j59q",
+        "GHSA-wxpp-56q6-5pcg",
+        "GHSA-wxqc-pxw9-g2p8"
+      ]
+    },
+    {
+      "artifact" : "org.springframework:spring-jcl:5.3.11",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.springframework:spring-core:5.3.11"
+      ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.springframework:spring-jdbc:5.3.22",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.springframework:spring-orm:5.3.11",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.springframework.data:spring-data-jpa:2.6.0-RC1"
+      ],
+      "java_ee_packages" : [
+        "javax.persistence",
+        "javax.servlet",
+        "javax.transaction"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.springframework:spring-oxm:5.3.22",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [
+        "javax.activation",
+        "javax.xml.bind"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.springframework:spring-test:5.3.22",
+      "scope" : "test",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [
+        "javax.el",
+        "javax.servlet",
+        "javax.websocket"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.springframework:spring-tx:5.3.11",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.springframework.data:spring-data-jpa:2.6.0-RC1"
+      ],
+      "java_ee_packages" : [
+        "javax.ejb",
+        "javax.resource",
+        "javax.transaction"
+      ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.springframework:spring-web:5.3.22",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [ ],
+      "brought_by" : [
+        "org.springframework:spring-webmvc:5.3.22"
+      ],
+      "java_ee_packages" : [
+        "javax.el",
+        "javax.faces",
+        "javax.json",
+        "javax.jws",
+        "javax.mail",
+        "javax.servlet",
+        "javax.validation",
+        "javax.xml.bind",
+        "javax.xml.soap",
+        "javax.xml.ws"
+      ],
+      "advisories" : [
+        "GHSA-2rmj-mq67-h97g",
+        "GHSA-2wrp-6fg6-hmc5",
+        "GHSA-4gc7-5j7h-4qph",
+        "GHSA-4wrc-f8pq-fpqp",
+        "GHSA-549f-4rpc-3rw9",
+        "GHSA-ccgv-vj62-xf9h",
+        "GHSA-hgjh-9rj2-g67j"
+      ]
+    },
+    {
+      "artifact" : "org.springframework:spring-webmvc:5.3.22",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [
+        "javax.el",
+        "javax.servlet",
+        "javax.xml.bind"
+      ],
+      "advisories" : [
+        "GHSA-3chg-m5w7-qfv5",
+        "GHSA-4773-3jfm-qmx3",
+        "GHSA-6hcq-hmm3-jj3c",
+        "GHSA-6p4f-wcwh-5vvm",
+        "GHSA-72pg-x5f8-j25j",
+        "GHSA-7phw-cxx7-q9vq",
+        "GHSA-957g-f97v-vppc",
+        "GHSA-cjpg-rgq5-fr37",
+        "GHSA-cqhh-73qg-8434",
+        "GHSA-cx7f-g6mp-7hqm",
+        "GHSA-g5vr-rgqm-vf78",
+        "GHSA-h3qp-gqrc-q736",
+        "GHSA-mq64-j8f9-9gcj",
+        "GHSA-pc63-qcmh-9cmg",
+        "GHSA-r936-gwx5-v52f",
+        "GHSA-w3c8-7r8f-9jp8",
+        "GHSA-wg35-8jpf-2xv3",
+        "GHSA-x23c-287f-qqv5"
+      ]
+    },
+    {
+      "artifact" : "org.webjars:bootstrap:3.3.6",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [ ],
+      "advisories" : [
+        "GHSA-3mgp-fx93-9xv5",
+        "GHSA-3wqf-4x89-9g79",
+        "GHSA-4p24-vmcr-4gqj",
+        "GHSA-7mvr-5x2g-wfc8",
+        "GHSA-9v3m-8fp8-mj99",
+        "GHSA-ph58-4vrj-w6hr"
+      ]
+    },
+    {
+      "artifact" : "org.webjars:jquery-ui:1.12.1",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    },
+    {
+      "artifact" : "org.webjars:jquery:3.5.1",
+      "scope" : "compile",
+      "used_in" : [
+        "."
+      ],
+      "declared_in" : [
+        "."
+      ],
+      "brought_by" : [ ],
+      "java_ee_packages" : [ ],
+      "advisories" : [ ]
+    }
+  ],
+  "advisories" : {
+    "database" : "441e2e9fe3aa02e33cb52a27c4addce59d85bef316871f3f6c6633902f7deb02",
+    "by_severity" : {
+      "CRITICAL" : 5,
+      "HIGH" : 30,
+      "MODERATE" : 36,
+      "LOW" : 9,
+      "UNKNOWN" : 0
+    },
+    "list" : [
+      {
+        "id" : "GHSA-22wj-vf5f-wrvj",
+        "aliases" : [
+          "CVE-2022-45868"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.8",
+        "libraries" : [
+          "com.h2database:h2:2.1.214"
+        ]
+      },
+      {
+        "id" : "GHSA-25qh-j22f-pwp8",
+        "aliases" : [
+          "CVE-2025-11226"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.9",
+        "libraries" : [
+          "ch.qos.logback:logback-core:1.2.6"
+        ]
+      },
+      {
+        "id" : "GHSA-2rmj-mq67-h97g",
+        "aliases" : [
+          "CVE-2024-38809"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.3",
+        "libraries" : [
+          "org.springframework:spring-web:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-2wrp-6fg6-hmc5",
+        "aliases" : [
+          "CVE-2024-22262"
+        ],
+        "severity" : "HIGH",
+        "score" : "8.1",
+        "libraries" : [
+          "org.springframework:spring-web:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-36p3-wjmg-h94x",
+        "aliases" : [
+          "CVE-2022-22965"
+        ],
+        "severity" : "CRITICAL",
+        "score" : "9.8",
+        "libraries" : [
+          "org.springframework:spring-beans:5.3.11"
+        ]
+      },
+      {
+        "id" : "GHSA-3chg-m5w7-qfv5",
+        "aliases" : [
+          "CVE-2026-41845"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.1",
+        "libraries" : [
+          "org.springframework:spring-webmvc:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-3mgp-fx93-9xv5",
+        "aliases" : [
+          "CVE-2018-20676"
+        ],
+        "severity" : "MODERATE",
+        "score" : "6.1",
+        "libraries" : [
+          "org.webjars:bootstrap:3.3.6"
+        ]
+      },
+      {
+        "id" : "GHSA-3wqf-4x89-9g79",
+        "aliases" : [
+          "CVE-2018-14040"
+        ],
+        "severity" : "MODERATE",
+        "score" : "6.1",
+        "libraries" : [
+          "org.webjars:bootstrap:3.3.6"
+        ]
+      },
+      {
+        "id" : "GHSA-3wrr-7qpf-2prh",
+        "aliases" : [
+          "CVE-2026-50193"
+        ],
+        "severity" : "MODERATE",
+        "score" : "7.5",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.12.4"
+        ]
+      },
+      {
+        "id" : "GHSA-3x8x-79m2-3w2w",
+        "aliases" : [
+          "CVE-2021-46877"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.12.4"
+        ]
+      },
+      {
+        "id" : "GHSA-4773-3jfm-qmx3",
+        "aliases" : [
+          "CVE-2026-22737"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.9",
+        "libraries" : [
+          "org.springframework:spring-webmvc:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-493p-pfq6-5258",
+        "aliases" : [
+          "CVE-2023-1370"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "net.minidev:json-smart:2.4.7"
+        ]
+      },
+      {
+        "id" : "GHSA-4gc7-5j7h-4qph",
+        "aliases" : [
+          "CVE-2024-38820"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.3",
+        "libraries" : [
+          "org.springframework:spring-context:5.3.11",
+          "org.springframework:spring-web:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-4p24-vmcr-4gqj",
+        "aliases" : [
+          "CVE-2016-10735"
+        ],
+        "severity" : "MODERATE",
+        "score" : "6.1",
+        "libraries" : [
+          "org.webjars:bootstrap:3.3.6"
+        ]
+      },
+      {
+        "id" : "GHSA-4wp7-92pw-q264",
+        "aliases" : [
+          "CVE-2025-22233"
+        ],
+        "severity" : "LOW",
+        "score" : "3.1",
+        "libraries" : [
+          "org.springframework:spring-context:5.3.11"
+        ]
+      },
+      {
+        "id" : "GHSA-4wrc-f8pq-fpqp",
+        "aliases" : [
+          "CVE-2016-1000027"
+        ],
+        "severity" : "CRITICAL",
+        "score" : "9.8",
+        "libraries" : [
+          "org.springframework:spring-web:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-549f-4rpc-3rw9",
+        "aliases" : [
+          "CVE-2026-59281"
+        ],
+        "severity" : "MODERATE",
+        "score" : "6.1",
+        "libraries" : [
+          "org.springframework:spring-web:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-564r-hj7v-mcr5",
+        "aliases" : [
+          "CVE-2023-20861"
+        ],
+        "severity" : "MODERATE",
+        "score" : "6.5",
+        "libraries" : [
+          "org.springframework:spring-expression:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-57j2-w4cx-62h2",
+        "aliases" : [
+          "CVE-2020-36518"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.12.4"
+        ]
+      },
+      {
+        "id" : "GHSA-5gvw-p9qm-jgwh",
+        "aliases" : [
+          "CVE-2026-59889"
+        ],
+        "severity" : "MODERATE",
+        "score" : "6.5",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.12.4"
+        ]
+      },
+      {
+        "id" : "GHSA-5jmj-h7xm-6q6v",
+        "aliases" : [
+          "CVE-2026-54515"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.3",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.12.4"
+        ]
+      },
+      {
+        "id" : "GHSA-5m4m-73w9-8433",
+        "aliases" : [
+          "CVE-2026-41721"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.9",
+        "libraries" : [
+          "org.springframework.data:spring-data-commons:2.6.0-RC1"
+        ]
+      },
+      {
+        "id" : "GHSA-5vpf-xvv7-c8vh",
+        "aliases" : [
+          "CVE-2026-41711"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.9",
+        "libraries" : [
+          "org.springframework.data:spring-data-commons:2.6.0-RC1"
+        ]
+      },
+      {
+        "id" : "GHSA-659m-px2c-25wj",
+        "aliases" : [
+          "CVE-2026-41848"
+        ],
+        "severity" : "LOW",
+        "score" : "3.7",
+        "libraries" : [
+          "org.springframework:spring-core:5.3.11"
+        ]
+      },
+      {
+        "id" : "GHSA-668q-qrv7-99fm",
+        "aliases" : [
+          "CVE-2021-42550"
+        ],
+        "severity" : "MODERATE",
+        "score" : "6.6",
+        "libraries" : [
+          "ch.qos.logback:logback-core:1.2.6"
+        ]
+      },
+      {
+        "id" : "GHSA-6gf2-pvqw-37ph",
+        "aliases" : [
+          "CVE-2021-22060"
+        ],
+        "severity" : "MODERATE",
+        "score" : "4.3",
+        "libraries" : [
+          "org.springframework:spring-core:5.3.11"
+        ]
+      },
+      {
+        "id" : "GHSA-6hcq-hmm3-jj3c",
+        "aliases" : [
+          "CVE-2026-22735"
+        ],
+        "severity" : "LOW",
+        "score" : "2.6",
+        "libraries" : [
+          "org.springframework:spring-webmvc:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-6p4f-wcwh-5vvm",
+        "aliases" : [
+          "CVE-2026-22745"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.3",
+        "libraries" : [
+          "org.springframework:spring-webmvc:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-6v67-2wr5-gvf4",
+        "aliases" : [
+          "CVE-2024-12801"
+        ],
+        "severity" : "LOW",
+        "score" : "2.4",
+        "libraries" : [
+          "ch.qos.logback:logback-core:1.2.6"
+        ]
+      },
+      {
+        "id" : "GHSA-72pg-x5f8-j25j",
+        "aliases" : [
+          "CVE-2026-41843"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.9",
+        "libraries" : [
+          "org.springframework:spring-webmvc:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-775g-4xr8-78h8",
+        "aliases" : [
+          "CVE-2026-41849"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "org.springframework:spring-expression:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-7hhh-6rmp-j9qf",
+        "aliases" : [
+          "CVE-2026-89425"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-core:2.12.4"
+        ]
+      },
+      {
+        "id" : "GHSA-7mvr-5x2g-wfc8",
+        "aliases" : [
+          "CVE-2018-14042"
+        ],
+        "severity" : "MODERATE",
+        "score" : "6.1",
+        "libraries" : [
+          "org.webjars:bootstrap:3.3.6"
+        ]
+      },
+      {
+        "id" : "GHSA-7phw-cxx7-q9vq",
+        "aliases" : [
+          "CVE-2023-20860"
+        ],
+        "severity" : "CRITICAL",
+        "score" : "9.1",
+        "libraries" : [
+          "org.springframework:spring-webmvc:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-957g-f97v-vppc",
+        "aliases" : [
+          "CVE-2026-41846"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.9",
+        "libraries" : [
+          "org.springframework:spring-webmvc:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-96vf-qc2m-7q49",
+        "aliases" : [
+          "CVE-2026-59282"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "org.springframework:spring-beans:5.3.11"
+        ]
+      },
+      {
+        "id" : "GHSA-9cmq-m9j5-mvww",
+        "aliases" : [
+          "CVE-2024-38808"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.1",
+        "libraries" : [
+          "org.springframework:spring-expression:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-9f52-rjqv-25qv",
+        "aliases" : [
+          "CVE-2026-41852"
+        ],
+        "severity" : "LOW",
+        "score" : "3.7",
+        "libraries" : [
+          "org.springframework:spring-expression:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-9fw2-h3hf-293r",
+        "aliases" : [
+          "CVE-2026-41716"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "org.springframework.data:spring-data-commons:2.6.0-RC1"
+        ]
+      },
+      {
+        "id" : "GHSA-9v3m-8fp8-mj99",
+        "aliases" : [
+          "CVE-2019-8331"
+        ],
+        "severity" : "MODERATE",
+        "score" : "6.1",
+        "libraries" : [
+          "org.webjars:bootstrap:3.3.6"
+        ]
+      },
+      {
+        "id" : "GHSA-ccgv-vj62-xf9h",
+        "aliases" : [
+          "CVE-2024-22243"
+        ],
+        "severity" : "HIGH",
+        "score" : "8.1",
+        "libraries" : [
+          "org.springframework:spring-web:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-cjpg-rgq5-fr37",
+        "aliases" : [
+          "CVE-2026-41853"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.3",
+        "libraries" : [
+          "org.springframework:spring-webmvc:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-cqhh-73qg-8434",
+        "aliases" : [
+          "CVE-2026-59313"
+        ],
+        "severity" : "CRITICAL",
+        "score" : "9.8",
+        "libraries" : [
+          "org.springframework:spring-webmvc:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-cx7f-g6mp-7hqm",
+        "aliases" : [
+          "CVE-2024-38816"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "org.springframework:spring-webmvc:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-cxp5-3px4-pw24",
+        "aliases" : [
+          "CVE-2026-91777"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.12.4"
+        ]
+      },
+      {
+        "id" : "GHSA-g5mm-vmx4-3rg7",
+        "aliases" : [
+          "CVE-2022-22968"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "org.springframework:spring-context:5.3.11"
+        ]
+      },
+      {
+        "id" : "GHSA-g5vr-rgqm-vf78",
+        "aliases" : [
+          "CVE-2024-38819"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "org.springframework:spring-webmvc:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-gx83-3vf8-gh7j",
+        "aliases" : [
+          "CVE-2026-83557"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.6",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.12.4"
+        ]
+      },
+      {
+        "id" : "GHSA-h3qp-gqrc-q736",
+        "aliases" : [
+          "CVE-2026-41844"
+        ],
+        "severity" : "MODERATE",
+        "score" : "4.2",
+        "libraries" : [
+          "org.springframework:spring-webmvc:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-h46c-h94j-95f3",
+        "aliases" : [
+          "CVE-2025-52999"
+        ],
+        "severity" : "HIGH",
+        "score" : "8.7",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-core:2.12.4"
+        ]
+      },
+      {
+        "id" : "GHSA-hgj6-7826-r7m5",
+        "aliases" : [
+          "CVE-2026-54514"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.3",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.12.4"
+        ]
+      },
+      {
+        "id" : "GHSA-hgjh-9rj2-g67j",
+        "aliases" : [
+          "CVE-2024-22259"
+        ],
+        "severity" : "HIGH",
+        "score" : "8.1",
+        "libraries" : [
+          "org.springframework:spring-web:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-hh26-6xwr-ggv7",
+        "aliases" : [
+          "CVE-2022-22970"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "org.springframework:spring-beans:5.3.11"
+        ]
+      },
+      {
+        "id" : "GHSA-j3rv-43j4-c7qm",
+        "aliases" : [
+          "CVE-2026-54512"
+        ],
+        "severity" : "HIGH",
+        "score" : "8.1",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.12.4"
+        ]
+      },
+      {
+        "id" : "GHSA-jhq6-gfmj-v8fx",
+        "aliases" : [
+          "CVE-2026-10532"
+        ],
+        "severity" : "LOW",
+        "score" : "2.9",
+        "libraries" : [
+          "ch.qos.logback:logback-core:1.2.6"
+        ]
+      },
+      {
+        "id" : "GHSA-jjjh-jjxp-wpff",
+        "aliases" : [
+          "CVE-2022-42003"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.12.4"
+        ]
+      },
+      {
+        "id" : "GHSA-jmp9-x22r-554x",
+        "aliases" : [
+          "CVE-2025-41249"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "org.springframework:spring-core:5.3.11"
+        ]
+      },
+      {
+        "id" : "GHSA-mq64-j8f9-9gcj",
+        "aliases" : [
+          "CVE-2026-41841"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.9",
+        "libraries" : [
+          "org.springframework:spring-webmvc:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-p47f-322f-whfh",
+        "aliases" : [
+          "CVE-2026-9828"
+        ],
+        "severity" : "LOW",
+        "score" : "1.2",
+        "libraries" : [
+          "ch.qos.logback:logback-core:1.2.6"
+        ]
+      },
+      {
+        "id" : "GHSA-pc63-qcmh-9cmg",
+        "aliases" : [
+          "CVE-2026-47884"
+        ],
+        "severity" : "CRITICAL",
+        "score" : "9.8",
+        "libraries" : [
+          "org.springframework:spring-webmvc:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-pfh2-hfmq-phg5",
+        "aliases" : [
+          "CVE-2023-51074"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.3",
+        "libraries" : [
+          "com.jayway.jsonpath:json-path:2.6.0"
+        ]
+      },
+      {
+        "id" : "GHSA-ph58-4vrj-w6hr",
+        "aliases" : [
+          "CVE-2018-20677"
+        ],
+        "severity" : "MODERATE",
+        "score" : "6.1",
+        "libraries" : [
+          "org.webjars:bootstrap:3.3.6"
+        ]
+      },
+      {
+        "id" : "GHSA-pr98-23f8-jwxv",
+        "aliases" : [
+          "CVE-2024-12798"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.9",
+        "libraries" : [
+          "ch.qos.logback:logback-core:1.2.6"
+        ]
+      },
+      {
+        "id" : "GHSA-qqpg-mvqg-649v",
+        "aliases" : [
+          "CVE-2026-1225"
+        ],
+        "severity" : "LOW",
+        "score" : "1.8",
+        "libraries" : [
+          "ch.qos.logback:logback-core:1.2.6"
+        ]
+      },
+      {
+        "id" : "GHSA-r5w3-xv2f-j59q",
+        "aliases" : [
+          "CVE-2026-41850"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "org.springframework:spring-expression:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-r7wm-3cxj-wff9",
+        "aliases" : [
+          "CVE-2026-68494"
+        ],
+        "severity" : "HIGH",
+        "score" : "8.7",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-core:2.12.4"
+        ]
+      },
+      {
+        "id" : "GHSA-r936-gwx5-v52f",
+        "aliases" : [
+          "CVE-2025-41242"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.9",
+        "libraries" : [
+          "org.springframework:spring-webmvc:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-rgv9-q543-rqg4",
+        "aliases" : [
+          "CVE-2022-42004"
+        ],
+        "severity" : "HIGH",
+        "score" : "8.2",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.12.4"
+        ]
+      },
+      {
+        "id" : "GHSA-rmj7-2vxq-3g9f",
+        "aliases" : [
+          "CVE-2026-54513"
+        ],
+        "severity" : "HIGH",
+        "score" : "8.1",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.12.4"
+        ]
+      },
+      {
+        "id" : "GHSA-rqfh-9r24-8c9r",
+        "aliases" : [
+          "CVE-2026-24400"
+        ],
+        "severity" : "HIGH",
+        "score" : "8.2",
+        "libraries" : [
+          "org.assertj:assertj-core:3.21.0"
+        ]
+      },
+      {
+        "id" : "GHSA-vmq6-5m68-f53m",
+        "aliases" : [
+          "CVE-2023-6378"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.1",
+        "libraries" : [
+          "ch.qos.logback:logback-classic:1.2.6",
+          "ch.qos.logback:logback-core:1.2.6"
+        ]
+      },
+      {
+        "id" : "GHSA-vvgp-rfg2-7rr6",
+        "aliases" : [
+          "CVE-2026-77310"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.3",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.12.4"
+        ]
+      },
+      {
+        "id" : "GHSA-w3c8-7r8f-9jp8",
+        "aliases" : [
+          "CVE-2024-38828"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.3",
+        "libraries" : [
+          "org.springframework:spring-webmvc:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-wf8f-6423-gfxg",
+        "aliases" : [
+          "CVE-2025-49128"
+        ],
+        "severity" : "MODERATE",
+        "score" : "4.0",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-core:2.12.4"
+        ]
+      },
+      {
+        "id" : "GHSA-wg35-8jpf-2xv3",
+        "aliases" : [
+          "CVE-2026-22741"
+        ],
+        "severity" : "LOW",
+        "score" : "3.1",
+        "libraries" : [
+          "org.springframework:spring-webmvc:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-wjgm-6hv5-3cvf",
+        "aliases" : [
+          "CVE-2026-19032"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.3",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.12.4"
+        ]
+      },
+      {
+        "id" : "GHSA-wv8q-qhhj-9h54",
+        "aliases" : [
+          "CVE-2026-91776"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "com.fasterxml.jackson.core:jackson-databind:2.12.4"
+        ]
+      },
+      {
+        "id" : "GHSA-wxpp-56q6-5pcg",
+        "aliases" : [
+          "CVE-2026-41851"
+        ],
+        "severity" : "MODERATE",
+        "score" : "5.3",
+        "libraries" : [
+          "org.springframework:spring-expression:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-wxqc-pxw9-g2p8",
+        "aliases" : [
+          "CVE-2023-20863"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "org.springframework:spring-expression:5.3.22"
+        ]
+      },
+      {
+        "id" : "GHSA-x23c-287f-qqv5",
+        "aliases" : [
+          "CVE-2026-41842"
+        ],
+        "severity" : "HIGH",
+        "score" : "7.5",
+        "libraries" : [
+          "org.springframework:spring-webmvc:5.3.22"
+        ]
+      }
+    ]
+  },
+  "skipped" : [ ]
+}

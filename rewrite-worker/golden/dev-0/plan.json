@@ -1,0 +1,328 @@
+{
+  "schema" : 1,
+  "steps" : [
+    {
+      "order" : 1,
+      "id" : "log4j-2",
+      "title" : "log4j 1 to log4j 2",
+      "reason" : "the application uses log4j:log4j",
+      "java_before" : 8,
+      "java_after" : 8,
+      "modules" : [
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "recipes" : [
+        "org.openrewrite.java.logging.log4j.UpgradeLog4j2"
+      ],
+      "findings" : {
+        "compiler" : 19,
+        "tests" : 2
+      },
+      "depends_on" : [ ]
+    },
+    {
+      "order" : 2,
+      "id" : "commons-lang-3",
+      "title" : "commons-lang 2 to 3",
+      "reason" : "the application uses commons-lang:commons-lang",
+      "java_before" : 8,
+      "java_after" : 8,
+      "modules" : [
+        "pedidos-service"
+      ],
+      "recipes" : [
+        "org.openrewrite.apache.commons.lang.UpgradeApacheCommonsLang_2_3"
+      ],
+      "findings" : {
+        "compiler" : 17,
+        "tests" : 0
+      },
+      "depends_on" : [ ]
+    },
+    {
+      "order" : 3,
+      "id" : "java-time",
+      "title" : "Joda-Time to java.time",
+      "reason" : "the application uses joda-time:joda-time",
+      "java_before" : 8,
+      "java_after" : 8,
+      "modules" : [
+        "pedidos-service"
+      ],
+      "recipes" : [
+        "org.openrewrite.java.joda.time.NoJodaTime"
+      ],
+      "findings" : {
+        "compiler" : 1,
+        "tests" : 0
+      },
+      "depends_on" : [ ]
+    },
+    {
+      "order" : 4,
+      "id" : "spring-5.3",
+      "title" : "Spring Framework 5.3 and the Spring Security that goes with it",
+      "reason" : "Spring Framework 4.3.30.RELEASE",
+      "java_before" : 8,
+      "java_after" : 8,
+      "modules" : [
+        "pedidos-domain",
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "recipes" : [
+        "org.openrewrite.java.spring.framework.UpgradeSpringFramework_5_3"
+      ],
+      "findings" : {
+        "compiler" : 0,
+        "tests" : 0
+      },
+      "depends_on" : [ ]
+    },
+    {
+      "order" : 5,
+      "id" : "junit-5",
+      "title" : "JUnit 4 to JUnit 5",
+      "reason" : "the application uses junit:junit",
+      "java_before" : 8,
+      "java_after" : 8,
+      "modules" : [
+        ".",
+        "pedidos-domain",
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "recipes" : [
+        "org.openrewrite.java.testing.junit5.JUnit5BestPractices"
+      ],
+      "findings" : {
+        "compiler" : 33,
+        "tests" : 0
+      },
+      "depends_on" : [
+        {
+          "step" : "spring-5.3",
+          "reason" : "SpringExtension, for tests with a Spring context, exists from Spring 5.0"
+        }
+      ]
+    },
+    {
+      "order" : 6,
+      "id" : "boot-2.7",
+      "title" : "Spring Boot 2.7 as a bridge, with Hibernate 5.6",
+      "reason" : "not a Spring Boot application yet",
+      "java_before" : 8,
+      "java_after" : 8,
+      "modules" : [
+        "pedidos-domain",
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "recipes" : [
+        "org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_7"
+      ],
+      "findings" : {
+        "compiler" : 0,
+        "tests" : 0
+      },
+      "depends_on" : [
+        {
+          "step" : "log4j-2",
+          "reason" : "Spring Boot has no support for log4j 1 from version 1.4"
+        },
+        {
+          "step" : "spring-5.3",
+          "reason" : "Spring Boot 2.7 is built on Spring Framework 5.3"
+        }
+      ]
+    },
+    {
+      "order" : 7,
+      "id" : "java-11",
+      "title" : "Java 8 to 11, with JAXB and JAX-WS as libraries",
+      "reason" : "compiled for Java 8",
+      "java_before" : 8,
+      "java_after" : 11,
+      "modules" : [
+        "pedidos-domain",
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "recipes" : [
+        "org.openrewrite.java.migrate.Java8toJava11"
+      ],
+      "findings" : {
+        "compiler" : 8,
+        "tests" : 3
+      },
+      "depends_on" : [
+        {
+          "step" : "spring-5.3",
+          "reason" : "Spring Framework 5.3 supports JDK 8 to 21, and 4.3 is not on the list any more"
+        },
+        {
+          "step" : "boot-2.7",
+          "reason" : "it brings Hibernate 5.6, whose line is tested with Java 8, 11 and 17"
+        }
+      ]
+    },
+    {
+      "order" : 8,
+      "id" : "java-17",
+      "title" : "Java 11 to 17",
+      "reason" : "compiled for Java 8",
+      "java_before" : 11,
+      "java_after" : 17,
+      "modules" : [
+        "pedidos-domain",
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "recipes" : [
+        "org.openrewrite.java.migrate.UpgradeToJava17"
+      ],
+      "findings" : {
+        "compiler" : 0,
+        "tests" : 2
+      },
+      "depends_on" : [
+        {
+          "step" : "java-11",
+          "reason" : "one JDK jump at a time, so that a red gate points to one release"
+        }
+      ]
+    },
+    {
+      "order" : 9,
+      "id" : "boot-3.5",
+      "title" : "javax to jakarta, with Spring Boot 3.5, Spring Framework 6.2 and Hibernate 6.6",
+      "reason" : "not a Spring Boot application yet",
+      "java_before" : 17,
+      "java_after" : 17,
+      "modules" : [
+        "pedidos-domain",
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "recipes" : [
+        "org.openrewrite.java.migrate.jakarta.JakartaEE10",
+        "org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_5"
+      ],
+      "findings" : {
+        "compiler" : 23,
+        "tests" : 22
+      },
+      "depends_on" : [
+        {
+          "step" : "boot-2.7",
+          "reason" : "the guide of Spring Boot 3.0 starts from the latest 2.7"
+        },
+        {
+          "step" : "java-17",
+          "reason" : "Spring Boot 3 requires Java 17"
+        }
+      ]
+    },
+    {
+      "order" : 10,
+      "id" : "boot-4.0",
+      "title" : "Spring Boot 4.0, with Spring Framework 7.0 and Hibernate 7.1",
+      "reason" : "not a Spring Boot application yet",
+      "java_before" : 17,
+      "java_after" : 17,
+      "modules" : [
+        "pedidos-domain",
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "recipes" : [
+        "org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0",
+        "org.openrewrite.hibernate.MigrateToHibernate71"
+      ],
+      "findings" : {
+        "compiler" : 0,
+        "tests" : 0
+      },
+      "depends_on" : [
+        {
+          "step" : "junit-5",
+          "reason" : "Spring Framework 7 deprecates its support for JUnit 4"
+        },
+        {
+          "step" : "boot-3.5",
+          "reason" : "the guide of Spring Boot 4.0 starts from the latest 3.5"
+        }
+      ]
+    },
+    {
+      "order" : 11,
+      "id" : "java-25",
+      "title" : "Java 17 to 25",
+      "reason" : "compiled for Java 8",
+      "java_before" : 17,
+      "java_after" : 25,
+      "modules" : [
+        "pedidos-domain",
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "recipes" : [
+        "org.openrewrite.java.migrate.UpgradeToJava25"
+      ],
+      "findings" : {
+        "compiler" : 0,
+        "tests" : 5
+      },
+      "depends_on" : [
+        {
+          "step" : "java-17",
+          "reason" : "one JDK jump at a time, so that a red gate points to one release"
+        },
+        {
+          "step" : "boot-4.0",
+          "reason" : "it brings Hibernate 7.1, the first line here that is tested with Java 25"
+        }
+      ]
+    },
+    {
+      "order" : 12,
+      "id" : "boot-4.2",
+      "title" : "Spring Boot 4.2, with Spring Framework 7.1 and Hibernate 7.4",
+      "reason" : "not a Spring Boot application yet",
+      "java_before" : 25,
+      "java_after" : 25,
+      "modules" : [
+        "pedidos-domain",
+        "pedidos-persistence",
+        "pedidos-service",
+        "pedidos-web"
+      ],
+      "recipes" : [ ],
+      "findings" : {
+        "compiler" : 0,
+        "tests" : 0
+      },
+      "depends_on" : [
+        {
+          "step" : "boot-4.0",
+          "reason" : "the open source recipes end at Spring Boot 4.0 (ADR 0001)"
+        }
+      ]
+    }
+  ],
+  "not_needed" : [
+    {
+      "id" : "build-plugins",
+      "reason" : "every build plugin with a known limit is new enough"
+    }
+  ]
+}

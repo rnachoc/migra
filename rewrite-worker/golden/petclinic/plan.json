@@ -1,0 +1,219 @@
+{
+  "schema" : 1,
+  "steps" : [
+    {
+      "order" : 1,
+      "id" : "build-plugins",
+      "title" : "Build plugins that work up to Java 25",
+      "reason" : "jacoco-maven-plugin 0.8.6 is older than 0.8.14",
+      "java_before" : 8,
+      "java_after" : 8,
+      "modules" : [
+        "."
+      ],
+      "recipes" : [ ],
+      "findings" : {
+        "compiler" : 0,
+        "tests" : 0
+      },
+      "depends_on" : [ ]
+    },
+    {
+      "order" : 2,
+      "id" : "boot-2.7",
+      "title" : "Spring Boot 2.7 as a bridge, with Hibernate 5.6",
+      "reason" : "not a Spring Boot application yet",
+      "java_before" : 8,
+      "java_after" : 8,
+      "modules" : [
+        "."
+      ],
+      "recipes" : [
+        "org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_7"
+      ],
+      "findings" : {
+        "compiler" : 0,
+        "tests" : 0
+      },
+      "depends_on" : [ ]
+    },
+    {
+      "order" : 3,
+      "id" : "java-11",
+      "title" : "Java 8 to 11, with JAXB and JAX-WS as libraries",
+      "reason" : "compiled for Java 8",
+      "java_before" : 8,
+      "java_after" : 11,
+      "modules" : [
+        "."
+      ],
+      "recipes" : [
+        "org.openrewrite.java.migrate.Java8toJava11"
+      ],
+      "findings" : {
+        "compiler" : 0,
+        "tests" : 0
+      },
+      "depends_on" : [
+        {
+          "step" : "build-plugins",
+          "reason" : "the compiler plugin knows the release option from version 3.6"
+        },
+        {
+          "step" : "boot-2.7",
+          "reason" : "it brings Hibernate 5.6, whose line is tested with Java 8, 11 and 17"
+        }
+      ]
+    },
+    {
+      "order" : 4,
+      "id" : "java-17",
+      "title" : "Java 11 to 17",
+      "reason" : "compiled for Java 8",
+      "java_before" : 11,
+      "java_after" : 17,
+      "modules" : [
+        "."
+      ],
+      "recipes" : [
+        "org.openrewrite.java.migrate.UpgradeToJava17"
+      ],
+      "findings" : {
+        "compiler" : 0,
+        "tests" : 0
+      },
+      "depends_on" : [
+        {
+          "step" : "java-11",
+          "reason" : "one JDK jump at a time, so that a red gate points to one release"
+        }
+      ]
+    },
+    {
+      "order" : 5,
+      "id" : "boot-3.5",
+      "title" : "javax to jakarta, with Spring Boot 3.5, Spring Framework 6.2 and Hibernate 6.6",
+      "reason" : "not a Spring Boot application yet",
+      "java_before" : 17,
+      "java_after" : 17,
+      "modules" : [
+        "."
+      ],
+      "recipes" : [
+        "org.openrewrite.java.migrate.jakarta.JakartaEE10",
+        "org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_5"
+      ],
+      "findings" : {
+        "compiler" : 23,
+        "tests" : 7
+      },
+      "depends_on" : [
+        {
+          "step" : "boot-2.7",
+          "reason" : "the guide of Spring Boot 3.0 starts from the latest 2.7"
+        },
+        {
+          "step" : "java-17",
+          "reason" : "Spring Boot 3 requires Java 17"
+        }
+      ]
+    },
+    {
+      "order" : 6,
+      "id" : "boot-4.0",
+      "title" : "Spring Boot 4.0, with Spring Framework 7.0 and Hibernate 7.1",
+      "reason" : "not a Spring Boot application yet",
+      "java_before" : 17,
+      "java_after" : 17,
+      "modules" : [
+        "."
+      ],
+      "recipes" : [
+        "org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0",
+        "org.openrewrite.hibernate.MigrateToHibernate71"
+      ],
+      "findings" : {
+        "compiler" : 0,
+        "tests" : 0
+      },
+      "depends_on" : [
+        {
+          "step" : "boot-3.5",
+          "reason" : "the guide of Spring Boot 4.0 starts from the latest 3.5"
+        }
+      ]
+    },
+    {
+      "order" : 7,
+      "id" : "java-25",
+      "title" : "Java 17 to 25",
+      "reason" : "compiled for Java 8",
+      "java_before" : 17,
+      "java_after" : 25,
+      "modules" : [
+        "."
+      ],
+      "recipes" : [
+        "org.openrewrite.java.migrate.UpgradeToJava25"
+      ],
+      "findings" : {
+        "compiler" : 0,
+        "tests" : 0
+      },
+      "depends_on" : [
+        {
+          "step" : "java-17",
+          "reason" : "one JDK jump at a time, so that a red gate points to one release"
+        },
+        {
+          "step" : "boot-4.0",
+          "reason" : "it brings Hibernate 7.1, the first line here that is tested with Java 25"
+        }
+      ]
+    },
+    {
+      "order" : 8,
+      "id" : "boot-4.2",
+      "title" : "Spring Boot 4.2, with Spring Framework 7.1 and Hibernate 7.4",
+      "reason" : "not a Spring Boot application yet",
+      "java_before" : 25,
+      "java_after" : 25,
+      "modules" : [
+        "."
+      ],
+      "recipes" : [ ],
+      "findings" : {
+        "compiler" : 0,
+        "tests" : 0
+      },
+      "depends_on" : [
+        {
+          "step" : "boot-4.0",
+          "reason" : "the open source recipes end at Spring Boot 4.0 (ADR 0001)"
+        }
+      ]
+    }
+  ],
+  "not_needed" : [
+    {
+      "id" : "log4j-2",
+      "reason" : "no module declares or uses log4j:log4j"
+    },
+    {
+      "id" : "commons-lang-3",
+      "reason" : "no module declares or uses commons-lang:commons-lang"
+    },
+    {
+      "id" : "java-time",
+      "reason" : "no module declares or uses joda-time:joda-time"
+    },
+    {
+      "id" : "spring-5.3",
+      "reason" : "no Spring Framework library is older than 5.3"
+    },
+    {
+      "id" : "junit-5",
+      "reason" : "no module declares or uses junit:junit"
+    }
+  ]
+}
