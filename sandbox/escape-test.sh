@@ -274,7 +274,8 @@ status=0
 MIGRA_COMPOSE_PROJECT=migra-missing sh sandbox/run.sh --step "$step" 8 "$workspace" true >/dev/null 2>&1 || status=$?
 [ "$status" -eq 68 ] || fail "run.sh started a step without the Maven gate (exit $status)"
 
-grep -q '^oom_kill [1-9]' "$tmp/memory" || { fail "the memory limit did not stop a 3 GB process"; cat "$tmp/memory"; }
+# The kernel stops the process, or the whole container (137) with the shell that prints the counter.
+grep -q '^oom_kill [1-9]\|^STATUS:137$' "$tmp/memory" || { fail "the memory limit did not stop a 3 GB process"; cat "$tmp/memory"; }
 count=$(sed -n 's/^COUNT://p' "$tmp/pids")
 { [ "${count:-9999}" -le 512 ] && grep -q '^PIDS_max:[1-9]' "$tmp/pids"; } \
     || { fail "the process limit did not stop 700 processes"; tail -3 "$tmp/pids"; }

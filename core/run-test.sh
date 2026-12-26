@@ -44,7 +44,11 @@ start_run "$target" "$plan"
 wait_run 2400
 
 expected="commons-lang-3 READY,java-time READY,boot-2.7 ESCALATED,boot-4.2 ABORTED,build-plugins BLOCKED"
-[ "$(run_state)" = "$expected" ] || fail "the steps ended as: $(run_state)"
+# On a busy machine the gate can warn that the reads are a little slower. No other warning is expected here.
+[ "$(run_state | sed 's/READY_FLAGGED/READY/g')" = "$expected" ] || fail "the steps ended as: $(run_state)"
+flags=$(run_sql "SELECT DISTINCT finding ->> 'rule' FROM gate_decision, jsonb_array_elements(findings) AS finding
+    WHERE run_id = '$run' AND outcome = 'OPEN_PR_FLAGGED'")
+[ "${flags:-latency-close}" = latency-close ] || fail "a pull request has the warnings: $flags"
 echo "ok   the steps ended as $(run_state)"
 code=$repo_root/.data/runs/$run
 grep -rq 'commons-lang3' "$code/commons-lang-3/pom.xml" "$code/commons-lang-3"/*/pom.xml \
