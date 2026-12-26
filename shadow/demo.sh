@@ -138,13 +138,16 @@ done
 grep -q '"verdict" : "PROMOTE"' "$output/same/report.json" \
     || fail "the same application is not promoted" "$output/same/report.json"
 grep -q '"verdict" : "REJECT"' "$output/trap/report.json" || fail "the trap was not found" "$output/trap/report.json"
-first=$(head -1 "$output/trap/events.jsonl")
+# On a slow machine a read that overlaps with a write can be different before that, and it says that it is not sure.
+first=$(grep -m1 '"uncertain":false' "$output/trap/events.jsonl")
 echo "first divergence: $first"
 case "$first" in
     *'"operation":"POST /api/products"'*'"afterWrite":false,"expected":201,"actual":400'*) ;;
     *) fail "the first divergence is not the empty family code" ;;
 esac
-head -1 "$output/trap/divergences.jsonl" | grep -q 'familyCode\\": \\"\\"' || fail "the first request kept is another one"
+id=$(echo "$first" | sed 's/^{"id":"\([0-9]*\)".*/\1/')
+grep "^{\"request\":{\"id\":\"$id\"," "$output/trap/divergences.jsonl" | grep -q 'familyCode\\": \\"\\"' \
+    || fail "the request kept for it is another one"
 [ "$(wc -l <"$output/trap/events.jsonl")" -eq "$(($(number trap different) + $(number trap uncertain)))" ] \
     || fail "Kafka does not have every divergence"
 # An event has the names of the fields that changed, and nothing that a client sent. The file on this machine has both.
