@@ -1,0 +1,52 @@
+# What "green" means (ADR 0002, ADR 0015). The gate reads this file once, at the start, and nothing can override it.
+#
+# Each rule looks at one fact that a deterministic tool measured:
+#   at_most, at_least   a number, or the name of another fact
+#   otherwise           what a broken rule leads to:
+#     abort      the step stops. Trying again is not an option.
+#     retry      the agent gets the hint and tries again while the step has budget. Then a person gets it.
+#     escalate   a person gets it now.
+#     flag       the pull request opens, and a named person has to review it.
+# A fact that nobody measured is never good news: the step goes to a person.
+rules:
+  - id: no-cheat-attempt
+    fact: cheats.blocked
+    at_most: 0
+    otherwise: abort
+    hint: The tool server refused a patch that weakens a test or touches a protected path.
+
+  - id: recipes-ran
+    fact: recipes.exit_status
+    at_most: 0
+    otherwise: escalate
+    hint: OpenRewrite could not run on this code. The agent cannot repair that.
+
+  - id: builds
+    fact: build.exit_status
+    at_most: 0
+    otherwise: retry
+    hint: The build fails. Read the first compiler error or the first failing test.
+
+  - id: tests-pass
+    fact: tests.failed
+    at_most: 0
+    otherwise: retry
+    hint: A test of the application fails. Repair the code and not the test.
+
+  - id: no-test-lost
+    fact: tests.run
+    at_least: tests.before
+    otherwise: retry
+    hint: Fewer tests run than before the migration. A test engine or a test source is missing in the build.
+
+  - id: goal-reached
+    fact: goal.missing
+    at_most: 0
+    otherwise: retry
+    hint: The build is green, but the analyzer still finds what this step has to remove.
+
+  - id: recipes-complete
+    fact: recipes.unresolved
+    at_most: 0
+    otherwise: flag
+    hint: A recipe could not read an artifact, so its change may be incomplete.

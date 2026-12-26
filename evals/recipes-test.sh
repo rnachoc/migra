@@ -60,7 +60,7 @@ cat "$tmp/lang/steps.tsv" "$tmp/time/steps.tsv"
 tab=$(printf '\t')
 check "commons-lang 3 is green with recipes only" grep -q "^commons-lang-3${tab}green${tab}" "$tmp/lang/steps.tsv"
 check "its report names the recipe that changed a file" \
-    grep -q 'org.openrewrite.apache.commons.lang' "$tmp/lang/commons-lang-3.json"
+    grep -q 'org.openrewrite.apache.commons.lang' "$tmp/lang/commons-lang-3.recipes.json"
 check "java.time does not compile with recipes only" grep -q "^java-time${tab}red${tab}compile" "$tmp/time/steps.tsv"
 check "no artifact was missing" sh -c "cut -f5 '$tmp/lang/steps.tsv' '$tmp/time/steps.tsv' | grep -vx 0 | wc -l | grep -qx 0"
 

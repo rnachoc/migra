@@ -16,7 +16,7 @@ import recipes_only
 
 
 class RecipesOnlyTest(unittest.TestCase):
-    """Counting tests and steps."""
+    """Counting steps and outcomes."""
 
     def setUp(self) -> None:
         """Create an empty directory."""
@@ -37,18 +37,6 @@ class RecipesOnlyTest(unittest.TestCase):
             recipes_only.main(list(arguments))
         return output.getvalue()
 
-    def test_counts_the_tests_of_every_module(self) -> None:
-        """Skipped tests did not run. Errors and failures are both failed tests."""
-        suite = (
-            '<?xml version="1.0"?>\n<testsuite xmlns:x="y" name="A" time="1" '
-            'tests="{}" errors="{}" skipped="{}" failures="{}">'
-        )
-        self.write("a/target/surefire-reports/TEST-A.xml", suite.format(5, 1, 1, 2))
-        self.write("b/target/surefire-reports/TEST-B.xml", suite.format(3, 0, 0, 0))
-        self.write("b/target/surefire-reports/TEST-C.xml", "cut")
-        self.write("b/src/TEST-D.xml", suite.format(100, 0, 0, 0))
-        self.assertEqual("7 3\n", self.run_main("tests", str(self.root)))
-
     def test_reports_outcomes_and_false_greens(self) -> None:
         """A green step with a failing oracle is a false green. Steps that never ran have no numbers."""
         self.write(
@@ -58,7 +46,7 @@ class RecipesOnlyTest(unittest.TestCase):
             "java-time\tred\tcompile\t1\t0\t\t\t\t\n",
         )
         self.write("dev-1/steps.tsv", "java-11\tblocked\tboot-2.7\t\t\t\t\t\t\n")
-        result = json.loads(self.run_main("report", "mode=keyless", str(self.root / "dev-0"), str(self.root / "dev-1")))
+        result = json.loads(self.run_main("mode=keyless", str(self.root / "dev-0"), str(self.root / "dev-1")))
 
         self.assertEqual("keyless", result["mode"])
         self.assertEqual(
@@ -78,10 +66,10 @@ class RecipesOnlyTest(unittest.TestCase):
         """A typo in the script must not become a step that nobody counts."""
         self.write("dev-0/steps.tsv", "java-11\tgren\t\t\t\t\t\t\t\n")
         with self.assertRaises(ValueError):
-            recipes_only.main(["report", str(self.root / "dev-0")])
+            recipes_only.main([str(self.root / "dev-0")])
 
     def test_wrong_arguments_give_the_usage(self) -> None:
-        """Without a command there is nothing to do."""
+        """Without a directory there is nothing to report."""
         with self.assertRaises(SystemExit):
             recipes_only.main([])
 

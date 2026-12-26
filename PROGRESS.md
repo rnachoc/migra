@@ -10,8 +10,9 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 - **Phase 3: done, 2026-12-26.** CI green on GitHub (run 51943554760). The author asked for the next phases to follow without a stop for approval.
 - **Phase 4: done, 2026-12-26.** CI green on GitHub (run 51947109745).
 - **Phase 5: done, 2026-12-26.** CI green on GitHub (run 51950317137).
-- **Phase 6: done, 2026-12-26.**
-- **Next: phase 7** (`prompts/07-core-workflow-gate-audit.md`).
+- **Phase 6: done, 2026-12-26.** CI green on GitHub (run 51956678670).
+- **Phase 7: done, 2026-12-26.**
+- **Next: phase 8** (`prompts/08-migration-agent.md`).
 
 ## Phase 0 (2026-12-21)
 
@@ -210,7 +211,7 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 
 ### Missing or open
 
-- The kept tests do not run against a migrated application yet. The gate of phase 7 does it, with their own JUnit 4, so that they do not depend on the POM of the application.
+- The kept tests do not run against a migrated application yet. Phase 9 adds that to the gate, with their own JUnit 4, so that they do not depend on the POM of the application.
 - DAO classes, jobs that stop the JVM and the start of the application have no characterization tests (ADR 0013, limitations).
 
 ### Known problems
@@ -235,9 +236,34 @@ Memory between sessions. Read it first. Update it at the end of every phase.
   - `log4j-2`: the build is green, but `log4j.properties` still names classes of log4j 1. No recipe converts it.
   - `java-time`: the recipe leaves the formatter of the ISO week, so the code does not compile.
   - `spring-5.3`: one test gets a 500 from the application.
-- The report of the committed code follows in its own commit, with the commit that it measured.
+- `evals/reports/recipes-only-dev.json` (keyless baseline, commit 64e4605): of 36 steps in the three variants, 3 end green, 3 do not reach their goal, 6 are red and 24 wait for one of those. **In all three green steps a hidden oracle fails**: the build and the tests of the application do not notice a change of commons-lang 3. The replay of phase 9 has to.
 
 ### Known problems
 
 - The allowlist comes from one application. An artifact that the recipes need for another one shows up in `recipes.json`, and a person has to add it.
 - Recipes also change files that the step did not need, such as the format of a POM.
+
+## Phase 7 (2026-12-26)
+
+### Done
+
+- `core` walks a migration plan with a Temporal workflow, decides each step with a gate of declarative rules, and keeps the run, the decisions with their facts, the audit log and the outbox in PostgreSQL (ADR 0015).
+- The audit log is a chain of hashes. `core/audit/verify_audit.py` checks it and shares no code with core. Events in Kafka carry the hash of their entry, so a cut end is noticed too.
+- API keys with two roles. Core keeps only their hashes.
+- Core has no access to Docker. `core/step-runner.sh` on the host works on its requests, and `verifier/measure-step.sh` does one attempt. Ablation A uses the same script now.
+- `make test-core` drives the service against a real PostgreSQL, Kafka and Temporal and then tampers with its log. `make test-run` lets it work on the synthetic application.
+
+### Measured
+
+- `make test-run`: commons-lang 3 is ready, java.time goes to a person because the recipes leave code that does not compile, and java-11 is blocked because it depends on java.time. The audit log has 5 entries and no problem.
+- The verifier notices the four changes that the test makes to the log: a changed decision, a deleted entry, two entries in another order and a cut end.
+- core: 70 unit tests and 6 integration tests. Verifier of the log: 11 tests.
+
+### Missing or open
+
+- The replay, the characterization tests, the mutation score, the advisories and the latency are not facts of the gate yet (phase 9). Until then a ready step only means that the recipes ran, the build and its tests are green, no test was lost and the old library is gone.
+- A step has one attempt, because nothing repairs it before phase 8.
+
+### Known problems
+
+- An administrator of the database can write the whole log again. Only the hashes in Kafka show it (ADR 0015, limitations).

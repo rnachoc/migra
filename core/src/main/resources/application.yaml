@@ -1,6 +1,39 @@
+server:
+  # Only this machine. The API has keys, but it is not made for an open network.
+  address: ${MIGRA_ADDRESS:127.0.0.1}
+
 spring:
   application:
     name: migra-core
+  datasource:
+    url: ${MIGRA_DB_URL:jdbc:postgresql://localhost:5432/migra}
+    username: ${MIGRA_DB_USER:migra}
+    password: ${MIGRA_DB_PASSWORD:}
+  kafka:
+    bootstrap-servers: ${MIGRA_KAFKA:localhost:9092}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+  mvc:
+    problemdetails:
+      enabled: true
+  threads:
+    virtual:
+      enabled: true
+
+migra:
+  # <name>:<VIEWER|OPERATOR>:<sha256 of the key>, separated by commas (scripts/new-api-key.sh). Without keys nobody gets in.
+  api-keys: ${MIGRA_API_KEYS:}
+  # One directory per application, with the plan.json of the analyzer.
+  targets-dir: ${MIGRA_TARGETS_DIR:.data/plans}
+  # Requests to core/step-runner.sh and its answers.
+  jobs-dir: ${MIGRA_JOBS_DIR:.data/core-jobs}
+  # How many times a step may be tried. Without the agent (phase 8) a second try gives the same result.
+  attempts-per-step: ${MIGRA_ATTEMPTS:1}
+  temporal:
+    address: ${MIGRA_TEMPORAL:localhost:7233}
+    namespace: ${MIGRA_TEMPORAL_NAMESPACE:migra}
 
 management:
   endpoints:

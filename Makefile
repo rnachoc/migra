@@ -25,7 +25,7 @@ SYNTHETIC := synthetic-0
 VARIANTS := dev-0 dev-1 dev-2 eval-0 eval-1 eval-2
 
 .DEFAULT_GOAL := help
-.PHONY: help up down ps gate-dirs test test-core test-agent test-sandbox test-maven-gate test-escape tool-server test-tool-server maven-allowlist analyzer osv-database targets-golden test-analyzer analyzer-golden verifier test-verifier observer test-characterization characterization-report test-recipes recipes-report synthetic-build test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock demo eval
+.PHONY: help up down ps gate-dirs test test-core test-run test-agent test-sandbox test-maven-gate test-escape tool-server test-tool-server maven-allowlist analyzer osv-database targets-golden test-analyzer analyzer-golden verifier test-verifier observer test-characterization characterization-report test-recipes recipes-report synthetic-build test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock demo eval
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -45,12 +45,17 @@ down: .env ## Stop the local infrastructure (volumes are kept)
 ps: .env ## Show service status
 	$(COMPOSE) ps
 
-test: test-core test-agent test-sandbox test-maven-gate test-escape test-tool-server test-analyzer test-probes test-targets test-verifier test-characterization test-recipes lint-ci ## Run every test suite and check (no infrastructure needed)
+test: test-core test-run test-agent test-sandbox test-maven-gate test-escape test-tool-server test-analyzer test-probes test-targets test-verifier test-characterization test-recipes lint-ci ## Run every test suite and check (no infrastructure needed)
 
-test-core: ## Build and test core (Java 25, Spring Boot)
+test-core: ## Build and test core with a real PostgreSQL, Kafka and Temporal, and tamper with its audit log
 	@mkdir -p "$(M2_DIR)"
-	docker run --rm $(AS_USER) -v "$(CURDIR)/core:/workspace" -v "$(M2_DIR):/m2" -w /workspace \
-		$(MAVEN_JDK25_IMAGE) mvn -B -ntp -Dmaven.repo.local=/m2 verify
+	docker build -q --target test -t migra-agent-test $(AGENT_BUILD_ARGS) agent >/dev/null
+	docker run --rm -v "$(CURDIR)/core/audit:/audit:ro" -w /audit migra-agent-test \
+		sh -c "ruff check --no-cache . && ruff format --no-cache --check . && PYTHONPATH=. python -B -m unittest discover -s tests"
+	sh core/test.sh "$(M2_DIR)"
+
+test-run: .env gate-dirs analyzer synthetic-build ## A run of core on the synthetic application, with real recipes and builds (after make test-core)
+	sh core/run-test.sh $(SYNTHETIC)
 
 test-agent: ## Lint and test the Python agent
 	docker build -q --target test -t migra-agent-test $(AGENT_BUILD_ARGS) agent >/dev/null
@@ -142,6 +147,8 @@ characterization-report: observer verifier ## Measure the mutation score of the 
 test-recipes: .env gate-dirs analyzer synthetic-build ## Lint and test the evals, then the OpenRewrite recipes of two steps through the gate
 	docker build -q --target test -t migra-agent-test $(AGENT_BUILD_ARGS) agent >/dev/null
 	docker run --rm -v "$(CURDIR)/evals:/evals:ro" -w /evals migra-agent-test \
+		sh -c "ruff check --no-cache . && ruff format --no-cache --check . && PYTHONPATH=. python -B -m unittest discover -s tests"
+	docker run --rm -v "$(CURDIR)/verifier/scripts:/scripts:ro" -w /scripts migra-agent-test \
 		sh -c "ruff check --no-cache . && ruff format --no-cache --check . && PYTHONPATH=. python -B -m unittest discover -s tests"
 	sh evals/recipes-test.sh $(SYNTHETIC)
 

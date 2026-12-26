@@ -1,7 +1,6 @@
 """Turns the results of ablation A (recipes only, `docs/EVALS.md`) into numbers.
 
-    python recipes_only.py tests <app-dir>                  tests that ran and tests that failed
-    python recipes_only.py report <title=value>... <dir>... one JSON report over the results of some variants
+    python recipes_only.py <title=value>... <dir>...   one JSON report over the results of some variants
 
 `evals/recipes-only.sh` writes the results: one line per step in steps.tsv. Standard library only.
 
@@ -12,7 +11,6 @@ from __future__ import annotations
 
 import csv
 import json
-import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -20,24 +18,6 @@ from typing import Any
 
 COLUMNS = ("step", "outcome", "reason", "files", "unresolved", "tests", "oracles_passed", "oracles", "traps")
 OUTCOMES = ("green", "goal-not-reached", "red", "recipes-failed", "no-recipes", "blocked")
-_SUITE = re.compile(rb"<testsuite\s[^>]*>")
-_NUMBER = re.compile(rb'\s(tests|errors|failures|skipped)="(\d{1,9})"')
-
-
-def count_tests(app: Path) -> tuple[int, int]:
-    """Return how many tests ran and how many of them failed, from the reports of Surefire.
-
-    The files come from a sandbox, so they are searched and not parsed as XML.
-    """
-    ran = failed = 0
-    for report in app.glob("**/target/surefire-reports/TEST-*.xml"):
-        suite = _SUITE.search(report.read_bytes())
-        if suite is None:
-            continue
-        numbers = {name: int(value) for name, value in _NUMBER.findall(suite[0])}
-        ran += numbers.get(b"tests", 0) - numbers.get(b"skipped", 0)
-        failed += numbers.get(b"errors", 0) + numbers.get(b"failures", 0)
-    return ran, failed
 
 
 def read_steps(directory: Path) -> list[dict[str, Any]]:
@@ -80,15 +60,12 @@ def report(titles: dict[str, str], directories: list[Path]) -> dict[str, Any]:
 
 
 def main(arguments: list[str]) -> None:
-    """Run one of the two commands."""
-    match arguments:
-        case ["tests", app]:
-            print(*count_tests(Path(app)))
-        case ["report", *rest] if rest:
-            titles = dict(argument.split("=", 1) for argument in rest if "=" in argument)
-            print(json.dumps(report(titles, [Path(argument) for argument in rest if "=" not in argument]), indent=2))
-        case _:
-            sys.exit("usage: recipes_only.py tests <app-dir> | report <title=value>... <dir>...")
+    """Print the report over the directories, with the titles at its start."""
+    titles = dict(argument.split("=", 1) for argument in arguments if "=" in argument)
+    directories = [Path(argument) for argument in arguments if "=" not in argument]
+    if not directories:
+        sys.exit("usage: recipes_only.py <title=value>... <dir>...")
+    print(json.dumps(report(titles, directories), indent=2))
 
 
 if __name__ == "__main__":

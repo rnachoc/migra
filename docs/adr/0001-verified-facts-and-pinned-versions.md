@@ -117,6 +117,8 @@ The later tags `jpetstore-6.2.0` and `jpetstore-6.3.0` are Java 17. jpetstore 6.
 Exact tags and digests are in `versions.env`. Notes from verification:
 
 - Temporal: the `temporalio/docker-compose` repo is archived and `temporalio/auto-setup` stopped at 1.23.1. We use the Temporal CLI dev server (`temporalio/temporal`, `server start-dev`), one container with a file database on a volume and its own UI. Source: https://github.com/temporalio/docker-compose, https://github.com/temporalio/samples-server/tree/main/compose
+- Temporal SDK for Java: `io.temporal:temporal-sdk` and `temporal-testing` 1.42.0, Apache-2.0 (https://repo1.maven.org/maven2/io/temporal/temporal-sdk/, checked 2026-12-26). Used by `core` (ADR 0015).
+- `core` takes these versions from Spring Boot 4.2.1 and pins none of them itself: Flyway 12.11.0, PostgreSQL JDBC 42.7.15, Spring Kafka 4.2.1, Kafka clients 4.4.0 and Spring Security 7.2.1 (read from its dependency tree on 2026-12-26).
 - Kafka: `apache/kafka:4.4.0`. The `latest` tag still points to 4.3.1, so we pin 4.4.0.
 - Observability: `grafana/otel-lgtm` bundles an OpenTelemetry Collector, Grafana, Tempo, Prometheus and Loki in one container meant for development. We use it instead of a separate collector. Source: https://github.com/grafana/docker-otel-lgtm
 - Maven images: `maven:3.9.16-eclipse-temurin-<N>-noble`. Maven 3.10.3 exists, but we stay on 3.9.x because it supports a Java 8 runtime. The 3.9.16 tags are not rebuilt since early October 2026, so their Temurin patch level is older than the plain `eclipse-temurin` images.

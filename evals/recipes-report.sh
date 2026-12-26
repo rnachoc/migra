@@ -33,7 +33,7 @@ set -- "$@" --end
 while [ "$1" != --end ]; do set -- "$@" "/run/$1"; shift; done
 shift
 commit=$(git -C "$repo_root" rev-parse --short HEAD 2>/dev/null || echo unknown)
-docker run --rm --user "$(id -u):$(id -g)" --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
-    -v "$repo_root/evals:/evals:ro" -v "$run:/run:ro" "$PYTHON_IMAGE" python -B /evals/recipes_only.py report \
+docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+    -v "$repo_root/evals:/evals:ro" -v "$run:/run:ro" "$PYTHON_IMAGE" python -B /evals/recipes_only.py \
     ablation="A, recipes only" mode="keyless baseline" set="dev, seed 42: for development, not for publication" \
     date="$(date -u +%Y-%m-%d)" commit="$commit" command="make recipes-report" plugin="$REWRITE_PLUGIN" "$@"

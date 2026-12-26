@@ -11,12 +11,12 @@ import org.junit.jupiter.api.Test;
  */
 class StatusServiceTest {
 
-    /** The values of phase 0. */
+    /** The values of this phase. */
     @Test
-    void reportsServiceNameAndPhaseZero() {
+    void reportsServiceNameAndPhase() {
         ServiceStatus status = new StatusService().current();
 
         assertThat(status.service()).isEqualTo("migra-core");
-        assertThat(status.phase()).isZero();
+        assertThat(status.phase()).isEqualTo(7);
     }
 }

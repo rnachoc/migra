@@ -1,6 +1,6 @@
 # Architecture
 
-Status: phase 6. Most of this document describes the target design. The section "What exists today" says what is built.
+Status: phase 7. Most of this document describes the target design. The section "What exists today" says what is built.
 
 ## The idea in one paragraph
 
@@ -10,7 +10,7 @@ Before Migra changes any code, it builds a safety net around the legacy applicat
 
 | Module | Language | Role | Phase |
 |---|---|---|---|
-| `core/` | Java 25, Spring Boot 4.2 | API, migration workflow (Temporal), declarative gate, hash-chained audit log, PR service, Kafka events through a transactional outbox, API-key roles | skeleton in 0, real in 7 |
+| `core/` | Java 25, Spring Boot 4.2 | API, migration workflow (Temporal), declarative gate, hash-chained audit log, PR service, Kafka events through a transactional outbox, API-key roles | skeleton in 0, real in 7, PR service in 9 |
 | `rewrite-worker/` | Java | Analyzer (inventory, risks, plan DAG) and OpenRewrite recipe runner | analyzer in 3, recipes in 6 |
 | `verifier/` | Java | Test runs, PIT, differential replay, OSV-Scanner, performance budget, cheat checks | 4, 5, 9 |
 | `observer/` | Java 8 | Runs in the JVM of the legacy application and proposes characterization tests without a model | 5 |
@@ -67,9 +67,11 @@ sandbox of a run ── network of that run ── maven-gate ── maven ─�
 
 The network of a run and `maven` are internal and isolated: no route outside Docker, and no address of the host. `infra` holds the other services and touches none of these.
 
-## What exists today (phase 6)
+## What exists today (phase 7)
 
-- `core`: Spring Boot 4.2.1 on Java 25 with `GET /api/v1/status` and the actuator health endpoint, one unit test and one HTTP integration test.
+- `core` (ADR 0015): Spring Boot 4.2.1 on Java 25. `POST /api/v1/runs` starts a run of a target that has a plan, and `GET /api/v1/runs/{id}` shows its steps, decisions and facts. A Temporal workflow walks the plan, the gate decides each step with the rules in `gate-rules.yaml`, and PostgreSQL keeps the state, the audit log and the outbox for Kafka. The gate has rules about cheats, recipes, build, tests and the goal of the step. The replay, the characterization tests, the mutation score, the advisories and the latency are not in it yet.
+- `core/step-runner.sh`: runs on the host and does the work that core asks for through files, because core has no access to Docker. `verifier/measure-step.sh` does one attempt of a step and prints its facts.
+- `core/verify-audit.sh`: checks the audit log with a program that shares no code with core.
 - `agent`: the deterministic fake model that replays recorded proposals and returns nothing when nothing was recorded, with tests.
 - `sandbox`: images for JDK 8, 11, 17, 21 and 25 and a smoke test that checks version, compilation, non-root user, read-only root and no network.
 - `compose.yaml` with all seven services healthy under `make up`.

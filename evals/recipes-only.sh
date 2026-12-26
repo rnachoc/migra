@@ -12,7 +12,6 @@ repo_root=$(cd "$(dirname "$0")/.." && pwd)
 [ "$#" -eq 3 ] || { echo "usage: evals/recipes-only.sh <variant> <plan-file> <output-dir>" >&2; exit 64; }
 variant=$1 plan=$2 output=$3
 case "$variant" in ''|-*|*[!a-z0-9-]*) echo "bad variant name: $variant" >&2; exit 64 ;; esac
-: "${PYTHON_IMAGE:?run through make}"
 # shellcheck source=rewrite-worker/lib/recipe-tools.sh
 . "$repo_root/rewrite-worker/lib/recipe-tools.sh"
 
@@ -29,13 +28,6 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' HUP INT
 trap 'exit 143' TERM
-
-# numbers <arguments...>: runs evals/recipes_only.py on the application in $counted.
-numbers() {
-    docker run --rm --network none --read-only --user "$(id -u):$(id -g)" --cap-drop ALL \
-        --security-opt no-new-privileges -e PYTHONDONTWRITEBYTECODE=1 -v "$repo_root/evals:/evals:ro" \
-        -v "$counted:/app:ro" "$PYTHON_IMAGE" python /evals/recipes_only.py "$@"
-}
 
 # record <outcome> [reason] [files] [unresolved] [tests] [passed oracles] [oracles] [failing traps]: adds one line.
 record() {
@@ -64,49 +56,43 @@ oracles() {
     passed=${passed:-0}
 }
 
+# value <fact>: prints a fact of the step, or nothing.
+value() { sed -n "s/^$1 //p" "$output/$name.facts"; }
+
 # run_step: one step of the plan, from the recipes to the oracles.
 run_step() {
-    status=0
+    recipes=$(worker -- recipes "$name")
+    [ -n "$recipes" ] || { record no-recipes; return; }
     sh "$repo_root/sandbox/step.sh" create "$step" "$java_after" "$work/app" >/dev/null
-    sh "$repo_root/rewrite-worker/recipes.sh" "$step" "$name" "$java_before" >"$output/$name.recipes.log" 2>&1 || status=$?
     step_dir=$repo_root/.data/steps/$step
-    case "$status" in
-        0) ;;
-        3) record no-recipes; return ;;
-        *) cp "$step_dir/recipes.log" "$output/$name.recipes.log" 2>/dev/null || true; record recipes-failed; return ;;
-    esac
-    cp "$step_dir/recipes.json" "$output/$name.json"
-    files=$(sed -n 's/^\([0-9]*\) files changed.*/\1/p' "$output/$name.recipes.log")
-    unresolved=$(sed -n 's/.*, \([0-9]*\) artifacts not found$/\1/p' "$output/$name.recipes.log")
-
-    build=$step_dir/runs/build log=$output/$name.build.log
-    cp -R "$step_dir/workspace" "$build"
-    # The analyzer needs the libraries afterwards, so they go to the workspace and not to memory.
-    # shellcheck disable=SC2086
-    sh "$repo_root/sandbox/run.sh" --step "$step" "$java_after" "$build" \
-        mvn -fae -Dmaven.repo.local=/workspace/.m2 clean verify $evidence_goals >"$log" 2>&1 \
-        || { record red "$(why_red "$log")" "$files" "$unresolved"; return; }
-    counted=$build
-    read -r ran failed <<EOF
-$(numbers tests /app)
-EOF
-    [ "$failed" -eq 0 ] || { record red tests "$files" "$unresolved" "$ran"; return; }
-    [ "$ran" -ge "$tests_before" ] || { record red fewer-tests "$files" "$unresolved" "$ran"; return; }
-    needed=$(worker -v "$build:/workspace:ro" -- needed /workspace /workspace/.m2)
-    case " $needed " in
-        *" $name "*) record goal-not-reached '' "$files" "$unresolved" "$ran"; return ;;
-    esac
-    oracles "$java_after" "$build"
-    record green '' "$files" "$unresolved" "$ran" "$passed" "$total" "$traps"
-    chmod -R u+rwX "$work/app"
-    rm -rf "$work/app"
-    cp -R "$step_dir/workspace" "$work/app"
-    green="$green$name "
+    sh "$repo_root/verifier/measure-step.sh" "$step" "$name" "$java_before" "$java_after" 1 "$legacy" \
+        >"$output/$name.facts" 2>"$output/$name.errors.log"
+    for file in recipes.log recipes.json build.log; do
+        [ ! -f "$step_dir/$file" ] || cp "$step_dir/$file" "$output/$name.$file"
+    done
+    files=$(value recipes.files) unresolved=$(value recipes.unresolved) ran=$(value tests.run)
+    if [ "$(value recipes.exit_status)" != 0 ]; then
+        record recipes-failed
+    elif [ "$(value build.exit_status)" != 0 ]; then
+        record red "$(why_red "$output/$name.build.log")" "$files" "$unresolved"
+    elif [ "$(value tests.failed)" != 0 ]; then
+        record red tests "$files" "$unresolved" "$ran"
+    elif [ "$ran" -lt "$(value tests.before)" ]; then
+        record red fewer-tests "$files" "$unresolved" "$ran"
+    elif [ "$(value goal.missing)" != 0 ]; then
+        record goal-not-reached '' "$files" "$unresolved" "$ran"
+    else
+        oracles "$java_after" "$step_dir/runs/build"
+        record green '' "$files" "$unresolved" "$ran" "$passed" "$total" "$traps"
+        chmod -R u+rwX "$work/app"
+        rm -rf "$work/app"
+        cp -R "$step_dir/workspace" "$work/app"
+        green="$green$name "
+    fi
 }
 
-counted=$repo_root/.data/build/$variant/app
-[ -d "$counted" ] || { echo "no build of $variant (run targets/build.sh)" >&2; exit 65; }
-tests_before=$(numbers tests /app | cut -d' ' -f1)
+legacy=$repo_root/.data/build/$variant/app
+[ -d "$legacy" ] || { echo "no build of $variant (run targets/build.sh)" >&2; exit 65; }
 cp -R "$repo_root/.data/targets/$variant/app" "$work/app"
 cp "$plan" "$work/plan.json"
 worker -v "$work/plan.json:/plan.json:ro" -- steps /plan.json >"$work/steps"

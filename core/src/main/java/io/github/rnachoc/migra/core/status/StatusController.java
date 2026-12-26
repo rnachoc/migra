@@ -5,8 +5,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Phase 0 placeholder: reports which service answers and which project phase it implements.
- * Real endpoints (runs, steps, evidence) arrive in phase 7.
+ * Reports which service answers and which project phase it implements. It needs no API key.
  *
  * @author Ignacio Rodriguez Caro
  */
