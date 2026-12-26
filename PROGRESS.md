@@ -5,8 +5,9 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 ## Current state
 
 - **Phase 0: done, 2026-12-21.** CI green on GitHub (run 50804923071: `make test` and gitleaks over the full history).
-- **Phase 1: done, 2026-12-25.** Local commits only, not pushed, so CI has not run on it yet.
-- **Next: phase 2** (`prompts/02-sandbox-and-tool-server.md`).
+- **Phase 1: done, 2026-12-25.** CI green on GitHub, together with the first commits of phase 2 (run 51867766437).
+- **Phase 2: done, 2026-12-26.** Every commit is pushed (the author asked for a push after each commit on 2026-12-26).
+- **Next: phase 3** (`prompts/03-analyzer-and-plan-dag.md`).
 
 ## Phase 0 (2026-12-21)
 
@@ -88,3 +89,39 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 
 - The working copy under `/mnt/c` is slow for these builds. A clone inside the WSL file system is about five times faster.
 - Do not edit a shell script while it runs. `sh` reads it as it goes, and one `targets-check` run failed that way.
+
+## Phase 2 (2026-12-25 to 2026-12-26)
+
+### Done
+
+- `sandbox/maven-gate`: an exact allowlist in front of Reposilite. Each run has a token, and each download is a log line with time, step and coordinates, written before the file is served (ADR 0009).
+- `sandbox/run.sh`: one internal and isolated network per run, limits on memory, CPU, processes, time, disk and output, and an exit status for each limit. `sandbox/step.sh` creates and removes the directory of a step.
+- `sandbox/tool-server` (Java 25, MCP over stdio): `list_files`, `read_file`, `search_code`, `apply_patch`, `run_build`, `run_tests` and `lookup_migration_note` (ADR 0010).
+- `apply_patch` refuses protected paths, patches over the limits and the cheats of principle 4 in `PLAN.md`. Each refused cheat adds a `CHEAT_ATTEMPT_BLOCKED` line to `audit/events.jsonl` in the step directory, without source code.
+- `sandbox/job-runner.sh`: the tool server has no Docker and no network. It asks for a build with a small file, and this script on the host checks the request and starts the sandbox on a copy of the workspace.
+- `make test-escape`: external host, other networks, the host, the oracle store, writes outside the workspace, and every limit. Each check has a positive control.
+- Two security reviews and one bounded check of their fixes. Every finding has a test that failed before the fix. The check found nine more variants and one slow input, which are fixed too. No reviewer has looked at those last fixes.
+- Four changes over the prompt, approved by the author before the work: our own gate, no host port and no `infra` network for `maven-proxy`, Java for the tool server, and builds through files.
+- Every class and method of this phase has a comment, and every file its author, as the author of the project asked. The code of phases 0 and 1 does not have them yet.
+
+### Measured (same machine as phase 0, one run each, not averages)
+
+- Tool server: 467 unit tests. Line coverage 95.9% and branch coverage 88.2%, measured with JaCoCo 0.8.14 from the command line, which is not part of the build.
+- Maven gate: 37 tests.
+- Allowlist: 452 generated coordinates and 0 manual ones. A test build of the synthetic application through the gate made 952 allowed downloads and 0 refused ones. It took 61 s with an empty cache in Reposilite and 23 s with a full one.
+- An honest migration to `jakarta`, JUnit 5 and new imports over the synthetic application (230 Java files, 55 files changed) went through the cheat checks with 0 refused files, in 4.1 s. Text replacements written for this check made it, not the agent.
+- `make test`: 203 s in a clean clone on the WSL file system, with the Docker images and the Maven repository already there. In CI, 2 min 53 s before the tool server was added.
+
+### Missing or open
+
+- Phase 7: the gate has to compare the number of tests that ran. If a patch removes the JUnit 4 engine, those tests stop without an error, and the tool server does not see it. The event file is append-only by convention and not tamper-evident until then.
+- Phase 8: decide how the agent container reaches the stdin of a server that the host starts, and check the server with the Claude Agent SDK and builds that take minutes. Text of the project reaches the agent through every tool, so prompt injection has to be handled there.
+- Phase 6: the allowlist covers the legacy build and the probes, not Spring Boot 4 or the recipes. Generate it again and count the manual entries.
+- `docs/EVALS.md` has to say that some migration notes cover traps of the benchmark, before any result is published.
+
+### Known problems
+
+- The checks of patches read names and not types. `docs/adr/0010-*.md` lists what they cannot see and which honest changes they refuse.
+- The summary of a test run can be forged by the code under test. It informs the agent and is never evidence.
+- `make help` prints the name of the Makefile instead of the targets, because `grep` gets two files. Not fixed here: it comes from phase 0.
+- Docker Desktop stopped once during the work, and every suite failed until it was started again.
