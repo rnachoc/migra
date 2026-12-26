@@ -65,6 +65,7 @@ Sources: recipe YAML files under `src/main/resources/META-INF/rewrite/` in githu
 | Authentication for the SDK | API key (`ANTHROPIC_API_KEY`). Third-party products may not offer claude.ai login or its rate limits. Subscription limits assume ordinary individual use. | https://code.claude.com/docs/en/agent-sdk/overview, https://code.claude.com/docs/en/legal-and-compliance |
 | Headless CLI with a subscription | `claude -p` works with the subscription login or `CLAUDE_CODE_OAUTH_TOKEN`. `--bare` requires an API key and may become the default for `-p` | https://code.claude.com/docs/en/authentication, https://code.claude.com/docs/en/headless |
 | MCP specification | 2026-07-28, transports stdio and Streamable HTTP | https://modelcontextprotocol.io/specification/latest |
+| MCP Java SDK | `io.modelcontextprotocol.sdk:mcp` 2.2.1 (2026-12-10), MIT. Used by the sandbox tool server (ADR 0010). It brings Reactor, Jackson 3, json-schema-validator, itu, SnakeYAML Engine, jspecify and slf4j: Apache-2.0, MIT or MIT-0, read from their POMs on 2026-12-25 | https://repo1.maven.org/maven2/io/modelcontextprotocol/sdk/mcp/ |
 | MCP Python SDK | `mcp` 2.4.0 (2026-12-18), Python >= 3.11 | https://pypi.org/project/mcp/ |
 
 **Decisions:**

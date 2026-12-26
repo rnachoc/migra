@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-21
+- Built in phase 2 with three changes, recorded in ADR 0009: a gate in front of Reposilite, one network per run, and no host port.
 
 ## Context
 

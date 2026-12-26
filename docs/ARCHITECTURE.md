@@ -1,6 +1,6 @@
 # Architecture
 
-Status: phase 1. Most of this document describes the target design. The section "What exists today" says what is built.
+Status: phase 2. Most of this document describes the target design. The section "What exists today" says what is built.
 
 ## The idea in one paragraph
 
@@ -15,7 +15,7 @@ Before Migra changes any code, it builds a safety net around the legacy applicat
 | `verifier/` | Java | Test runs, PIT, differential replay, OSV-Scanner, performance budget, cheat checks | 4, 5, 9 |
 | `shadow/` | Java | Proxy that mirrors traffic to the old and new version, compares responses, publishes divergences to Kafka | 11 |
 | `agent/` | Python 3.13 | Claude Agent SDK with Migra tools only (built-in tools disabled), plus the deterministic fake model | skeleton in 0, real in 8 |
-| `sandbox/` | Docker | One image per JDK (8, 11, 17, 21, 25) and the sandbox tool server | images in 0, tools in 2 |
+| `sandbox/` | Docker, shell, Python, Java 25 | One image per JDK (8, 11, 17, 21, 25), the launcher, the Maven gate and the sandbox tool server | images in 0, the rest in 2 |
 | `targets/` | Python (generator), Java (generated app, trap probes) | Seeded generator of the synthetic "Brisa Pedidos" app with traps and oracles; scripts for open source targets | 1 |
 | `console/` | Angular | Runs, plan DAG, evidence, side-by-side behavior diffs, approval queue, agent traces | 10 |
 | `mcp/` | Python | Read-only MCP server: "how is the migration going", "which steps are blocked and why" | 14 |
@@ -40,8 +40,8 @@ plan DAG node
 
 ## Trust boundaries
 
-1. **The sandbox.** Untrusted code and agent patches run only here. No network except the Maven proxy, read-only root, non-root user, limits (ADR 0004).
-2. **The tool server.** The only way the agent acts. Every tool validates its input in code. The agent has no shell and no built-in tools.
+1. **The sandbox.** Untrusted code and agent patches run only here. No network except the Maven gate, read-only root, non-root user, limits (ADR 0004, ADR 0009).
+2. **The tool server.** The only way the agent acts. Every tool validates its input in code. The agent has no shell and no built-in tools. The server itself has no network and no Docker: it asks for builds through files, and a script on the host checks each request (ADR 0010).
 3. **Protected paths.** Safety net, recordings, normalization rules and gate configuration. Patches that touch them are rejected before they apply.
 4. **The oracle store.** Hidden oracle tests and the trap manifest live outside every path the sandbox mounts.
 5. **The git host.** Migra's account can open pull requests but cannot merge (ADR 0005).
@@ -54,23 +54,32 @@ plan DAG node
 | kafka | apache/kafka 4.4.0 (KRaft, single node) | none | Events (outbox), shadow divergences |
 | temporal | Temporal CLI dev server 1.11.0 | 8233 (UI) | Migration workflow |
 | gitea | gitea 28.5.0 rootless | 3001 | Local git host for demo pull requests |
-| maven-proxy | Reposilite 3.6.9 | 8081 | The only service the sandbox network can reach |
+| maven-gate | Python 3.13 (`sandbox/maven-gate`) | none | The only service a sandbox can reach: exact allowlist, step tokens, download log |
+| maven-proxy | Reposilite 3.6.9 | none | Cache of Maven Central behind the gate |
 | observability | grafana/otel-lgtm 0.44.0 | 3000 (Grafana), 4317, 4318 (OTLP) | Traces, metrics, logs |
 
-The `sandbox` network is `internal: true`: it has no route outside Docker. Only `maven-proxy` joins both networks.
+Networks (ADR 0009):
 
-## What exists today (phase 1)
+```
+sandbox of a run ── network of that run ── maven-gate ── maven ── maven-proxy ── egress ── Maven Central
+```
+
+The network of a run and `maven` are internal and isolated: no route outside Docker, and no address of the host. `infra` holds the other services and touches none of these.
+
+## What exists today (phase 2)
 
 - `core`: Spring Boot 4.2.1 on Java 25 with `GET /api/v1/status` and the actuator health endpoint, one unit test and one HTTP integration test.
 - `agent`: the deterministic fake model that replays recorded proposals and returns nothing when nothing was recorded, with tests.
 - `sandbox`: images for JDK 8, 11, 17, 21 and 25 and a smoke test that checks version, compilation, non-root user, read-only root and no network.
-- `compose.yaml` with all six services healthy under `make up`.
+- `compose.yaml` with all seven services healthy under `make up`.
 - CI: gitleaks over the full history and `make test`.
 - `targets`: the trap catalogue (`targets/catalogue/traps.json`, 18 traps kept, 1 removed) with probes that reproduce each trap on JDK 8 and JDK 25 against PostgreSQL; the seeded Brisa Pedidos generator (dev and eval sets, three variants each); black-box oracles in `.data/oracle-store`, run outside the sandbox (ADR 0008).
-- `sandbox/run.sh`: the launcher that mounts only a workspace and a Maven repository copy and refuses the oracle store, with an isolation test.
+- `sandbox/run.sh`: the launcher of every sandbox. It mounts only a workspace, refuses the oracle store, gives each run its own network with the gate, and stops a run at its limits. An isolation test and escape tests with positive controls check it.
+- `sandbox/maven-gate`: the allowlist proxy in front of Reposilite, with a log line per download and step.
+- `sandbox/tool-server`: the seven tools of the agent over MCP (stdio), with protected paths and the cheat checks, started by `sandbox/tool-server.sh`. Nothing calls it yet: the agent arrives in phase 8.
 
 ## Limitations
 
-- Everything after phase 1 in this document is design, not code. It will change as phases land, and the ADRs record why.
+- Everything after phase 2 in this document is design, not code. It will change as phases land, and the ADRs record why.
 - The Temporal dev server stores its state in a single file. It is fine for a local demo and not a production setup.
 - Container isolation is not a virtual machine (ADR 0004).

@@ -4,7 +4,7 @@
 
 Migra is an agent that modernizes legacy Java applications (Java 8, Java EE/javax, Spring 4 with XML, Hibernate 4/5) to Java 25 and Spring Boot 4.2, in small pull requests. Before it opens each pull request, it shows with tests that the behavior did not change.
 
-> **Status: phase 1.** The repository skeleton, the local infrastructure and the sandbox images exist. So do the trap catalogue and the generator of the synthetic legacy app with its hidden oracles. Migra does not migrate anything yet. There are no results to report, and this README contains no numbers on purpose. See [PROGRESS.md](PROGRESS.md) and [PLAN.md](PLAN.md) (in Spanish).
+> **Status: phase 2.** The repository skeleton and the local infrastructure exist. So do the trap catalogue, the generator of the synthetic legacy app with its hidden oracles, and the sandbox with the tools that the agent will use. Migra does not migrate anything yet. There are no results to report, and this README contains no numbers on purpose. See [PROGRESS.md](PROGRESS.md) and [PLAN.md](PLAN.md) (in Spanish).
 
 ## The problem
 
