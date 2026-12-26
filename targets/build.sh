@@ -41,6 +41,9 @@ cp -R "$data/m2-targets" "$sandbox_dir/m2"
 # Maven records which repository each artifact came from (central) and refuses it offline under the
 # sandbox mirror id. Dropping those markers in the copy makes the cached artifacts usable as they are.
 find "$sandbox_dir/m2" -name _remote.repositories -delete
+# The versions of a range are in a file with the name of the repository, which is another one in the sandbox.
+find "$sandbox_dir/m2" -name maven-metadata-central.xml \
+    -exec sh -c 'cp "$1" "${1%central.xml}migra-maven-gate.xml"' copy {} \;
 if ! sh "$repo_root/sandbox/run.sh" 8 "$sandbox_dir/workspace" "$sandbox_dir/m2" \
     mvn -o -Dmaven.repo.local=/m2/repository verify >"$sandbox_dir/build.log" 2>&1; then
     grep -E "ERROR|FAIL" "$sandbox_dir/build.log" | head -40
