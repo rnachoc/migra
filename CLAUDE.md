@@ -25,15 +25,16 @@ Docker and GNU make are the only prerequisites. On Windows, run make from WSL2.
 |---|---|
 | `make up` / `make down` | Start or stop the local infrastructure. `make up` waits for every health check. |
 | `make test` | Every test suite and check. Run it before every commit. |
-| `make test-core`, `make test-agent`, `make test-sandbox`, `make test-maven-gate`, `make test-escape`, `make test-tool-server`, `make test-analyzer`, `make test-verifier`, `make test-characterization`, `make lint-ci` | One suite only. Run the affected one first. |
+| `make test-core`, `make test-agent`, `make test-sandbox`, `make test-maven-gate`, `make test-escape`, `make test-tool-server`, `make test-analyzer`, `make test-verifier`, `make test-characterization`, `make test-recipes`, `make lint-ci` | One suite only. Run the affected one first. |
 | `make tool-server` | Build the sandbox tool server and run its unit tests, without the slow end-to-end test. |
 | `make analyzer` | Build the analyzer and run its unit tests, without the golden test. |
 | `make analyzer-golden` | Rewrite the golden reports of the analyzer. Review the diff. |
 | `make verifier` | Build the verifier and run its unit tests, without the replay of a whole application. |
 | `make observer` | Build the observer, which proposes characterization tests, and run its unit tests. |
 | `make characterization-report` | Measure the mutation score of the dev variants again (about 15 minutes). Commit the report. |
+| `make recipes-report` | Measure ablation A, recipes only, on the dev variants (about 15 minutes). Commit the report. |
 | `make osv-database` | Download the current advisories, for an analysis outside the golden test. |
-| `make maven-allowlist` | Rebuild the generated part of the Maven allowlist from trusted builds. Review the diff. |
+| `make maven-allowlist` | Rebuild the generated part of the Maven allowlist from trusted builds and a run of every recipe (about 15 minutes). Review the diff. |
 | `make hooks` | Install the gitleaks pre-commit hook. |
 | `make secrets-scan` | gitleaks over the full history. |
 | `make agent-lock` | Regenerate `agent/uv.lock`. |

@@ -29,7 +29,7 @@
         "."
       ],
       "recipes" : [
-        "org.openrewrite.java.logging.log4j.UpgradeLog4j2"
+        "org.openrewrite.java.logging.log4j.Log4j1ToLog4j2"
       ],
       "findings" : {
         "compiler" : 0,

@@ -16,8 +16,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * The command line of the analyzer. {@code rewrite-worker/analyze.sh} calls it twice, inside a sandbox without network:
- * once for the list of libraries, and again when OSV-Scanner has looked at them.
+ * The command line of this module. {@code rewrite-worker/analyze.sh} calls the analyzer twice, inside a sandbox without
+ * network: once for the list of libraries, and again when OSV-Scanner has looked at them. The other commands belong to
+ * the recipes, see {@link RecipeCommands}.
  *
  * @author Ignacio Rodriguez Caro
  */
@@ -50,8 +51,8 @@ public final class AnalyzerApplication {
         } else if (arguments.size() == 6 && "report".equals(arguments.getFirst())) {
             report(Path.of(arguments.get(1)), Path.of(arguments.get(2)), Path.of(arguments.get(3)), arguments.get(4),
                     Path.of(arguments.get(5)));
-        } else {
-            throw new AnalysisException(USAGE);
+        } else if (!new RecipeCommands(BUILD_ROOT, System.out).run(arguments)) {
+            throw new AnalysisException(USAGE + "\n       " + RecipeCommands.USAGE);
         }
     }
 

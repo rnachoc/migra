@@ -6,6 +6,11 @@ token that lives as long as one sandbox run, and writes one JSON line per reques
 before the file: when the log cannot be written, nothing is served.
 
     GET /<token>/<group path>/<artifact>/<version>/<file>
+    GET /<token>/<group path>/<artifact>/maven-metadata.xml
+
+The second form is the list of versions of an artifact. The gate writes it from the allowlist and never
+asks the upstream for it. So whoever looks for the newest version gets the newest allowed one, and gets
+the same answer tomorrow (ADR 0014).
 
 Everything that is not on the allowlist is refused before any request leaves for the upstream.
 Standard library only. Paths and limits come from the environment, see `main`.
@@ -16,6 +21,7 @@ Author: Ignacio Rodriguez Caro
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import http.client
 import json
 import os
@@ -46,6 +52,7 @@ _PART = r"[A-Za-z0-9_][A-Za-z0-9._+-]*"
 _COORDINATES = re.compile(rf"{_PART}(?::{_PART}){{2,3}}")
 _REQUEST_PATH = re.compile(rf"/([0-9a-f]{{32}})/({_PART}(?:/{_PART})*)")
 _FILE_SUFFIX = re.compile(r"(?:-(?P<classifier>[A-Za-z0-9._-]+))?\.(?:pom|jar)(?:\.(?:sha1|md5|sha256|sha512))?")
+_METADATA_PATH = re.compile(rf"({_PART}(?:/{_PART})*)/({_PART})/maven-metadata\.xml(\.sha1)?")
 _TOKEN = re.compile(r"[0-9a-f]{32}")
 _STEP_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 
@@ -114,6 +121,23 @@ class Allowlist:
         if is_pom and coordinates.classifier is None and self._lists_version(coordinates):
             return coordinates
         return None
+
+    def metadata(self, path: str) -> bytes | None:
+        """Return the version list of an artifact with the allowed versions, or None if no version is allowed."""
+        request = _METADATA_PATH.fullmatch(path)
+        if request is None or "." in request[1]:
+            return None
+        group, artifact = request[1].replace("/", "."), request[2]
+        versions = sorted({e.version for e in self.entries if (e.group, e.artifact) == (group, artifact)})
+        if not versions:
+            return None
+        listed = "".join(f"<version>{version}</version>" for version in versions)
+        # Nothing here needs escaping: _PART has no character with a meaning in XML.
+        content = (
+            f"<metadata><groupId>{group}</groupId><artifactId>{artifact}</artifactId>"
+            f"<versioning><versions>{listed}</versions></versioning></metadata>\n"
+        ).encode("ascii")
+        return hashlib.sha1(content, usedforsecurity=False).hexdigest().encode("ascii") if request[3] else content
 
     def _lists_version(self, wanted: Coordinates) -> bool:
         """Tell if this version is listed, with any classifier."""
@@ -250,6 +274,9 @@ class GateHandler(BaseHTTPRequestHandler):
             coordinates = self.config.allowlist.match(path)
             if coordinates:
                 self._forward(step, coordinates, path)
+            elif metadata := self.config.allowlist.metadata(path):
+                self.config.log.write(step=step, decision="versions", path=path[:MAX_LOGGED_PATH])
+                self._send(metadata)
             else:
                 self.config.log.write(step=step, decision="denied", path=path[:MAX_LOGGED_PATH])
                 self._answer(HTTPStatus.FORBIDDEN, "not in the Migra allowlist")
@@ -332,6 +359,15 @@ class GateHandler(BaseHTTPRequestHandler):
         """Send the headers, and remember it: after this no other status can be sent."""
         self._headers_sent = True
         super().end_headers()
+
+    def _send(self, content: bytes) -> None:
+        """Send content that the gate wrote itself."""
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Length", str(len(content)))
+        self.send_header("Content-Type", "application/xml")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(content)
 
     def _answer(self, status: HTTPStatus, reason: str | None = None) -> None:
         """Send a status with an empty body."""

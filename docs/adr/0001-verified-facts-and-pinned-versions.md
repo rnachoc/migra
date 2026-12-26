@@ -33,7 +33,9 @@ Migra itself (`core`, `rewrite-worker`, `verifier`, `shadow`) also runs on Java 
 | Last versions on Maven Central (frozen, August 2026) | rewrite-maven-plugin 6.46.1, rewrite-recipe-bom 3.38.0, rewrite-migrate-java 3.42.1, rewrite-spring 6.37.1 | https://repo1.maven.org/maven2/org/openrewrite/ (each `maven-metadata.xml`) |
 | Current versions (Code Genome) | rewrite 8.138.0, rewrite-recipe-bom 3.86.0, rewrite-maven-plugin 6.96.0, rewrite-migrate-java 3.92.0 | https://docs.moderne.io/user-documentation/recipes/lists/latest-versions-of-every-openrewrite-module |
 
-**Decision: pin the last Maven Central versions** (plugin 6.46.1, BOM 3.38.0). Anyone who clones the repo can download them with no account and no token. ADR 0006 covers the licence side.
+**Decision: pin the last Maven Central versions** of the plugin (6.46.1) and of each recipe module. Anyone who clones the repo can download them with no account and no token. ADR 0006 covers the licence side.
+
+The BOM is not used. BOM 3.38.0, the last one on Maven Central, names module versions that are not there (checked on 2026-12-26). The modules are pinned one by one in `versions.env`: rewrite-migrate-java 3.42.1, rewrite-spring 6.37.1, rewrite-hibernate 2.25.0, rewrite-testing-frameworks 3.44.0, rewrite-logging-frameworks 3.32.0, rewrite-apache 2.30.0, rewrite-joda 0.10.1 and rewrite-static-analysis 2.41.1. Each one is the last version on Maven Central, and they work together with the plugin.
 
 ### Recipes we plan to use
 
@@ -47,13 +49,13 @@ Migra itself (`core`, `rewrite-worker`, `verifier`, `shadow`) also runs on Java 
 | Spring Framework | `org.openrewrite.java.spring.framework.UpgradeSpringFramework_5_3`, `_6_2`, `_7_0` | rewrite-spring |
 | Hibernate | `org.openrewrite.hibernate.MigrateToHibernate60` to `MigrateToHibernate71` (each chains the previous one) | rewrite-hibernate |
 | JUnit 4 to 5 | `org.openrewrite.java.testing.junit5.JUnit5BestPractices` (includes `JUnit4to5Migration`) | rewrite-testing-frameworks |
-| log4j 1 to log4j 2 | `org.openrewrite.java.logging.log4j.UpgradeLog4j2` (`Log4j1ToLog4j2` is deprecated) | rewrite-logging-frameworks |
+| log4j 1 to log4j 2 | `org.openrewrite.java.logging.log4j.Log4j1ToLog4j2` (`UpgradeLog4j2` only exists in newer releases) | rewrite-logging-frameworks |
 | commons-lang 2 to 3 | `org.openrewrite.apache.commons.lang.UpgradeApacheCommonsLang_2_3` | rewrite-apache |
 | Joda-Time to java.time | `org.openrewrite.java.joda.time.NoJodaTime` | rewrite-joda |
 
 Sources: recipe YAML files under `src/main/resources/META-INF/rewrite/` in github.com/openrewrite/rewrite-migrate-java, rewrite-spring, rewrite-hibernate, rewrite-testing-frameworks, rewrite-logging-frameworks and rewrite-apache; https://docs.openrewrite.org/recipes/java/joda/time/nojodatime; https://github.com/openrewrite/rewrite-spring/blob/main/src/main/resources/META-INF/rewrite/spring-boot-40.yml.
 
-**Not yet verified, phase 6 must check:** that the frozen Central versions above contain every recipe in this table. The names `UpgradeToJava17`, `UpgradeToJava21`, `UpgradeSpringBoot_2_7`, `UpgradeSpringFramework_5_3` were inferred from file names, not read. Phase 6 runs `rewrite:discover` against the pinned BOM and updates this table.
+**Checked on 2026-12-26 (phase 6):** `rewrite:discover` with the pinned modules lists every recipe of this table. The table had `UpgradeLog4j2`, which is not in these versions, and it was corrected. `UpgradeSpringBoot_4_0` is the last recipe for Spring Boot and `MigrateToHibernate71` the last one for Hibernate. The steps after them have no recipe.
 
 ## 3. Claude Agent SDK and MCP
 

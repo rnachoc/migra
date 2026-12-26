@@ -6,6 +6,7 @@ Author: Ignacio Rodriguez Caro
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import http.client
 import io
 import json
@@ -79,7 +80,7 @@ class AllowlistTest(unittest.TestCase):
             "a file name of another artifact": "commons-lang/commons-lang/2.6/evil-2.6.jar",
             "an unknown extension": "commons-lang/commons-lang/2.6/commons-lang-2.6.exe",
             "a group with a dot in a segment": "org.example/lib/1/lib-1.pom",
-            "group metadata": "commons-lang/commons-lang/maven-metadata.xml",
+            "a version list": "commons-lang/commons-lang/maven-metadata.xml",
             "a directory": "commons-lang/commons-lang/2.6/",
             "too few segments": "commons-lang-2.6.jar",
             "an empty path": "",
@@ -87,6 +88,32 @@ class AllowlistTest(unittest.TestCase):
         for reason, path in refused.items():
             with self.subTest(reason):
                 self.assertIsNone(self.allowlist.match(path))
+
+    def test_the_version_list_has_only_allowed_versions(self) -> None:
+        """Also those that are only listed with a classifier. The checksum belongs to the same content."""
+        allowlist = gate.Allowlist.parse(["org.example.a:lib:1", "org.example.a:lib:1.5:tests", "org.example:lib:9"])
+        content = allowlist.metadata("org/example/a/lib/maven-metadata.xml")
+        self.assertEqual(
+            b"<metadata><groupId>org.example.a</groupId><artifactId>lib</artifactId><versioning><versions>"
+            b"<version>1</version><version>1.5</version></versions></versioning></metadata>\n",
+            content,
+        )
+        checksum = allowlist.metadata("org/example/a/lib/maven-metadata.xml.sha1")
+        self.assertEqual(hashlib.sha1(content).hexdigest().encode(), checksum)
+
+    def test_there_is_no_version_list_for_anything_else(self) -> None:
+        """Unknown artifacts, plugin groups, single versions and paths that only look like a listed one."""
+        for path in (
+            "org/example/other/maven-metadata.xml",
+            "org/example/maven-metadata.xml",
+            "org/example/lib/1/maven-metadata.xml",
+            "org.example/lib/maven-metadata.xml",
+            "org/example/lib/maven-metadata.xml.md5",
+            "org/example/lib/maven-metadata-central.xml",
+            "maven-metadata.xml",
+        ):
+            with self.subTest(path):
+                self.assertIsNone(self.allowlist.metadata(path))
 
     def test_a_malformed_line_stops_the_start(self) -> None:
         """A wrong line is an error and is not skipped."""
@@ -280,6 +307,18 @@ class GateServerTest(unittest.TestCase):
         event = self.wait_for_event()
         self.assertEqual("denied", event["decision"])
         self.assertEqual("junit/junit/4.13.2/junit-4.13.2.pom", event["path"])
+
+    def test_a_version_list_comes_from_the_gate_and_is_logged(self) -> None:
+        """The upstream would answer with every version there is."""
+        path = "commons-lang/commons-lang/maven-metadata.xml"
+        status, body = self.request(f"/{TOKEN}/{path}")
+
+        self.assertEqual(200, status)
+        self.assertIn(b"<version>2.6</version>", body)
+        self.assertEqual((200, b""), self.request(f"/{TOKEN}/{path}", "HEAD"))
+        self.assertEqual([], self.requested)
+        event = self.wait_for_event()
+        self.assertEqual(("step-1", "versions", path), (event["step"], event["decision"], event["path"]))
 
     def test_an_unknown_token_is_refused_and_logged_without_the_token(self) -> None:
         """The log must never hold a token."""

@@ -15,7 +15,7 @@ check_jvm_args() {
 }
 
 # start_stack <run-id> <app-dir> <env-dir> [more JVM flags] [overrides-dir]: leaves the app at http://app:8080 in the
-# network <run-id>. The files in overrides-dir win over those of the application.
+# network <run-id>. The files in overrides-dir win over those of the application. It runs on APP_IMAGE, JDK 8 by default.
 start_stack() {
     web_module=$(read_env "$3/app.env" WEB_MODULE)
     main_class=$(read_env "$3/app.env" MAIN_CLASS)
@@ -53,7 +53,7 @@ start_stack() {
     docker run -d --name "$1-app" --network "$1" --network-alias app --user "$(id -u):$(id -g)" \
         --read-only --tmpfs /tmp:rw,size=256m --cap-drop ALL --security-opt no-new-privileges \
         --pids-limit 512 --memory 2g \
-        -v "$2:/app:ro" -v "$overrides:/overrides:ro" "$MAVEN_JDK8_IMAGE" \
+        -v "$2:/app:ro" -v "$overrides:/overrides:ro" "${APP_IMAGE:-$MAVEN_JDK8_IMAGE}" \
         java $jvm_args -Dbrisa.http.host=0.0.0.0 -Dbrisa.http.port=8080 \
         -Dbrisa.jdbc.url=jdbc:postgresql://pg:5432/brisa -Dbrisa.jdbc.user=brisa -Dbrisa.jdbc.password="$password" \
         -Dbrisa.db.init=true -Dbrisa.stock.url=http://stub:8091/stock -Dbrisa.stock.plain-url=http://stub:8092/stock \

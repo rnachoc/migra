@@ -10,7 +10,8 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 - **Phase 3: done, 2026-12-26.** CI green on GitHub (run 51943554760). The author asked for the next phases to follow without a stop for approval.
 - **Phase 4: done, 2026-12-26.** CI green on GitHub (run 51947109745).
 - **Phase 5: done, 2026-12-26.** CI green on GitHub (run 51950317137).
-- **Next: phase 6** (`prompts/06-openrewrite-recipe-runner.md`).
+- **Phase 6: done, 2026-12-26.**
+- **Next: phase 7** (`prompts/07-core-workflow-gate-audit.md`).
 
 ## Phase 0 (2026-12-21)
 
@@ -216,3 +217,27 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 
 - The scores are high because the generated applications are regular. A real application will get less.
 - The tests expect every call to a DAO. An honest change of a query makes them fail, and a person has to decide.
+
+## Phase 6 (2026-12-26)
+
+### Done
+
+- `rewrite-worker/recipes.sh` runs the recipes of one step on a copy, in the sandbox, and takes only the changed files into the workspace. `recipes.json` says which recipe changed each file, and which artifacts a recipe asked for and did not get. A run that fails leaves the workspace as it was (ADR 0014).
+- The Maven gate makes the version lists (`maven-metadata.xml`) itself from the allowlist, so the result of a recipe does not change when somebody publishes a version.
+- `make maven-allowlist` also learns what the recipes need, with a run of the whole plan on the synthetic application.
+- `make recipes-report`: ablation A, recipes and nothing else, on the dev variants.
+- The names and versions of the recipe modules in ADR 0001 are checked and pinned one by one. The BOM on Maven Central names versions that are not there. The recipe for log4j had another name, and the plan has the right one now.
+
+### Measured
+
+- `make test-recipes` on the synthetic application: commons-lang 3 ends green, with 19 changed files, and 20 of 20 oracles pass. Java.time does not compile with recipes only.
+- Every failure of a first measurement on the dev variants has a cause that a person can read:
+  - `log4j-2`: the build is green, but `log4j.properties` still names classes of log4j 1. No recipe converts it.
+  - `java-time`: the recipe leaves the formatter of the ISO week, so the code does not compile.
+  - `spring-5.3`: one test gets a 500 from the application.
+- The report of the committed code follows in its own commit, with the commit that it measured.
+
+### Known problems
+
+- The allowlist comes from one application. An artifact that the recipes need for another one shows up in `recipes.json`, and a person has to add it.
+- Recipes also change files that the step did not need, such as the format of a POM.

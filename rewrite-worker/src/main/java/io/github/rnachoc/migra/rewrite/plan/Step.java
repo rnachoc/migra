@@ -5,13 +5,13 @@ import java.util.List;
 
 /**
  * Every step a migration can have, in the order they run when nothing else decides. The recipes are the ones of ADR
- * 0001. Phase 6 checks that the pinned versions have them.
+ * 0001, which says how their names were checked.
  *
  * @author Ignacio Rodriguez Caro
  */
 public enum Step {
     BUILD_PLUGINS("build-plugins", "Build plugins that work up to Java 25", 0, List.of()),
-    LOG4J_2("log4j-2", "log4j 1 to log4j 2", 0, List.of("org.openrewrite.java.logging.log4j.UpgradeLog4j2")),
+    LOG4J_2("log4j-2", "log4j 1 to log4j 2", 0, List.of("org.openrewrite.java.logging.log4j.Log4j1ToLog4j2")),
     COMMONS_LANG_3("commons-lang-3", "commons-lang 2 to 3", 0,
             List.of("org.openrewrite.apache.commons.lang.UpgradeApacheCommonsLang_2_3")),
     JAVA_TIME("java-time", "Joda-Time to java.time", 0, List.of("org.openrewrite.java.joda.time.NoJodaTime")),
@@ -66,6 +66,16 @@ public enum Step {
     /** Returns the recipes that run before the agent, in order. */
     public List<String> recipes() {
         return recipes;
+    }
+
+    /** Returns the step with a name. */
+    public static Step named(String id) {
+        for (Step step : values()) {
+            if (step.id.equals(id)) {
+                return step;
+            }
+        }
+        throw new IllegalArgumentException("no step is called " + id);
     }
 
     /** Returns the step that moves to a Java release. */

@@ -1,0 +1,110 @@
+package io.github.rnachoc.migra.rewrite;
+
+import io.github.rnachoc.migra.rewrite.cve.Advisories;
+import io.github.rnachoc.migra.rewrite.inspect.Analyzer;
+import io.github.rnachoc.migra.rewrite.plan.Plan;
+import io.github.rnachoc.migra.rewrite.plan.PlanBuilder;
+import io.github.rnachoc.migra.rewrite.plan.Step;
+import io.github.rnachoc.migra.rewrite.project.ProjectReader;
+import io.github.rnachoc.migra.rewrite.recipe.RecipeReport;
+import io.github.rnachoc.migra.rewrite.recipe.RecipeResults;
+import io.github.rnachoc.migra.rewrite.recipe.SourceTree;
+import io.github.rnachoc.migra.rewrite.report.JsonFiles;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * The commands that {@code rewrite-worker/recipes.sh} and the measurement of the recipes need. They print one line per
+ * answer, so that a shell script can read them.
+ *
+ * @author Ignacio Rodriguez Caro
+ */
+final class RecipeCommands {
+
+    static final String USAGE = """
+            recipes <step>
+                   steps <plan-file>
+                   take-changes <step> <java> <workspace> <changed-copy> <output-of-the-run> <report-file>
+                   needed <app-dir> <maven-repository>""";
+    private static final String NONE = "-";
+    private static final Advisories NO_ADVISORIES = new Advisories("", Map.of(), List.of());
+
+    private final String buildRoot;
+    private final PrintStream out;
+
+    /** Creates them for builds that saw the application in one directory. The answers go to a stream. */
+    RecipeCommands(String buildRoot, PrintStream out) {
+        this.buildRoot = buildRoot;
+        this.out = out;
+    }
+
+    /** Runs a command. Returns false if it is not one of these. */
+    boolean run(List<String> arguments) {
+        String command = arguments.isEmpty() ? "" : arguments.getFirst();
+        if ("recipes".equals(command) && arguments.size() == 2) {
+            out.println(String.join(",", step(arguments.get(1)).recipes()));
+        } else if ("steps".equals(command) && arguments.size() == 2) {
+            steps(Path.of(arguments.get(1)));
+        } else if ("take-changes".equals(command) && arguments.size() == 7) {
+            takeChanges(arguments.subList(1, 7));
+        } else if ("needed".equals(command) && arguments.size() == 3) {
+            needed(Path.of(arguments.get(1)), Path.of(arguments.get(2)));
+        } else {
+            return false;
+        }
+        return true;
+    }
+
+    /** Returns a step by its name. */
+    private static Step step(String id) {
+        try {
+            return Step.named(id);
+        } catch (IllegalArgumentException e) {
+            throw new AnalysisException(e.getMessage(), e);
+        }
+    }
+
+    /** Prints the steps of a plan: name, Java before, Java after and the steps it depends on, or a dash. */
+    private void steps(Path plan) {
+        JsonNode json;
+        try {
+            json = JsonMapper.builder().build().readTree(Files.readAllBytes(plan));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        for (JsonNode planned : json.path("steps")) {
+            List<String> before = new ArrayList<>();
+            planned.path("depends_on").forEach(edge -> before.add(step(edge.path("step").asString()).id()));
+            out.println(step(planned.path("id").asString()).id() + " " + planned.path("java_before").asInt() + " "
+                    + planned.path("java_after").asInt() + " " + (before.isEmpty() ? NONE : String.join(",", before)));
+        }
+    }
+
+    /** Takes what the recipes changed into the workspace of a step, and writes the report about it. */
+    private void takeChanges(List<String> arguments) {
+        SourceTree workspace = new SourceTree(Path.of(arguments.get(2)));
+        SourceTree changed = new SourceTree(Path.of(arguments.get(3)));
+        var changes = workspace.changesTo(changed);
+        RecipeResults results = RecipeResults.read(Path.of(arguments.get(3)), Path.of(arguments.get(4)));
+        workspace.take(changed, changes);
+        new JsonFiles().write(Path.of(arguments.get(5)),
+                RecipeReport.of(step(arguments.get(0)), Integer.parseInt(arguments.get(1)), changes, results));
+        out.println(changes.size() + " files changed, " + results.unresolved().size() + " artifacts not found");
+    }
+
+    /** Prints the steps that a built application still needs. A step reached its goal when it is not one of them. */
+    private void needed(Path app, Path repository) {
+        Plan plan = new PlanBuilder().build(
+                new Analyzer(repository).analyze(new ProjectReader(app, buildRoot).read(), NO_ADVISORIES));
+        out.println(plan.steps().stream().map(planned -> planned.id().id()).collect(Collectors.joining(" ")));
+    }
+}

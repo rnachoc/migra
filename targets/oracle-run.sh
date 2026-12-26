@@ -1,8 +1,9 @@
 #!/usr/bin/env sh
-# Runs the hidden oracles of one variant against its legacy build, outside the sandbox (docs/EVALS.md).
+# Runs the hidden oracles of one variant against its legacy build or a migrated one, outside the sandbox (docs/EVALS.md).
 # PostgreSQL, the stock stub, the app and the runner share a throwaway internal network with no route out.
 # Author: Ignacio Rodriguez Caro
 # Usage: targets/oracle-run.sh <variant> [--summary-only]   (after targets/build.sh <variant>)
+#   APP_DIR is another build of the same variant to check, and APP_IMAGE the image with the JDK to run it.
 set -eu
 
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
@@ -12,7 +13,7 @@ case "$variant" in
 esac
 summary=${2:-}
 data="$repo_root/.data"
-app="$data/build/$variant/app"
+app="${APP_DIR:-$data/build/$variant/app}"
 env_dir="$data/targets/$variant/env"
 store="$data/oracle-store/$variant"
 : "${MAVEN_JDK8_IMAGE:?run through make}" "${POSTGRES_IMAGE:?}" "${PYTHON_IMAGE:?}"

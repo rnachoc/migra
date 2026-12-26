@@ -56,6 +56,19 @@ All three run on the same set and the same seeds.
 | B | Agent alone. Instruction: "make it compile and make the tests pass". No safety net and no gate. |
 | C | Full Migra. |
 
+Ablation A follows the plan of the analyzer (ADR 0014). Each step starts from the last green one, and nobody repairs what the recipes leave. Each step has one outcome:
+
+| Outcome | Meaning |
+|---|---|
+| `green` | The build works, no test fails, at least as many tests run as in the legacy build, and the analyzer does not ask for the step any more. |
+| `goal-not-reached` | The same, but the analyzer still asks for the step. |
+| `red` | The code does not compile, the build or a test fails, or fewer tests run. |
+| `recipes-failed` | OpenRewrite could not run. |
+| `no-recipes` | The plan has no recipe for the step. |
+| `blocked` | A step that this one depends on is not green. |
+
+In ablation A, a green step counts as opened green, so the false green rate is the number of green steps with a failing oracle, divided by the green steps. Its traps detected are not measured, because it has no safety net.
+
 The main comparison is B against C: how often an agent alone reports done while an oracle fails.
 
 ## Reporting rules
