@@ -1,6 +1,6 @@
 # Architecture
 
-Status: phase 3. Most of this document describes the target design. The section "What exists today" says what is built.
+Status: phase 4. Most of this document describes the target design. The section "What exists today" says what is built.
 
 ## The idea in one paragraph
 
@@ -66,7 +66,7 @@ sandbox of a run ── network of that run ── maven-gate ── maven ─�
 
 The network of a run and `maven` are internal and isolated: no route outside Docker, and no address of the host. `infra` holds the other services and touches none of these.
 
-## What exists today (phase 3)
+## What exists today (phase 4)
 
 - `core`: Spring Boot 4.2.1 on Java 25 with `GET /api/v1/status` and the actuator health endpoint, one unit test and one HTTP integration test.
 - `agent`: the deterministic fake model that replays recorded proposals and returns nothing when nothing was recorded, with tests.
@@ -78,9 +78,10 @@ The network of a run and `maven` are internal and isolated: no route outside Doc
 - `sandbox/maven-gate`: the allowlist proxy in front of Reposilite, with a log line per download and step.
 - `sandbox/tool-server`: the seven tools of the agent over MCP (stdio), with protected paths and the cheat checks, started by `sandbox/tool-server.sh`. Nothing calls it yet: the agent arrives in phase 8.
 - `rewrite-worker`: the analyzer (ADR 0011). `rewrite-worker/analyze.sh` builds a copy of a legacy application on JDK 8, reads its class files, libraries and configuration on JDK 25, asks OSV-Scanner for known vulnerabilities, and writes `inventory.json` and `plan.json`. None of the three has network. Golden files over the dev variants, petclinic and jpetstore check it. Nothing runs the plan yet: that is phase 7.
+- `verifier`: the replay of recorded traffic (ADR 0012). `verifier/replay.sh` uses a legacy application over HTTP, records every answer, checks that it is repeatable, and compares another version with the recording. Nothing has been migrated yet, so its test simulates the changes.
 
 ## Limitations
 
-- Everything after phase 3 in this document is design, not code. It will change as phases land, and the ADRs record why.
+- Everything after phase 4 in this document is design, not code. It will change as phases land, and the ADRs record why.
 - The Temporal dev server stores its state in a single file. It is fine for a local demo and not a production setup.
 - Container isolation is not a virtual machine (ADR 0004).

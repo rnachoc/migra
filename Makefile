@@ -25,7 +25,7 @@ SYNTHETIC := synthetic-0
 VARIANTS := dev-0 dev-1 dev-2 eval-0 eval-1 eval-2
 
 .DEFAULT_GOAL := help
-.PHONY: help up down ps gate-dirs test test-core test-agent test-sandbox test-maven-gate test-escape tool-server test-tool-server maven-allowlist analyzer osv-database targets-golden test-analyzer analyzer-golden test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock demo eval
+.PHONY: help up down ps gate-dirs test test-core test-agent test-sandbox test-maven-gate test-escape tool-server test-tool-server maven-allowlist analyzer osv-database targets-golden test-analyzer analyzer-golden verifier test-verifier synthetic-build test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock demo eval
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -45,7 +45,7 @@ down: .env ## Stop the local infrastructure (volumes are kept)
 ps: .env ## Show service status
 	$(COMPOSE) ps
 
-test: test-core test-agent test-sandbox test-maven-gate test-escape test-tool-server test-analyzer test-probes test-targets lint-ci ## Run every test suite and check (no infrastructure needed)
+test: test-core test-agent test-sandbox test-maven-gate test-escape test-tool-server test-analyzer test-probes test-targets test-verifier lint-ci ## Run every test suite and check (no infrastructure needed)
 
 test-core: ## Build and test core (Java 25, Spring Boot)
 	@mkdir -p "$(M2_DIR)"
@@ -112,6 +112,19 @@ test-analyzer: analyzer targets-golden ## Analyzer unit tests, then its reports 
 analyzer-golden: analyzer targets-golden ## Rewrite rewrite-worker/golden from the current analyzer (review the diff)
 	sh rewrite-worker/golden-test.sh --update
 
+verifier: ## Build the verifier (HTTP recording, replay and comparison) and run its unit tests
+	@mkdir -p "$(M2_DIR)"
+	docker run --rm $(AS_USER) -v "$(CURDIR)/verifier:/workspace" -v "$(M2_DIR):/m2" -w /workspace $(MAVEN_JDK25_IMAGE) \
+		mvn -B -ntp -Dmaven.repo.local=/m2 verify
+
+synthetic-build: ## Generate and build the all-traps variant, with network and in the sandbox
+	@mkdir -p .data
+	$(GEN) brisa_gen $(GEN_ROOTS) --sets synthetic --variants 1 --profile all
+	sh targets/build.sh $(SYNTHETIC)
+
+test-verifier: verifier synthetic-build ## Verifier unit tests, then a recording, its replays and two simulated upgrades
+	sh verifier/replay-test.sh $(SYNTHETIC)
+
 test-probes: ## Reproduce every trap: legacy side on JDK 8, target side on JDK 25 (throwaway PostgreSQL)
 	sh targets/probes/run.sh all
 
@@ -119,14 +132,12 @@ targets: ## Generate the dev (seed 42) and eval (seed 1337) sets into .data/targ
 	@mkdir -p .data
 	$(GEN) brisa_gen $(GEN_ROOTS) --sets dev,eval
 
-test-targets: ## Generator tests, then build, sandbox build, oracle run and oracle isolation on the all-traps variant
+test-targets: synthetic-build ## Generator tests, build, sandbox build, oracle run and oracle isolation on the all-traps variant
 	docker build -q --target test -t migra-agent-test $(AGENT_BUILD_ARGS) agent >/dev/null
 	docker run --rm -v "$(CURDIR)/targets:/targets:ro" -w /targets migra-agent-test \
 		sh -c "ruff check --no-cache . && ruff format --no-cache --check ."
 	@mkdir -p .data
 	$(GEN) unittest discover -s tests -t .
-	$(GEN) brisa_gen $(GEN_ROOTS) --sets synthetic --variants 1 --profile all
-	sh targets/build.sh $(SYNTHETIC)
 	sh targets/oracle-run.sh $(SYNTHETIC)
 	sh sandbox/oracle-isolation-test.sh $(SYNTHETIC)
 

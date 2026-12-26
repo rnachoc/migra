@@ -67,4 +67,5 @@ The main comparison is B against C: how often an agent alone reports done while 
 ## Limitations
 
 - The synthetic app was written by the same people who wrote Migra. The eval set and the open source targets exist to reduce that bias. They do not remove it.
+- We wrote the tools and we know the traps. The analyzer and the replay were developed looking at the dev variants, and some migration notes of the tool server cover traps of the benchmark. The rule against tuning is that requests are added to a replay only for operations without a success (ADR 0012), and that the eval set is not used before the benchmark.
 - Oracles cover the traps we know about. A false green rate of zero means zero on known traps, not zero risk.

@@ -1,0 +1,42 @@
+# The requests that a person adds for the operations that the explorer cannot use by itself. There is one for each
+# operation that had no success in coverage.json, and none for any other reason (docs/adr/0012).
+requests:
+  - why: a price quote needs the code of a product, and the parameter has another name than the field
+    method: GET
+    path: /api/pricing/quote?sku=SKU-000001&qty=10
+    user: admin
+
+  # The sequence of the ids starts at 1001, and this is the first thing that the scenario creates.
+  - why: creates a product, whose family code only takes letters
+    method: POST
+    path: /api/products
+    user: admin
+    content-type: application/json
+    body: '{"code":"SKU-000013","name":"Caja de sobres","price":18.90,"familyCode":"SOBRES","unitsPerBox":24,"discontinued":false}'
+
+  - why: changes the new product
+    method: PUT
+    path: /api/products/1001
+    user: admin
+    content-type: application/json
+    body: '{"code":"SKU-000013","name":"Caja de sobres grandes","price":21.45,"familyCode":"SOBRES","unitsPerBox":12,"discontinued":false}'
+
+  - why: reads the changed product
+    method: GET
+    path: /api/products/1001
+    user: admin
+
+  - why: deletes the new product
+    method: DELETE
+    path: /api/products/1001
+    user: admin
+
+  - why: imports customers from a file as a spreadsheet program in Spanish saves it, in Windows-1252
+    method: POST
+    path: /api/imports/customers
+    user: admin
+    content-type: text/csv
+    body-charset: windows-1252
+    body: |
+      CLI-000101;Begoña Ibáñez;contacto101@ejemplo.brisa.test
+      CLI-000102;Papelería Muñoz;contacto102@ejemplo.brisa.test

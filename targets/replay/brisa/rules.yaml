@@ -1,0 +1,13 @@
+# What may be different between two answers that count as the same. Only a person changes this file.
+# Each rule needs a reason. docs/adr/0012 explains the format.
+rules:
+  - name: server-error-page
+    why: Jetty writes this page when the application sends an error without content. Another server or version writes
+      its own page. The status is part of the contract and is still compared.
+    text: '^<html>\s*<head>[\s\S]*<title>Error \d{3} '
+    action: ignore-body
+  - name: login-required-without-page
+    why: For PUT and DELETE, Jetty sends the same error without a page.
+    status: 401
+    text: '^$'
+    action: ignore-body
