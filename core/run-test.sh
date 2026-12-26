@@ -70,6 +70,14 @@ echo "ok   the console can show what the agent did"
 docker run --rm --network "$run_name" --cap-drop ALL "$MAVEN_JDK25_IMAGE" curl -sS -m 20 "http://$run_name-core:8080/" \
     | grep -q '<app-root' || fail "the console does not answer outside its container"
 echo "ok   the console answers outside its container"
+docker run --rm --network "$run_name" --read-only --cap-drop ALL --user "$(id -u):$(id -g)" \
+    -v "$run_tmp/viewer.key:/viewer.key:ro" -e MIGRA_URL="http://$run_name-core:8080" -e MIGRA_API_KEY_FILE=/viewer.key \
+    migra-mcp-test python -B tests/ask_core.py >"$run_tmp/asked" || fail "the MCP server does not answer"
+for answer in '2 of 5 steps passed the gate, 2 need a person, 1 cannot start.' \
+    'boot-2.7 ESCALATED .*agent-has-an-idea.*' 'build-plugins BLOCKED - boot-4.2'; do
+    grep -qx "$answer" "$run_tmp/asked" || fail "the MCP server said: $(cat "$run_tmp/asked")"
+done
+echo "ok   the MCP server says how the migration is going and why steps are blocked"
 if [ -n "${MIGRA_RECORD:-}" ]; then
     run_record >"$run_tmp/recorded.json"
     cp "$run_tmp/recorded.json" "$MIGRA_RECORD"

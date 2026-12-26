@@ -50,6 +50,8 @@ class Budget:
         self._start = clock()
         self.tool_calls = 0
         self.tokens = 0
+        # The price that the API gave. None without a model, and when a limit stopped the conversation.
+        self.micro_usd: int | None = None
 
     @property
     def seconds(self) -> int:

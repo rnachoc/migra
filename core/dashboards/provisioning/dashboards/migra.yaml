@@ -1,0 +1,9 @@
+# Loads the dashboards of this directory. Nobody can change them in the browser.
+apiVersion: 1
+
+providers:
+  - name: migra
+    type: file
+    allowUiUpdates: false
+    options:
+      path: /migra-dashboards

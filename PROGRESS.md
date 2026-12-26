@@ -16,7 +16,8 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 - **Phase 9: done, 2026-12-26.** CI green on GitHub (run 51997070116).
 - **Phase 10: done, 2026-12-26.**
 - **Phase 11: done, 2026-12-26.**
-- **Next: phase 14, then 12.** Phase 14 comes first because the benchmark reads its tables.
+- **Phase 14: done, 2026-12-26**, before phase 12 because the benchmark uses its facts.
+- **Next: phase 12** (`prompts/12-benchmark-and-ablations.md`).
 
 ## Phase 0 (2026-12-21)
 
@@ -384,3 +385,31 @@ The first certain difference is the product with an empty family code. Most of t
 
 - Applications that keep a session in a cookie do not work behind the proxy.
 - The new version gets one request at a time, so nothing is known about its speed under load.
+
+## Phase 14 (2026-12-26)
+
+### Done
+
+- `mcp/` is an MCP server with four tools that only read. Its key is one of a `VIEWER`, and core refuses everything else for it (ADR 0020).
+- `make test-run` asks it the two questions of the plan about a real run: how the migration is going, and which steps are blocked and why.
+- `core/dashboards` has a Grafana dashboard with attempts, time, tokens and cost. Its database account can read four views and no table. `make dashboards` adds it to the demo.
+- `agent.micro_usd` is a new fact: the price of a conversation as the SDK reports it.
+
+### Measured (keyless baseline)
+
+| What | Result |
+|---|---|
+| `make demo` | 5 steps in 19 minutes, with the console, the git host and the dashboard at its end |
+| Claude Code 2.1.302 with Claude Haiku 5.5, "How is the migration going?" | 3 answers of 3 with the right steps, states and pull requests, after two changes that the first answers asked for |
+| The same, "Which steps are blocked, and why?" | right the one time it was asked after the changes |
+
+The first answers had mistakes that came from us. The tools mixed the rules that failed with the ones that nobody could measure, gave the numbers of the pull requests in a form that looks like counts, and used the names of our states without their meaning. The dashboard had the first mistake too.
+
+### Missing or open
+
+- The cost panel has never shown a real price, because Migra has not run with a real model.
+
+### Known problems
+
+- One of the right answers also said that `build-plugins` waits for two steps, and it waits for one. The tools cannot prevent this.
+- A conversation that a limit stopped has tokens and no price, so the cost can be too low.

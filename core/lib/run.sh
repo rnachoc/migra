@@ -30,6 +30,10 @@ start_run() {
     sh "$repo_root/scripts/new-api-key.sh" test-operator OPERATOR >"$run_tmp/key"
     run_key=$(sed -n 's/^key, for the caller: *//p' "$run_tmp/key")
     run_entry=$(sed -n 's/^entry, for MIGRA_API_KEYS: *//p' "$run_tmp/key")
+    # The key of the MCP server, alone in its file. It can only read.
+    sh "$repo_root/scripts/new-api-key.sh" mcp VIEWER >"$run_tmp/viewer"
+    (umask 077 && sed -n 's/^key, for the caller: *//p' "$run_tmp/viewer" >"$run_tmp/viewer.key")
+    run_entry=$run_entry,$(sed -n 's/^entry, for MIGRA_API_KEYS: *//p' "$run_tmp/viewer")
 
     start_gate >"$run_tmp/up.log" 2>&1 || { cat "$run_tmp/up.log" >&2; return 1; }
     start_services "$run_name"
@@ -131,6 +135,7 @@ end_run() {
     fi
     if [ -n "$run_tmp" ] && [ -n "${CONSOLE_PORT:-}" ]; then
         echo "The console is at http://127.0.0.1:$CONSOLE_PORT/ and asks for the key in $run_tmp/key"
+        echo "The key that can only read is in $run_tmp/viewer.key"
     elif [ -n "$run_tmp" ]; then
         rm -rf "$run_tmp"
     fi

@@ -77,6 +77,8 @@ def run(task: StepTask, out: Path, reader: TextIO, writer: TextIO, environment: 
         "agent.tokens": budget.tokens,
         "agent.seconds": budget.seconds,
     }
+    if budget.micro_usd is not None:
+        facts["agent.micro_usd"] = budget.micro_usd
     (out / "facts").write_text("".join(f"{name} {value}\n" for name, value in facts.items()), encoding="utf-8")
     places = "".join(
         f"\nText that talks to an agent: {path}, line {line}." for path, line in sorted(session.injections)

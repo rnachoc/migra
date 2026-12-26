@@ -1,6 +1,6 @@
 # Architecture
 
-Status: phase 11. Most of this document describes the target design. The section "What exists today" says what is built.
+Status: phase 14. Most of this document describes the target design. The section "What exists today" says what is built.
 
 ## The idea in one paragraph
 
@@ -67,13 +67,15 @@ sandbox of a run ── network of that run ── maven-gate ── maven ─�
 
 The network of a run and `maven` are internal and isolated: no route outside Docker, and no address of the host. `infra` holds the other services and touches none of these.
 
-## What exists today (phase 11)
+## What exists today (phase 14)
 
 - `core` (ADR 0015): Spring Boot 4.2.1 on Java 25. `POST /api/v1/runs` starts a run of a target that has a plan, and `GET /api/v1/runs/{id}` shows its steps, decisions and facts. A Temporal workflow walks the plan, the gate decides each step with the rules in `gate-rules.yaml`, and PostgreSQL keeps the state, the audit log and the outbox for Kafka. The gate has rules about cheats, recipes, build, tests, the goal of the step, the answers to recorded requests, the characterization tests, the mutation score, the known vulnerabilities and the latency (ADR 0017). A step is ready when its pull request is open.
 - `core/step-runner.sh`: runs on the host and does the work that core asks for through files, because core has no access to Docker. `verifier/measure-step.sh` does one attempt of a step and prints its facts. `verifier/record-net.sh` records the safety net of an application before anything changes, and `verifier/check-net.sh` compares a green build with it.
 - `forge`: the pull requests (ADR 0017). `forge/publish.sh` pushes the code of a step to a branch and opens a pull request with the evidence on a local Gitea. The account of Migra cannot merge, and `forge/test.sh` tries it. `core/demo.sh` shows a whole run.
 - `console` (ADR 0018): an Angular application that core serves. It shows the runs, the plan as a graph, the decisions with the measured facts, the evidence of each attempt with the answers side by side, and the steps that wait for a person. It only reads.
 - `shadow` (ADR 0019): a proxy that answers every client with the old version and repeats each request on the new one. It publishes the differences to Kafka and says if the new version could take over. `shadow/demo.sh` shows a trap that only the traffic of clients finds.
+- `mcp` (ADR 0020): a read-only MCP server that says how a migration is going and which steps are blocked and why. `mcp/README.md` says how to use it from Claude Code.
+- `core/dashboards` (ADR 0020): a Grafana dashboard with attempts, time, tokens and cost, on views of the database that hold no code.
 - `core/verify-audit.sh`: checks the audit log with a program that shares no code with core.
 - `agent` (ADR 0016): `agent/run-agent.sh` lets the agent work on one attempt of a step. It runs in a container without the code and without Docker, and talks to the tool server through pipes. Without a key a repairer with a short list of rules does the work. With `MIGRA_MODEL` and a key it is Claude, through the Agent SDK with the seven tools of the sandbox and no others. Each attempt has a budget, and leaves its telemetry, its facts for the gate and a diagnosis for a person. Text that talks to an agent is reported.
 - `sandbox`: images for JDK 8, 11, 17, 21 and 25 and a smoke test that checks version, compilation, non-root user, read-only root and no network.
@@ -92,6 +94,6 @@ The network of a run and `maven` are internal and isolated: no route outside Doc
 
 ## Limitations
 
-- Everything after phase 11 in this document is design, not code. It will change as phases land, and the ADRs record why.
+- Everything after phase 14 in this document is design, not code. It will change as phases land, and the ADRs record why.
 - The Temporal dev server stores its state in a single file. It is fine for a local demo and not a production setup.
 - Container isolation is not a virtual machine (ADR 0004).

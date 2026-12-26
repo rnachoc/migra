@@ -105,10 +105,11 @@ class ClaudeModel:
         """Turn the end of the conversation into a report."""
         if result is None:
             return Report(Outcome.GAVE_UP, "The conversation with the model ended without a result.")
+        self._budget.micro_usd = round((result.total_cost_usd or 0) * 1_000_000)
         self._events.write(
             "MODEL_END",
             turns=result.num_turns,
-            micro_usd=int((result.total_cost_usd or 0) * 1_000_000),
+            micro_usd=self._budget.micro_usd,
             end=result.subtype,
         )
         if result.subtype in ("error_max_turns", "error_max_budget_usd"):

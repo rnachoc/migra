@@ -4,7 +4,7 @@
 
 Migra is an agent that modernizes legacy Java applications (Java 8, Java EE/javax, Spring 4 with XML, Hibernate 4/5) to Java 25 and Spring Boot 4.2, in small pull requests. Before it opens each pull request, it shows with tests that the behavior did not change.
 
-> **Status: phase 11.** The repository skeleton and the local infrastructure exist. So do the trap catalogue, the generator of the synthetic legacy app with its hidden oracles, the sandbox with the tools that the agent will use, the analyzer that writes the inventory and the migration plan of an application, the replay that compares two versions over HTTP, the characterization tests that are kept only when they raise the mutation score, the runner that applies the OpenRewrite recipes of a step, the service that walks the plan, decides each step with a gate of rules and keeps an audit log, the agent that repairs what the recipes leave, the pull requests with their evidence on a local git host, a console that shows all of it, and a proxy that compares both versions with the traffic of clients. Without a key a small list of rules does that work, and it is not enough for a whole application. Migra has not run with a real model yet. There are no results to report, and this README contains no numbers on purpose. See [PROGRESS.md](PROGRESS.md) and [PLAN.md](PLAN.md) (in Spanish).
+> **Status: phase 14 (phases 12 and 13 are open).** The repository skeleton and the local infrastructure exist. So do the trap catalogue, the generator of the synthetic legacy app with its hidden oracles, the sandbox with the tools that the agent will use, the analyzer that writes the inventory and the migration plan of an application, the replay that compares two versions over HTTP, the characterization tests that are kept only when they raise the mutation score, the runner that applies the OpenRewrite recipes of a step, the service that walks the plan, decides each step with a gate of rules and keeps an audit log, the agent that repairs what the recipes leave, the pull requests with their evidence on a local git host, a console that shows all of it, a proxy that compares both versions with the traffic of clients, and an MCP server that answers questions about a migration. Without a key a small list of rules does that work, and it is not enough for a whole application. Migra has not run with a real model yet. There are no results to report, and this README contains no numbers on purpose. See [PROGRESS.md](PROGRESS.md) and [PLAN.md](PLAN.md) (in Spanish).
 
 ## The problem
 
@@ -48,6 +48,8 @@ The plan of a run, with the end of each step:
 An attempt that the gate sent back, although its build and its tests were green:
 
 ![The console shows an attempt: the rules that failed, the measured facts and the answers that changed](docs/images/console-step.png)
+
+You can also ask. `mcp/` is an MCP server that only reads, for a client such as Claude Code: "How is the migration going?", "Which steps are blocked, and why?" ([how to use it](mcp/README.md)). `make dashboards` adds a Grafana dashboard with the attempts, the time, the tokens and the cost.
 
 ## Before the new version takes over
 

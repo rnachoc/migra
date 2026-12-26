@@ -1,0 +1,32 @@
+[project]
+name = "migra-mcp"
+version = "0.0.1"
+description = "Answers questions about the migrations of Migra over MCP. It can only read."
+license = "Apache-2.0"
+requires-python = "==3.13.*"
+# The SDK of the protocol, pinned in docs/adr/0020.
+dependencies = ["mcp==2.4.1"]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]
+
+[build-system]
+requires = ["uv_build==0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "migra_mcp"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]

@@ -26,7 +26,7 @@ SYNTHETIC := synthetic-0
 VARIANTS := dev-0 dev-1 dev-2 eval-0 eval-1 eval-2
 
 .DEFAULT_GOAL := help
-.PHONY: help up down ps gate-dirs test test-core test-run agent-image test-agent test-sandbox test-maven-gate test-escape tool-server test-tool-server maven-allowlist analyzer osv-database targets-golden test-analyzer analyzer-golden verifier test-verifier observer test-characterization characterization-report test-recipes recipes-report keyless-run synthetic-build test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock run-tools osv-fixture test-forge demo demo-stop console test-console console-recording console-screenshots replay shadow test-shadow eval
+.PHONY: help up down ps gate-dirs test test-core test-run agent-image test-agent test-sandbox test-maven-gate test-escape tool-server test-tool-server maven-allowlist analyzer osv-database targets-golden test-analyzer analyzer-golden verifier test-verifier observer test-characterization characterization-report test-recipes recipes-report keyless-run synthetic-build test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock run-tools osv-fixture test-forge demo demo-stop console test-console console-recording console-screenshots test-shadow mcp-image test-mcp mcp-lock test-dashboards dashboards eval
 
 help: ## List the targets
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -46,7 +46,7 @@ down: .env ## Stop the local infrastructure (volumes are kept)
 ps: .env ## Show service status
 	$(COMPOSE) ps
 
-test: test-core test-run test-forge test-console test-agent test-sandbox test-maven-gate test-escape test-tool-server test-analyzer test-probes test-targets test-verifier test-characterization test-recipes test-shadow lint-ci ## Run every test suite and check (no infrastructure needed)
+test: test-core test-mcp test-run test-dashboards test-forge test-console test-agent test-sandbox test-maven-gate test-escape test-tool-server test-analyzer test-probes test-targets test-verifier test-characterization test-recipes test-shadow lint-ci ## Run every test suite and check (no infrastructure needed)
 
 test-core: ## Build and test core with a real PostgreSQL, Kafka and Temporal, and tamper with its audit log
 	@mkdir -p "$(M2_DIR)"
@@ -57,6 +57,7 @@ test-core: ## Build and test core with a real PostgreSQL, Kafka and Temporal, an
 
 # Everything that a run needs, except core itself, which make test-core builds.
 run-tools: .env gate-dirs analyzer tool-server observer verifier synthetic-build agent-image console
+	docker build -q --target test -t migra-mcp-test $(AGENT_BUILD_ARGS) mcp >/dev/null
 
 console: ## Build the console into console/dist, where core finds it
 	docker build -q --target dist --output console/dist/console/browser $(CONSOLE_BUILD_ARGS) console
@@ -242,12 +243,32 @@ hooks: ## Install the git pre-commit hook (gitleaks on staged changes)
 	git config core.hooksPath scripts/git-hooks
 	@echo "pre-commit hook installed (scripts/git-hooks/pre-commit)"
 
+mcp-image: ## Build the image of the MCP server, which a client such as Claude Code starts (mcp/README.md)
+	docker build -q --target runtime -t migra-mcp $(AGENT_BUILD_ARGS) mcp >/dev/null
+
+test-mcp: ## Lint and test the MCP server with the client of the SDK
+	docker build -q --target test -t migra-mcp-test $(AGENT_BUILD_ARGS) mcp >/dev/null
+	docker run --rm --network none migra-mcp-test
+
+mcp-lock: ## Regenerate mcp/uv.lock after changing mcp/pyproject.toml
+	docker build -q --target tooling -t migra-mcp-tooling $(AGENT_BUILD_ARGS) mcp >/dev/null
+	docker run --rm -v "$(CURDIR)/mcp:/app" migra-mcp-tooling uv lock
+
+test-dashboards: ## Ask Grafana for every panel on a small database, and check that its account reaches nothing else
+	docker build -q --target test -t migra-agent-test $(AGENT_BUILD_ARGS) agent >/dev/null
+	docker run --rm -v "$(CURDIR)/core:/core:ro" -w /core/dashboards migra-agent-test sh -c \
+		"ruff check --no-cache --config ../evidence/ruff.toml . && ruff format --no-cache --config ../evidence/ruff.toml --check ."
+	sh core/dashboards-test.sh
+
 agent-lock: ## Regenerate agent/uv.lock after changing agent/pyproject.toml
 	docker build -q --target tooling -t migra-agent-tooling $(AGENT_BUILD_ARGS) agent >/dev/null
 	docker run --rm -v "$(CURDIR)/agent:/app" migra-agent-tooling uv lock
 
 demo: test-core run-tools osv-database ## The end-to-end demo without a key. Its console stays at http://127.0.0.1:3003 and its pull requests at http://127.0.0.1:3002
 	sh core/demo.sh $(SYNTHETIC)
+
+dashboards: ## Add Grafana to the demo, at http://127.0.0.1:3004/d/migra (after make demo)
+	sh core/demo.sh dashboards
 
 demo-stop: ## Remove everything that the demo left running
 	sh core/demo.sh stop

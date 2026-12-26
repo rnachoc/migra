@@ -1,0 +1,18 @@
+# The database of core, with the account that can only read its reports (core/dashboards/reader.sql).
+apiVersion: 1
+
+datasources:
+  - name: Migra
+    type: grafana-postgresql-datasource
+    uid: migra
+    url: postgres:5432
+    user: migra_reader
+    isDefault: true
+    editable: false
+    jsonData:
+      database: migra
+      sslmode: disable
+      postgresVersion: 1500
+      maxOpenConns: 5
+    secureJsonData:
+      password: $MIGRA_READER_PASSWORD

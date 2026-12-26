@@ -155,6 +155,7 @@ def test_calls_reach_the_tool_server_and_the_answers_the_model(api: _Api) -> Non
     assert "class Secret" in json.dumps(api.requests[1]["messages"])
     assert "Secret" not in telemetry
     assert budget.tokens >= 200
+    assert budget.micro_usd is not None
 
 
 def test_a_spent_budget_ends_the_conversation(api: _Api) -> None:
