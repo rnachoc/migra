@@ -7,7 +7,8 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 - **Phase 0: done, 2026-12-21.** CI green on GitHub (run 50804923071: `make test` and gitleaks over the full history).
 - **Phase 1: done, 2026-12-25.** CI green on GitHub, together with the first commits of phase 2 (run 51867766437).
 - **Phase 2: done, 2026-12-26.** Every commit is pushed (the author asked for a push after each commit on 2026-12-26).
-- **Next: phase 3** (`prompts/03-analyzer-and-plan-dag.md`).
+- **Phase 3: done, 2026-12-26.** The author asked for the next phases to follow without a stop for approval.
+- **Next: phase 4** (`prompts/04-safety-net-traffic-replay.md`).
 
 ## Phase 0 (2026-12-21)
 
@@ -125,3 +126,34 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 - The summary of a test run can be forged by the code under test. It informs the agent and is never evidence.
 - `make help` prints the name of the Makefile instead of the targets, because `grep` gets two files. Not fixed here: it comes from phase 0.
 - Docker Desktop stopped once during the work, and every suite failed until it was started again.
+
+## Phase 3 (2026-12-26)
+
+### Done
+
+- `rewrite-worker/`: an analyzer in Java 25 that reads a legacy application and writes `inventory.json` and `plan.json` (ADR 0011). It reads class files, the dependency tree of Maven and configuration files. No model is involved.
+- `rewrite-worker/analyze.sh`: builds the application with JDK 8 in the sandbox, without network, and then reads the result with JDK 25. The code of the application never runs in the second step.
+- Findings: packages that move to `jakarta`, JDK classes and methods that are gone, deep reflection, serialization, default locale and charset, and configuration that the next versions read in another way.
+- Advisories from the public OSV database, downloaded once and read without network. `targets/advisories/` keeps the ones that the tests need.
+- The plan has fixed steps with fixed edges. A step is there only if the inventory has a reason for it, and it carries the modules, the evidence and a risk.
+- What the analyzer could not read goes to a list called `skipped`, so that a gap is not taken for a clean result.
+- Golden tests over three dev variants, Spring PetClinic and JPetStore, each at a pinned commit. Two of them are applications that this project did not write.
+- One review of the Java code. Its nine findings are fixed.
+
+### Measured (same machine as phase 0, one run each, not averages)
+
+- Analyzer: 182 unit tests. Line coverage 96.6% and branch coverage 93.0%, measured with JaCoCo 0.8.14 from the command line.
+- Golden test of the five applications: 46 s with the advisories of the repository and 61 s with the whole OSV database. The reports are the same except for the digest of the database.
+- Findings and steps: dev-0 20 and 12, dev-1 10 and 12, dev-2 16 and 12, JPetStore 3 and 11, PetClinic 0 and 8.
+- `make test`: 410 s in a clean clone on the WSL file system, the sum of its parts, while other work ran on the machine.
+
+### Missing or open
+
+- Phase 6: the names of the OpenRewrite recipes in the plan come from ADR 0001. Verify them against the pinned versions.
+- The analyzer marks the files that use Hibernate, Spring MVC or Spring Security. It does not say which change of behavior applies. Finding those is the work of the replay and of the characterization tests.
+- `docs/EVALS.md` has to say that the analyzer was developed looking at the dev variants.
+
+### Known problems
+
+- `make help` still prints the name of the Makefile (from phase 0).
+- JPetStore declares its whole directory as a resource directory. The analyzer does not read it and says so in `skipped`.
