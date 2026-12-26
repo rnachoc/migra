@@ -15,7 +15,8 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 - **Phase 8: done, 2026-12-26.** CI green on GitHub (run 51985570114).
 - **Phase 9: done, 2026-12-26.** CI green on GitHub (run 51997070116).
 - **Phase 10: done, 2026-12-26.**
-- **Next: phase 11** (`prompts/11-shadow-traffic.md`).
+- **Phase 11: done, 2026-12-26.**
+- **Next: phase 14, then 12.** Phase 14 comes first because the benchmark reads its tables.
 
 ## Phase 0 (2026-12-21)
 
@@ -356,3 +357,30 @@ In phase 8 the same plan had 5 READY steps, and the oracles found changed behavi
 ### Known problems
 
 - The evidence of a real application can have personal data in its answers, and everybody with a key that can read sees it (ADR 0018).
+
+## Phase 11 (2026-12-26)
+
+### Done
+
+- `shadow/` is a proxy in front of the old version. Clients always get the answer of the old version. The new one gets a copy of each request, and the differences go to Kafka without client data (ADR 0019).
+- `PromotionPolicy` decides with thresholds in code: promote, wait or reject. Migra does not move traffic.
+- `make test-shadow` shows a trap that the recorded scenario misses and the traffic of clients finds. As a control, the legacy application next to itself gets the verdict to promote.
+
+### Measured (keyless baseline, synthetic application, one run)
+
+| What | Compared | Different | Verdict |
+|---|---|---|---|
+| Recorded scenario against the new version | 1150 | 0 | |
+| Clients, old version against itself | 2850 | 0 certain, 11 uncertain | promote |
+| Clients, old version against the new one | 2850 | 455 certain, 650 uncertain | reject |
+
+The first certain difference is the product with an empty family code. Most of the later ones are its consequences, because the two databases differ from there on.
+
+### Missing or open
+
+- The clients of the demo come from a program that we wrote knowing the trap. This shows that the proxy works. It does not show how many problems real traffic would find.
+
+### Known problems
+
+- Applications that keep a session in a cookie do not work behind the proxy.
+- The new version gets one request at a time, so nothing is known about its speed under load.

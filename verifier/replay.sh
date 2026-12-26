@@ -24,7 +24,7 @@ data=$repo_root/.data
 env_dir=$data/targets/$variant/env
 output=$data/replay/$variant
 scenario=$repo_root/targets/replay/brisa
-jar=$repo_root/verifier/target/verifier.jar
+jar=$repo_root/verifier/target/verifier-app.jar
 : "${MAVEN_JDK8_IMAGE:?run through make}" "${MAVEN_JDK25_IMAGE:?}" "${POSTGRES_IMAGE:?}"
 [ -f "$jar" ] || { echo "the verifier is not built (run make verifier)" >&2; exit 65; }
 # shellcheck source=targets/lib/brisa-stack.sh

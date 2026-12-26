@@ -3,17 +3,11 @@ package io.github.rnachoc.migra.verifier.traffic;
 import io.github.rnachoc.migra.verifier.VerifierException;
 import java.net.URI;
 import java.net.http.HttpClient;
-import java.net.http.HttpHeaders;
 import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.time.Duration;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-import java.util.SortedMap;
-import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
@@ -30,9 +24,6 @@ public final class HttpSender implements Sender, AutoCloseable {
     private static final Duration TIMEOUT = Duration.ofSeconds(30);
     private static final Duration PAUSE = Duration.ofMillis(500);
     private static final long MAX_BODY_BYTES = 10_485_760;
-    /** They describe the connection or the moment, not the answer. */
-    private static final Set<String> NOT_RECORDED =
-            Set.of("date", "connection", "keep-alive", "transfer-encoding", "content-length");
 
     private final HttpClient client;
     private final String baseUrl;
@@ -86,33 +77,15 @@ public final class HttpSender implements Sender, AutoCloseable {
                 BodyHandlers.limiting(BodyHandlers.ofByteArray(), MAX_BODY_BYTES));
         try {
             HttpResponse<byte[]> response = pending.get(timeout.toMillis(), TimeUnit.MILLISECONDS);
-            return new Answer(response.statusCode(), headers(response.headers()), Body.of(response.body()), null);
+            return Answer.of(response.statusCode(), response.headers(), response.body());
         } catch (ExecutionException e) {
-            return noAnswer(e.getCause());
+            return Answer.none(e.getCause());
         } catch (TimeoutException e) {
             pending.cancel(true);
-            return noAnswer(e);
+            return Answer.none(e);
         } catch (InterruptedException e) {
             throw interrupted(e);
         }
-    }
-
-    /** Describes that there was no answer, or only a part of one. */
-    private static Answer noAnswer(Throwable cause) {
-        return new Answer(0, new TreeMap<>(), Body.of(new byte[0]), cause.getClass().getSimpleName());
-    }
-
-    /** Returns the headers to record. A cookie keeps its name, its attributes and whether it has a value. */
-    private static SortedMap<String, List<String>> headers(HttpHeaders headers) {
-        SortedMap<String, List<String>> recorded = new TreeMap<>();
-        headers.map().forEach((name, values) -> {
-            String key = name.toLowerCase(Locale.ROOT);
-            if (!NOT_RECORDED.contains(key)) {
-                recorded.put(key, "set-cookie".equals(key)
-                        ? values.stream().map(value -> value.replaceFirst("^([^=;]*)=[^;]+", "$1=*")).toList() : List.copyOf(values));
-            }
-        });
-        return recorded;
     }
 
     /** Keeps the interruption and turns it into an error of this program. */

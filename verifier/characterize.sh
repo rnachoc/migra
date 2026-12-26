@@ -67,7 +67,7 @@ step() {
 # verifier <arguments...>: runs one command of the verifier, which only sees the working directory.
 verifier() {
     docker run --rm --network none --read-only --tmpfs /tmp --user "$(id -u):$(id -g)" --entrypoint java \
-        --cap-drop ALL --security-opt no-new-privileges -v "$repo_root/verifier/target/verifier.jar:/verifier.jar:ro" \
+        --cap-drop ALL --security-opt no-new-privileges -v "$repo_root/verifier/target/verifier-app.jar:/verifier.jar:ro" \
         -v "$work:/work" -w /work "$MAVEN_JDK25_IMAGE" -jar /verifier.jar "$@"
 }
 # names <list of sources>: prints the class names of some source files.

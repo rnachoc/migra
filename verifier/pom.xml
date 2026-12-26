@@ -54,6 +54,10 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- shadow/ uses the plain jar as a library, so the one that runs has a name of its own. -->
+                    <classifier>app</classifier>
+                </configuration>
             </plugin>
         </plugins>
     </build>

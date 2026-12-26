@@ -52,4 +52,4 @@ Target side: JDK 25 (Temurin), Spring Boot 4.2.1 BOM (Spring Framework 7.1.1, Sp
 - Traps 8 and 18 are reproduced against a naive rewrite chosen by us, not against the output of a real recipe. Phase 6 compares them with the OpenRewrite result.
 - Trap 9 depends on simulating a Windows server with `-Dfile.encoding=Cp1252`. JEP 400 says that setting was never supported on the command line before JDK 18; it works on the pinned JDK 8.
 - Trap 10 depends on the CLDR version shipped with the pinned JDK 25. A later JDK may change the strings again.
-- Some traps only appear under real traffic (phase 11). None of the kept traps needs it.
+- Some traps only appear when a client sends something that no scenario has. Trap 17 is one: the recorded scenario has no empty family code, so the replay finds no difference. `shadow/demo.sh` finds it with the traffic of clients (ADR 0019), and the characterization tests find it in the class.

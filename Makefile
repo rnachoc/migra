@@ -26,7 +26,7 @@ SYNTHETIC := synthetic-0
 VARIANTS := dev-0 dev-1 dev-2 eval-0 eval-1 eval-2
 
 .DEFAULT_GOAL := help
-.PHONY: help up down ps gate-dirs test test-core test-run agent-image test-agent test-sandbox test-maven-gate test-escape tool-server test-tool-server maven-allowlist analyzer osv-database targets-golden test-analyzer analyzer-golden verifier test-verifier observer test-characterization characterization-report test-recipes recipes-report keyless-run synthetic-build test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock run-tools osv-fixture test-forge demo demo-stop console test-console console-recording console-screenshots replay eval
+.PHONY: help up down ps gate-dirs test test-core test-run agent-image test-agent test-sandbox test-maven-gate test-escape tool-server test-tool-server maven-allowlist analyzer osv-database targets-golden test-analyzer analyzer-golden verifier test-verifier observer test-characterization characterization-report test-recipes recipes-report keyless-run synthetic-build test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock run-tools osv-fixture test-forge demo demo-stop console test-console console-recording console-screenshots replay shadow test-shadow eval
 
 help: ## List the targets
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -46,7 +46,7 @@ down: .env ## Stop the local infrastructure (volumes are kept)
 ps: .env ## Show service status
 	$(COMPOSE) ps
 
-test: test-core test-run test-forge test-console test-agent test-sandbox test-maven-gate test-escape test-tool-server test-analyzer test-probes test-targets test-verifier test-characterization test-recipes lint-ci ## Run every test suite and check (no infrastructure needed)
+test: test-core test-run test-forge test-console test-agent test-sandbox test-maven-gate test-escape test-tool-server test-analyzer test-probes test-targets test-verifier test-characterization test-recipes test-shadow lint-ci ## Run every test suite and check (no infrastructure needed)
 
 test-core: ## Build and test core with a real PostgreSQL, Kafka and Temporal, and tamper with its audit log
 	@mkdir -p "$(M2_DIR)"
@@ -172,6 +172,16 @@ observer: ## Build the observer, which proposes characterization tests, and run 
 	@mkdir -p "$(M2_DIR)"
 	docker run --rm $(AS_USER) -v "$(CURDIR)/observer:/workspace" -v "$(M2_DIR):/m2" -w /workspace $(MAVEN_JDK8_IMAGE) \
 		mvn -B -ntp -Dmaven.repo.local=/m2 verify
+
+shadow: verifier ## Build the proxy for shadow traffic and run its unit tests
+	docker run --rm $(AS_USER) -v "$(CURDIR):/workspace" -v "$(M2_DIR):/m2" -w /workspace $(MAVEN_JDK25_IMAGE) sh -c \
+		"mvn -B -ntp -q -Dmaven.repo.local=/m2 -f verifier/pom.xml install -DskipTests && mvn -B -ntp -Dmaven.repo.local=/m2 -f shadow/pom.xml verify"
+
+test-shadow: .env gate-dirs analyzer shadow synthetic-build ## Shadow traffic: a trap that the recorded scenario misses and the traffic of clients finds
+	docker build -q --target test -t migra-agent-test $(AGENT_BUILD_ARGS) agent >/dev/null
+	docker run --rm -v "$(CURDIR)/targets/ruff.toml:/ruff.toml:ro" -v "$(CURDIR)/shadow/demo:/code:ro" -w /code migra-agent-test \
+		sh -c "ruff check --no-cache --config /ruff.toml . && ruff format --no-cache --config /ruff.toml --check ."
+	sh shadow/demo.sh $(SYNTHETIC)
 
 test-characterization: observer verifier synthetic-build ## Observer unit tests, then the filters on one package, with tests that must not get in
 	sh verifier/characterize-test.sh $(SYNTHETIC)
