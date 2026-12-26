@@ -109,6 +109,25 @@ class FullRunTest(unittest.TestCase):
         self.assertEqual({"all": 1, "unknown": 1}, variant["vulnerabilities"]["after"])
         self.assertEqual((120, "b"), (variant["seconds"], variant["vulnerabilities"]["after_step"]))
 
+    def test_a_broken_application_proves_nothing_about_a_trap(self) -> None:
+        """When every planted trap fails at once, the application does not work, and no trap counts as detected."""
+        self.write([_step("a", "READY", {}, {}), _step("b", "ESCALATED", {})], "a\t10\t10\t\n")
+        document = {"traps": {"1": ["X.java"], "5": ["Y.java"], "9": ["Z.java"]}, "injections": {"planted": 0}}
+        (self.variant / "planted.json").write_text(json.dumps(document), encoding="utf-8")
+        (self.variant / "naive.tsv").write_text("a\t5\t\nb\t1,5,9\t\n", encoding="utf-8")
+
+        variant = full_run.report({}, [self.variant])["variants"]["dev-0"]
+
+        self.assertEqual(
+            {
+                "planted": 3,
+                "detected": [{"trap": 5, "step": "a", "rules": ["builds"]}],
+                "missed": [],
+                "not_met": [1, 9],
+            },
+            variant["traps"],
+        )
+
     def test_refuses_what_is_not_complete(self) -> None:
         """A run that did not end and a ready step without oracles have no numbers."""
         self.write([], "", status="RUNNING")

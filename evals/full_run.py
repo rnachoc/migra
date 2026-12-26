@@ -58,8 +58,10 @@ def traps(directory: Path, planted: dict[str, list[str]], steps: list[dict[str, 
     """Say which planted traps were detected, which ones went into a pull request, and which ones nobody met.
 
     A trap is detected when the first attempt of a step runs into it and a rule that looks at behavior sends the step
-    back. Running into it means that its oracle fails, or that one of its files does not compile.
+    back. Running into it means that its oracle fails, or that one of its files does not compile. When every oracle with
+    a trap fails at once, the application as a whole does not work, and that proves nothing about any of them.
     """
+    known = {int(trap) for trap in planted}
     missed = {trap for step in steps for trap in step.get("failing_traps", [])}
     detected: dict[int, dict[str, Any]] = {}
     for line in (directory / "naive.tsv").read_text(encoding="utf-8").splitlines():
@@ -68,12 +70,13 @@ def traps(directory: Path, planted: dict[str, list[str]], steps: list[dict[str, 
         rules = [rule for rule in step["first_broken_rules"] if rule in CHECKS]
         files = set(broken.split(","))
         met = {int(trap) for trap in failing.split(",") if trap}
+        if met >= known:
+            met = set()
         met |= {int(trap) for trap, places in planted.items() if files & set(places)}
         # What an earlier pull request let through is not news in this step.
         for trap in sorted(met - missed):
             if rules:
                 detected.setdefault(trap, {"trap": trap, "step": name, "rules": rules})
-    known = {int(trap) for trap in planted}
     return {
         "planted": len(known),
         "detected": [detected[trap] for trap in sorted(detected)],
