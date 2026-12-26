@@ -1,0 +1,161 @@
+[
+  {
+    "key": "jakarta-namespace",
+    "title": "javax packages that become jakarta, and those that do not",
+    "text": "Spring Framework 6 and Spring Boot 3 need Jakarta EE 9 or later: javax.servlet, javax.persistence, javax.validation, javax.annotation (PostConstruct, Resource), javax.inject, javax.transaction, javax.jms, javax.mail and javax.ws.rs become jakarta.* with the same names. Maven coordinates change too, for example jakarta.servlet:jakarta.servlet-api. Settings such as javax.persistence.* in persistence.xml become jakarta.persistence.*. Packages of the JDK keep their name: javax.sql, javax.naming, javax.crypto, javax.net, javax.management, javax.xml.parsers, javax.xml.transform, javax.xml.stream, javax.annotation.processing and javax.transaction.xa.",
+    "sources": [
+      "https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-3.0-Migration-Guide",
+      "https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-6.0-Release-Notes",
+      "https://docs.oracle.com/en/java/javase/25/docs/api/allpackages-index.html"
+    ]
+  },
+  {
+    "key": "java-ee-modules",
+    "title": "JAXB, JAX-WS, activation and CORBA are not in the JDK any more",
+    "text": "JDK 11 removed the modules java.xml.ws, java.xml.bind, java.activation, java.xml.ws.annotation, java.corba and java.transaction, and the tools wsimport, wsgen, xjc and schemagen. Code that uses JAXB or JAX-WS needs them as normal dependencies: an API artifact to compile and an implementation at run time. There is no replacement for CORBA in the JDK.",
+    "sources": [
+      "https://openjdk.org/jeps/320"
+    ]
+  },
+  {
+    "key": "strong-encapsulation",
+    "title": "Reflection on JDK internals fails",
+    "text": "Since JDK 17 the option --illegal-access has no effect, and reflection on private members of java.* packages throws InaccessibleObjectException. First upgrade the library that does it. If that is not possible, open only the package it needs with --add-opens, for example --add-opens java.base/java.lang=ALL-UNNAMED, both for the application and in the argLine of surefire. sun.misc.Unsafe stays available in jdk.unsupported.",
+    "sources": [
+      "https://openjdk.org/jeps/403"
+    ]
+  },
+  {
+    "key": "default-charset",
+    "title": "The default charset is UTF-8 on every system",
+    "text": "Since JDK 18 the default charset is UTF-8, and not the one of the operating system. This changes FileReader, FileWriter, InputStreamReader, String.getBytes() and similar calls without a charset. Code that reads or writes files in another encoding, such as windows-1252, has to name it: new InputStreamReader(in, Charset.forName(\"windows-1252\")). -Dfile.encoding=COMPAT brings the old behavior back for the whole JVM. The encoding of the source files is another setting: project.build.sourceEncoding.",
+    "sources": [
+      "https://openjdk.org/jeps/400"
+    ]
+  },
+  {
+    "key": "locale-data",
+    "title": "Dates, currencies and names have other formats",
+    "text": "Since JDK 9 the locale data comes from CLDR by default. DateFormat, NumberFormat, DateTimeFormatter.ofLocalizedDate and names of months or currencies can print and parse other texts than in Java 8: for example 19-Mar-2024 becomes 19 Mar 2024 in Locale.UK. If the text leaves the application (files, messages, a database) or a test expects it, use an explicit pattern that gives the old text, such as new SimpleDateFormat(\"dd-MMM-yyyy\", locale). The old data (java.locale.providers=COMPAT) was only a temporary measure.",
+    "sources": [
+      "https://openjdk.org/jeps/252"
+    ]
+  },
+  {
+    "key": "security-manager",
+    "title": "The Security Manager cannot be used",
+    "text": "Since JDK 24 the Security Manager cannot be enabled. System.setSecurityManager throws UnsupportedOperationException, the check methods of SecurityManager always throw SecurityException, and starting with -Djava.security.manager is an error. Code that used it to stop System.exit or to limit plugins needs another way, for example a separate process.",
+    "sources": [
+      "https://openjdk.org/jeps/486"
+    ]
+  },
+  {
+    "key": "nashorn",
+    "title": "There is no JavaScript engine in the JDK",
+    "text": "JDK 15 removed Nashorn and the jjs tool. The API javax.script stays, but new ScriptEngineManager().getEngineByName(\"nashorn\") returns null unless an engine is a dependency of the application. Rules that were written as scripts can also move to Java, if tests show that they give the same results.",
+    "sources": [
+      "https://openjdk.org/jeps/372"
+    ]
+  },
+  {
+    "key": "finalizers",
+    "title": "finalize() is deprecated for removal",
+    "text": "Finalization is deprecated for removal since JDK 18 and still enabled by default. Code that closes resources in finalize() should use try-with-resources when the resource lives in one block, or java.lang.ref.Cleaner when it lives longer.",
+    "sources": [
+      "https://openjdk.org/jeps/421"
+    ]
+  },
+  {
+    "key": "spring-path-matching",
+    "title": "Trailing slashes and suffixes in controller paths",
+    "text": "Spring Framework 6.0 stopped matching a trailing slash by default: @GetMapping(\"/orders\") does not answer /orders/ any more. Spring Framework 7.0 removed the option trailingSlashMatch, suffix pattern matching (/orders.json for /orders) and content negotiation by path extension. If clients use those addresses, declare them: @GetMapping({\"/orders\", \"/orders/\"}).",
+    "sources": [
+      "https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-6.0-Release-Notes",
+      "https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-7.0-Release-Notes"
+    ]
+  },
+  {
+    "key": "spring-removed-apis",
+    "title": "APIs that Spring Framework 6 and 7 removed",
+    "text": "Removed in 6.0: Hessian, HTTP Invoker, JMS Invoker and JAX-WS remoting, dedicated EJB access (use JndiObjectFactoryBean or <jee:jndi-lookup>), CommonsMultipartResolver (use StandardServletMultipartResolver), Apache Tiles views and the Ehcache 2 support in org.springframework.cache.ehcache. Removed in 7.0: ListenableFuture (use CompletableFuture), the javax.annotation and javax.inject annotations (use the jakarta ones; the old ones are ignored), OkHttp3 and Theme support, and Undertow support.",
+    "sources": [
+      "https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-6.0-Release-Notes",
+      "https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-7.0-Release-Notes"
+    ]
+  },
+  {
+    "key": "spring-xml",
+    "title": "XML configuration still works",
+    "text": "Bean definitions in XML are supported in Spring Framework 7 and the <bean> namespace is not deprecated, so a step does not have to rewrite them as Java configuration. The <mvc:*> and <lang:*> namespaces are deprecated, without a date for their removal. In Spring Boot, load an XML file with @ImportResource.",
+    "sources": [
+      "https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-7.0-Release-Notes"
+    ]
+  },
+  {
+    "key": "parameter-names",
+    "title": "Compile with -parameters",
+    "text": "Spring Framework 6.1 does not read parameter names from the bytecode any more. @RequestParam, @PathVariable, constructor binding, SpEL expressions and cache keys that depend on a parameter name fail unless the code is compiled with -parameters (<parameters>true</parameters> in maven-compiler-plugin). The parent POM of Spring Boot sets it. The other way is to write the name in the annotation: @PathVariable(\"id\").",
+    "sources": [
+      "https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-6.1-Release-Notes"
+    ]
+  },
+  {
+    "key": "spring-boot-starters",
+    "title": "Spring Boot 4 has smaller modules and more starters",
+    "text": "Spring Boot 4 split its auto-configuration into modules, one for each technology, each with a starter spring-boot-starter-<technology> and a test starter spring-boot-starter-<technology>-test. A library on the classpath without its starter may not be configured any more: Flyway and Liquibase need spring-boot-starter-flyway and spring-boot-starter-liquibase. spring-boot-starter-classic and spring-boot-starter-test-classic bring all modules back for a first step. The baseline is Servlet 6.1, and there is no Undertow support. spring-boot-properties-migrator reports renamed properties at startup.",
+    "sources": [
+      "https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide"
+    ]
+  },
+  {
+    "key": "jackson-3",
+    "title": "Spring Boot 4 uses Jackson 3",
+    "text": "Jackson 3 moves from com.fasterxml.jackson to tools.jackson, in packages and Maven group ids. Only jackson-annotations keeps its old name, but @JsonSerialize and @JsonDeserialize move to tools.jackson.databind.annotation. ObjectMapper is immutable and is built with JsonMapper.builder(). Its exceptions are unchecked. java.time and Optional support is built in. Several defaults changed, so the JSON can change without an error: compare it with the recorded responses. spring.jackson.use-jackson2-defaults=true sets defaults close to those of Jackson 2.",
+    "sources": [
+      "https://github.com/FasterXML/jackson/blob/main/jackson3/MIGRATING_TO_JACKSON_3.md",
+      "https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide"
+    ]
+  },
+  {
+    "key": "hibernate-sequences",
+    "title": "Hibernate 6 expects one sequence for each entity",
+    "text": "Without an explicit generator, Hibernate 5 used one sequence hibernate_sequence. Hibernate 6 uses <entity name>_seq for each entity hierarchy, with an allocation size of 50. On an existing database this fails or gives ids that are taken. Either set hibernate.id.db_structure_naming_strategy to legacy or single, or declare @SequenceGenerator with the sequence and allocation size that the database has.",
+    "sources": [
+      "https://github.com/hibernate/hibernate-orm/blob/6.0/migration-guide.adoc"
+    ]
+  },
+  {
+    "key": "hibernate-types",
+    "title": "Type names and native query results in Hibernate 6",
+    "text": "@Type(type=\"yes_no\"), true_false and numeric_boolean are gone: use @Convert with YesNoConverter, TrueFalseConverter or NumericBooleanConverter, which keep the values of the column. @TypeDef and @TypeDefs were removed. A native query that returns BIGINT, count(*) included, gives Long and not BigInteger, so a cast to BigInteger fails at run time. The mappings of Duration, UUID and Instant changed too.",
+    "sources": [
+      "https://github.com/hibernate/hibernate-orm/blob/6.0/migration-guide.adoc"
+    ]
+  },
+  {
+    "key": "hibernate-queries",
+    "title": "Queries that Hibernate 6 does not accept or answers in another way",
+    "text": "The old Criteria API (session.createCriteria, Restrictions) was removed in 6.0: use the JPA Criteria API or HQL. Positional parameters start at 1. Query.iterate() was removed: use getResultStream() or list(). Entity duplicates from a join fetch are removed without distinct, and distinct always goes to the SQL. Text that HQL does not understand is not passed on to the SQL. Stored procedures need ProcedureCall or StoredProcedureQuery, not a native query. In 7.0, a query without a select clause needs its result type.",
+    "sources": [
+      "https://github.com/hibernate/hibernate-orm/blob/6.0/migration-guide.adoc",
+      "https://github.com/hibernate/hibernate-orm/blob/7.0/migration-guide.adoc"
+    ]
+  },
+  {
+    "key": "hibernate-session",
+    "title": "Session methods that Hibernate 7 removed",
+    "text": "save becomes persist, update becomes merge, saveOrUpdate becomes persist for a new entity or merge for a detached one, delete becomes remove, and load becomes getReference. They are not the same: persist returns nothing, and merge returns the managed copy and leaves its argument detached, so code has to go on with the result of merge. CascadeType.SAVE_UPDATE and DELETE of Hibernate were removed. Making an entity persistent now fails when a cascaded association points to a detached entity.",
+    "sources": [
+      "https://github.com/hibernate/hibernate-orm/blob/7.0/migration-guide.adoc"
+    ]
+  },
+  {
+    "key": "junit-4",
+    "title": "JUnit 4 tests on the JUnit Platform",
+    "text": "JUnit 3 and 4 tests need junit-vintage-engine in the test classpath. Without it they are not run, and the build does not fail: compare the number of tests before and after. The engine is deprecated and meant for the time of the migration. In JUnit Jupiter the annotations are in org.junit.jupiter.api, @Before becomes @BeforeEach, @RunWith becomes @ExtendWith, @Test(expected = X.class) becomes assertThrows, and the failure message is the last argument of an assertion, not the first. SpringRunner is deprecated in Spring Framework 7: use SpringExtension.",
+    "sources": [
+      "https://docs.junit.org/6.0.0/migrating-from-junit4.html",
+      "https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-7.0-Release-Notes"
+    ]
+  }
+]

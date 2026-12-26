@@ -25,7 +25,7 @@ SYNTHETIC := synthetic-0
 VARIANTS := dev-0 dev-1 dev-2 eval-0 eval-1 eval-2
 
 .DEFAULT_GOAL := help
-.PHONY: help up down ps gate-dirs test test-core test-agent test-sandbox test-maven-gate test-escape maven-allowlist test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock demo eval
+.PHONY: help up down ps gate-dirs test test-core test-agent test-sandbox test-maven-gate test-escape tool-server test-tool-server maven-allowlist test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock demo eval
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -45,7 +45,7 @@ down: .env ## Stop the local infrastructure (volumes are kept)
 ps: .env ## Show service status
 	$(COMPOSE) ps
 
-test: test-core test-agent test-sandbox test-maven-gate test-escape test-probes test-targets lint-ci ## Run every test suite and check (no infrastructure needed)
+test: test-core test-agent test-sandbox test-maven-gate test-escape test-tool-server test-probes test-targets lint-ci ## Run every test suite and check (no infrastructure needed)
 
 test-core: ## Build and test core (Java 25, Spring Boot)
 	@mkdir -p "$(M2_DIR)"
@@ -68,6 +68,15 @@ test-maven-gate: ## Lint and test the Maven gate (allowlist, step tokens, downlo
 
 test-escape: .env gate-dirs ## Try to break out of the sandbox: network, gate, filesystem, oracle store, limits
 	sh sandbox/escape-test.sh
+
+tool-server: ## Build the sandbox tool server and run its unit tests (patches, cheat patterns, build reports)
+	@mkdir -p "$(M2_DIR)"
+	docker run --rm $(AS_USER) -v "$(CURDIR)/sandbox/tool-server:/workspace" -v "$(M2_DIR):/m2" -w /workspace $(MAVEN_JDK25_IMAGE) \
+		mvn -B -ntp -Dmaven.repo.local=/m2 verify
+
+test-tool-server: .env gate-dirs tool-server ## Unit tests, then an MCP session with real builds in the sandbox
+	$(GEN) brisa_gen $(GEN_ROOTS) --sets synthetic --variants 1 --profile all
+	sh sandbox/tool-server-test.sh .data/targets/$(SYNTHETIC)/app
 
 maven-allowlist: ## Rebuild sandbox/maven-gate/allowlist.txt from trusted builds (needs network, review the diff)
 	@mkdir -p .data

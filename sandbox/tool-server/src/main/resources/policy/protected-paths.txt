@@ -1,0 +1,27 @@
+# Paths that no patch can touch: the safety net of the migration and what can switch it off.
+# One glob per line, without case. `**/` matches any number of directories, `*` stays inside one.
+# The last line that matches decides, and `!` takes a path out again.
+
+# Build output, but not a Java package with that name.
+**/target/**
+!**/src/**/target/**
+
+# Characterization tests, recorded traffic and golden files.
+**/src/characterization/**
+**/golden/**
+**/*.golden.*
+**/recordings/**
+
+# Configuration of the migration, of git and of Maven itself.
+.migra/**
+.git/**
+**/.gitattributes
+**/.mvn/**
+
+# Files that change how the test libraries run without a trace in the tests.
+**/junit-platform.properties
+**/testng*.xml
+**/META-INF/services/org.junit.**
+**/META-INF/services/org.testng.**
+**/META-INF/services/org.assertj.**
+**/mockito-extensions/**

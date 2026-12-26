@@ -44,6 +44,8 @@ case "$action" in
         mkdir "$step_dir" 2>/dev/null || { echo "refused: step $step already exists" >&2; exit 66; }
         mkdir -p "$step_dir/runs" "$step_dir/jobs/in" "$step_dir/jobs/out" "$step_dir/audit"
         cp -R "$source_dir" "$step_dir/workspace"
+        # Old classes and test reports of the source would count as results. Below src, target is a normal name.
+        find "$step_dir/workspace" -name src -prune -o -type d -name target -prune -exec rm -rf {} +
         echo "$jdk" >"$step_dir/jdk"
         echo "$step_dir"
         ;;
