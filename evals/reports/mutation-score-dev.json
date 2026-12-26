@@ -1,0 +1,320 @@
+{
+  "mode": "keyless baseline",
+  "set": "dev, seed 42: for development, not for publication",
+  "date": "2026-12-26",
+  "commit": "f148614",
+  "command": "make characterization-report",
+  "pit": "1.17.4 on JDK 8, default mutators, every class",
+  "variants": {
+    "dev-0": {
+      "proposed" : 128,
+      "do_not_compile" : 0,
+      "unstable" : 0,
+      "add_nothing" : 76,
+      "kept" : 52,
+      "slow_tests" : 1,
+      "before" : {
+        "mutants" : 1934,
+        "detected" : 352,
+        "percent" : 18.2
+      },
+      "after" : {
+        "mutants" : 1934,
+        "detected" : 1766,
+        "percent" : 91.3
+      },
+      "packages" : {
+        "com.brisa.pedidos.domain" : {
+          "mutants" : 311,
+          "before" : 32,
+          "after" : 279
+        },
+        "com.brisa.pedidos.persistence.hibernate" : {
+          "mutants" : 77,
+          "before" : 0,
+          "after" : 0
+        },
+        "com.brisa.pedidos.service.admin" : {
+          "mutants" : 7,
+          "before" : 0,
+          "after" : 7
+        },
+        "com.brisa.pedidos.service.dto" : {
+          "mutants" : 131,
+          "before" : 44,
+          "after" : 131
+        },
+        "com.brisa.pedidos.service.export" : {
+          "mutants" : 113,
+          "before" : 0,
+          "after" : 113
+        },
+        "com.brisa.pedidos.service.impl" : {
+          "mutants" : 432,
+          "before" : 0,
+          "after" : 432
+        },
+        "com.brisa.pedidos.service.imports" : {
+          "mutants" : 13,
+          "before" : 0,
+          "after" : 11
+        },
+        "com.brisa.pedidos.service.integration" : {
+          "mutants" : 5,
+          "before" : 0,
+          "after" : 4
+        },
+        "com.brisa.pedidos.service.jobs" : {
+          "mutants" : 19,
+          "before" : 0,
+          "after" : 5
+        },
+        "com.brisa.pedidos.service.mapping" : {
+          "mutants" : 222,
+          "before" : 80,
+          "after" : 222
+        },
+        "com.brisa.pedidos.service.pricing" : {
+          "mutants" : 2,
+          "before" : 0,
+          "after" : 1
+        },
+        "com.brisa.pedidos.service.reports" : {
+          "mutants" : 5,
+          "before" : 0,
+          "after" : 4
+        },
+        "com.brisa.pedidos.service.validation" : {
+          "mutants" : 420,
+          "before" : 192,
+          "after" : 420
+        },
+        "com.brisa.pedidos.support" : {
+          "mutants" : 13,
+          "before" : 4,
+          "after" : 10
+        },
+        "com.brisa.pedidos.web" : {
+          "mutants" : 15,
+          "before" : 0,
+          "after" : 2
+        },
+        "com.brisa.pedidos.web.api" : {
+          "mutants" : 148,
+          "before" : 0,
+          "after" : 125
+        },
+        "com.brisa.pedidos.web.security" : {
+          "mutants" : 1,
+          "before" : 0,
+          "after" : 0
+        }
+      }
+    },
+    "dev-1": {
+      "proposed" : 135,
+      "do_not_compile" : 0,
+      "unstable" : 0,
+      "add_nothing" : 80,
+      "kept" : 55,
+      "slow_tests" : 1,
+      "before" : {
+        "mutants" : 2047,
+        "detected" : 374,
+        "percent" : 18.3
+      },
+      "after" : {
+        "mutants" : 2047,
+        "detected" : 1882,
+        "percent" : 91.9
+      },
+      "packages" : {
+        "com.brisa.pedidos.domain" : {
+          "mutants" : 331,
+          "before" : 34,
+          "after" : 297
+        },
+        "com.brisa.pedidos.persistence.hibernate" : {
+          "mutants" : 82,
+          "before" : 0,
+          "after" : 0
+        },
+        "com.brisa.pedidos.service.admin" : {
+          "mutants" : 7,
+          "before" : 0,
+          "after" : 7
+        },
+        "com.brisa.pedidos.service.dto" : {
+          "mutants" : 139,
+          "before" : 47,
+          "after" : 139
+        },
+        "com.brisa.pedidos.service.export" : {
+          "mutants" : 121,
+          "before" : 0,
+          "after" : 121
+        },
+        "com.brisa.pedidos.service.impl" : {
+          "mutants" : 459,
+          "before" : 0,
+          "after" : 459
+        },
+        "com.brisa.pedidos.service.imports" : {
+          "mutants" : 13,
+          "before" : 0,
+          "after" : 11
+        },
+        "com.brisa.pedidos.service.integration" : {
+          "mutants" : 8,
+          "before" : 0,
+          "after" : 4
+        },
+        "com.brisa.pedidos.service.jobs" : {
+          "mutants" : 12,
+          "before" : 0,
+          "after" : 8
+        },
+        "com.brisa.pedidos.service.mapping" : {
+          "mutants" : 236,
+          "before" : 85,
+          "after" : 236
+        },
+        "com.brisa.pedidos.service.pricing" : {
+          "mutants" : 5,
+          "before" : 0,
+          "after" : 3
+        },
+        "com.brisa.pedidos.service.reports" : {
+          "mutants" : 4,
+          "before" : 0,
+          "after" : 4
+        },
+        "com.brisa.pedidos.service.validation" : {
+          "mutants" : 446,
+          "before" : 204,
+          "after" : 446
+        },
+        "com.brisa.pedidos.support" : {
+          "mutants" : 13,
+          "before" : 4,
+          "after" : 11
+        },
+        "com.brisa.pedidos.web" : {
+          "mutants" : 15,
+          "before" : 0,
+          "after" : 4
+        },
+        "com.brisa.pedidos.web.api" : {
+          "mutants" : 156,
+          "before" : 0,
+          "after" : 132
+        }
+      }
+    },
+    "dev-2": {
+      "proposed" : 136,
+      "do_not_compile" : 0,
+      "unstable" : 0,
+      "add_nothing" : 81,
+      "kept" : 55,
+      "slow_tests" : 1,
+      "before" : {
+        "mutants" : 2043,
+        "detected" : 374,
+        "percent" : 18.3
+      },
+      "after" : {
+        "mutants" : 2043,
+        "detected" : 1881,
+        "percent" : 92.1
+      },
+      "packages" : {
+        "com.brisa.pedidos.domain" : {
+          "mutants" : 331,
+          "before" : 34,
+          "after" : 297
+        },
+        "com.brisa.pedidos.persistence.hibernate" : {
+          "mutants" : 82,
+          "before" : 0,
+          "after" : 0
+        },
+        "com.brisa.pedidos.service.admin" : {
+          "mutants" : 7,
+          "before" : 0,
+          "after" : 7
+        },
+        "com.brisa.pedidos.service.dto" : {
+          "mutants" : 139,
+          "before" : 47,
+          "after" : 139
+        },
+        "com.brisa.pedidos.service.export" : {
+          "mutants" : 121,
+          "before" : 0,
+          "after" : 121
+        },
+        "com.brisa.pedidos.service.impl" : {
+          "mutants" : 459,
+          "before" : 0,
+          "after" : 459
+        },
+        "com.brisa.pedidos.service.imports" : {
+          "mutants" : 13,
+          "before" : 0,
+          "after" : 11
+        },
+        "com.brisa.pedidos.service.integration" : {
+          "mutants" : 5,
+          "before" : 0,
+          "after" : 4
+        },
+        "com.brisa.pedidos.service.jobs" : {
+          "mutants" : 12,
+          "before" : 0,
+          "after" : 8
+        },
+        "com.brisa.pedidos.service.mapping" : {
+          "mutants" : 236,
+          "before" : 85,
+          "after" : 236
+        },
+        "com.brisa.pedidos.service.pricing" : {
+          "mutants" : 2,
+          "before" : 0,
+          "after" : 1
+        },
+        "com.brisa.pedidos.service.reports" : {
+          "mutants" : 5,
+          "before" : 0,
+          "after" : 4
+        },
+        "com.brisa.pedidos.service.validation" : {
+          "mutants" : 446,
+          "before" : 204,
+          "after" : 446
+        },
+        "com.brisa.pedidos.support" : {
+          "mutants" : 13,
+          "before" : 4,
+          "after" : 11
+        },
+        "com.brisa.pedidos.web" : {
+          "mutants" : 15,
+          "before" : 0,
+          "after" : 4
+        },
+        "com.brisa.pedidos.web.api" : {
+          "mutants" : 156,
+          "before" : 0,
+          "after" : 132
+        },
+        "com.brisa.pedidos.web.security" : {
+          "mutants" : 1,
+          "before" : 0,
+          "after" : 1
+        }
+      }
+    }
+  }
+}

@@ -31,7 +31,7 @@ Docker and GNU make are the only prerequisites. On Windows, run make from WSL2.
 | `make analyzer-golden` | Rewrite the golden reports of the analyzer. Review the diff. |
 | `make verifier` | Build the verifier and run its unit tests, without the replay of a whole application. |
 | `make observer` | Build the observer, which proposes characterization tests, and run its unit tests. |
-| `make characterization-report` | Measure the mutation score of the dev variants again (about 10 minutes). Commit the report. |
+| `make characterization-report` | Measure the mutation score of the dev variants again (about 15 minutes). Commit the report. |
 | `make osv-database` | Download the current advisories, for an analysis outside the golden test. |
 | `make maven-allowlist` | Rebuild the generated part of the Maven allowlist from trusted builds. Review the diff. |
 | `make hooks` | Install the gitleaks pre-commit hook. |

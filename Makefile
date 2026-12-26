@@ -133,7 +133,7 @@ observer: ## Build the observer, which proposes characterization tests, and run 
 test-characterization: observer verifier synthetic-build ## Observer unit tests, then the filters on one package, with tests that must not get in
 	sh verifier/characterize-test.sh $(SYNTHETIC)
 
-characterization-report: observer verifier ## Measure the mutation score of the dev variants before and after the safety net (about 10 minutes)
+characterization-report: observer verifier ## Measure the mutation score of the dev variants before and after the safety net (about 15 minutes)
 	@mkdir -p .data
 	$(GEN) brisa_gen $(GEN_ROOTS) --sets dev
 	sh verifier/characterization-report.sh $(filter dev-%,$(VARIANTS))

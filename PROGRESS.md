@@ -8,8 +8,9 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 - **Phase 1: done, 2026-12-25.** CI green on GitHub, together with the first commits of phase 2 (run 51867766437).
 - **Phase 2: done, 2026-12-26.** Every commit is pushed (the author asked for a push after each commit on 2026-12-26).
 - **Phase 3: done, 2026-12-26.** CI green on GitHub (run 51943554760). The author asked for the next phases to follow without a stop for approval.
-- **Phase 4: done, 2026-12-26.**
-- **Next: phase 5** (`prompts/05-safety-net-characterization-tests.md`).
+- **Phase 4: done, 2026-12-26.** CI green on GitHub (run 51947109745).
+- **Phase 5: done, 2026-12-26.** CI green on GitHub (run 51950317137).
+- **Next: phase 6** (`prompts/06-openrewrite-recipe-runner.md`).
 
 ## Phase 0 (2026-12-21)
 
@@ -189,3 +190,29 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 ### Known problems
 
 - The locale data of a new JDK (trap 10) made no difference in the simulation. The legacy JDK has the CLDR data of its time, and it is not the data of JDK 25.
+
+## Phase 5 (2026-12-26)
+
+### Done
+
+- `observer/`: proposes characterization tests without a model (Java 8, ADR 0013). It runs in the JVM of the legacy application, calls its public methods with typical values and limits, and writes JUnit 4 classes with what happened. This replaces the recorded proposals that the plan had: those would only work for the applications that somebody recorded.
+- The filters in `verifier/`: a class stays if it compiles, passes three runs in different orders and raises the mutation score of PIT. `verifier/characterize.sh` also takes a directory with more proposals, which is where a model will put its own in phase 13.
+- `make test-characterization`: seven wrong classes go in with the good ones, and each has to be rejected for its own reason.
+- `make characterization-report`: writes `evals/reports/mutation-score-dev.json`, the first committed report.
+
+### Measured (keyless baseline, dev set, one run each, commit f148614)
+
+- Mutants detected before and after the characterization tests: dev-0 352 and 1766 of 1934 (18.2% and 91.3%), dev-1 374 and 1882 of 2047 (18.3% and 91.9%), dev-2 374 and 1881 of 2043 (18.3% and 92.1%).
+- dev-0: 128 classes proposed, all of them compile and are stable, 52 kept.
+- The report of the three variants takes 16 minutes on the machine of phase 0. The test on one package takes about two.
+- Observer: 21 unit tests, line coverage 91.3% and branch coverage 80.0%. Verifier: 145 unit tests, 96.7% and 93.2%.
+
+### Missing or open
+
+- The kept tests do not run against a migrated application yet. The gate of phase 7 does it, with their own JUnit 4, so that they do not depend on the POM of the application.
+- DAO classes, jobs that stop the JVM and the start of the application have no characterization tests (ADR 0013, limitations).
+
+### Known problems
+
+- The scores are high because the generated applications are regular. A real application will get less.
+- The tests expect every call to a DAO. An honest change of a query makes them fail, and a person has to decide.
