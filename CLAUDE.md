@@ -33,6 +33,7 @@ Docker and GNU make are the only prerequisites. On Windows, run make from WSL2.
 | `make observer` | Build the observer, which proposes characterization tests, and run its unit tests. |
 | `make characterization-report` | Measure the mutation score of the dev variants again (about 15 minutes). Commit the report. |
 | `make recipes-report` | Measure ablation A, recipes only, on the dev variants (about 15 minutes). Commit the report. |
+| `make keyless-run` | Let Migra work on the whole plan of dev-0 without a key and run the hidden oracles on the result (after `make test-core`). Commit the report. |
 | `make osv-database` | Download the current advisories, for an analysis outside the golden test. |
 | `make maven-allowlist` | Rebuild the generated part of the Maven allowlist from trusted builds and a run of every recipe (about 15 minutes). Review the diff. |
 | `make hooks` | Install the gitleaks pre-commit hook. |
@@ -49,7 +50,7 @@ Docker and GNU make are the only prerequisites. On Windows, run make from WSL2.
 ## Engineering rules
 
 - Pin everything: Docker images by tag and digest, dependencies by exact version. Pins live in `versions.env` and are explained in ADR 0001. Verify a version on the web before changing it, never from memory.
-- Keyless by default: without `ANTHROPIC_API_KEY` everything works with the deterministic fake model.
+- Keyless by default: without `MIGRA_MODEL` and `ANTHROPIC_API_KEY` everything works with the deterministic model of the agent (ADR 0016).
 - Every class and every method, tests included, has a short comment that says what it does. Java classes have `@author Ignacio Rodriguez Caro`, Python modules and shell scripts an `Author:` line.
 - Java: modern Java, constructor injection, layers controller, service, repository, never skipped.
 - Python: type hints everywhere, thin entry points, logic in services. Respect the libraries the project already uses.

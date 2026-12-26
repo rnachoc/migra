@@ -20,6 +20,7 @@ class MigrationNotesTest {
             "https://github.com/spring-projects/",
             "https://github.com/hibernate/hibernate-orm/",
             "https://github.com/FasterXML/jackson/",
+            "https://docs.spring.io/",
             "https://docs.junit.org/");
 
     /** Every note has a plain key, a title, a text of a few sentences and a source of the project itself. */

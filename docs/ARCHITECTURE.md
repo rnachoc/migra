@@ -1,6 +1,6 @@
 # Architecture
 
-Status: phase 7. Most of this document describes the target design. The section "What exists today" says what is built.
+Status: phase 8. Most of this document describes the target design. The section "What exists today" says what is built.
 
 ## The idea in one paragraph
 
@@ -67,21 +67,22 @@ sandbox of a run ── network of that run ── maven-gate ── maven ─�
 
 The network of a run and `maven` are internal and isolated: no route outside Docker, and no address of the host. `infra` holds the other services and touches none of these.
 
-## What exists today (phase 7)
+## What exists today (phase 8)
 
 - `core` (ADR 0015): Spring Boot 4.2.1 on Java 25. `POST /api/v1/runs` starts a run of a target that has a plan, and `GET /api/v1/runs/{id}` shows its steps, decisions and facts. A Temporal workflow walks the plan, the gate decides each step with the rules in `gate-rules.yaml`, and PostgreSQL keeps the state, the audit log and the outbox for Kafka. The gate has rules about cheats, recipes, build, tests and the goal of the step. The replay, the characterization tests, the mutation score, the advisories and the latency are not in it yet.
 - `core/step-runner.sh`: runs on the host and does the work that core asks for through files, because core has no access to Docker. `verifier/measure-step.sh` does one attempt of a step and prints its facts.
 - `core/verify-audit.sh`: checks the audit log with a program that shares no code with core.
-- `agent`: the deterministic fake model that replays recorded proposals and returns nothing when nothing was recorded, with tests.
+- `agent` (ADR 0016): `agent/run-agent.sh` lets the agent work on one attempt of a step. It runs in a container without the code and without Docker, and talks to the tool server through pipes. Without a key a repairer with four rules does the work. With `MIGRA_MODEL` and a key it is Claude, through the Agent SDK with the seven tools of the sandbox and no others. Each attempt has a budget, and leaves its telemetry, its facts for the gate and a diagnosis for a person. Text that talks to an agent is reported.
 - `sandbox`: images for JDK 8, 11, 17, 21 and 25 and a smoke test that checks version, compilation, non-root user, read-only root and no network.
 - `compose.yaml` with all seven services healthy under `make up`.
 - CI: gitleaks over the full history and `make test`.
 - `targets`: the trap catalogue (`targets/catalogue/traps.json`, 18 traps kept, 1 removed) with probes that reproduce each trap on JDK 8 and JDK 25 against PostgreSQL; the seeded Brisa Pedidos generator (dev and eval sets, three variants each); black-box oracles in `.data/oracle-store`, run outside the sandbox (ADR 0008).
 - `sandbox/run.sh`: the launcher of every sandbox. It mounts only a workspace, refuses the oracle store, gives each run its own network with the gate, and stops a run at its limits. An isolation test and escape tests with positive controls check it.
 - `sandbox/maven-gate`: the allowlist proxy in front of Reposilite, with a log line per download and step.
-- `sandbox/tool-server`: the seven tools of the agent over MCP (stdio), with protected paths and the cheat checks, started by `sandbox/tool-server.sh`. Nothing calls it yet: the agent arrives in phase 8.
+- `sandbox/tool-server`: the seven tools of the agent over MCP (stdio), with protected paths and the cheat checks, started by `sandbox/tool-server.sh`.
 - `rewrite-worker`: the analyzer (ADR 0011). `rewrite-worker/analyze.sh` builds a copy of a legacy application on JDK 8, reads its class files, libraries and configuration on JDK 25, asks OSV-Scanner for known vulnerabilities, and writes `inventory.json` and `plan.json`. None of the three has network. Golden files over the dev variants, petclinic and jpetstore check it. 
 - `rewrite-worker/recipes.sh`: the recipes of one step (ADR 0014). It runs them on a copy in the sandbox, takes the changed files into the workspace and writes `recipes.json`. The gate gives them version lists made from the allowlist, so the same recipes give the same result later.
+- `evals/full-run.sh`: a run of core over a whole plan, and then the hidden oracles on every step that ended ready. `make keyless-run` does it for dev-0.
 - `evals/recipes-only.sh`: ablation A, the plan with recipes and nothing else. Its results on the dev set are in `evals/reports/recipes-only-dev.json`.
 - `verifier`: the replay of recorded traffic (ADR 0012). `verifier/replay.sh` uses a legacy application over HTTP, records every answer, checks that it is repeatable, and compares another version with the recording. Nothing has been migrated yet, so its test simulates the changes.
 - `observer` and the filters in `verifier`: the characterization tests (ADR 0013). `verifier/characterize.sh` proposes test classes for a legacy application, and keeps the ones that compile, pass three times and raise the mutation score of PIT. The measured scores of the dev variants are in `evals/reports/mutation-score-dev.json`.

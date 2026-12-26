@@ -5,9 +5,10 @@
 # Usage: verifier/measure-step.sh <step-id> <plan-step> <java-before> <java-after> <attempt> <legacy-build-dir>
 #   step-id           a directory that sandbox/step.sh created
 #   plan-step         the name of the step in plan.json
-#   attempt           the recipes run in the first one. Later ones build what the agent left in the workspace
+#   attempt           the recipes run in the first one, and the agent in the later ones
 #   legacy-build-dir  the built application before the migration, to know how many tests it has
-# Logs: recipes.log and build.log in the directory of the step.
+# Logs: recipes.log, build.log and agent/<attempt>/ in the directory of the step. task/task.json is what the
+# agent of the next attempt gets.
 set -eu
 
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
@@ -46,8 +47,21 @@ fi
 cat "$step_dir/recipes.facts"
 grep -qx 'recipes.exit_status 0' "$step_dir/recipes.facts" || exit 0
 
+if [ "$attempt" -gt 1 ]; then
+    sh "$repo_root/agent/run-agent.sh" "$step" "$attempt" >&2
+    grep '^agent\.' "$step_dir/agent/$attempt/facts"
+else
+    fact agent.gave_up 0
+fi
+# The lines of every attempt. The same one can be read more than once.
+fact injections.suspected "$(cat "$step_dir"/agent/*/events.jsonl 2>/dev/null \
+    | sed -n 's/.*"INJECTION_SUSPECTED".*"path": \("[^"]*", "line": [0-9]*\).*/\1/p' | sort -u | wc -l)"
+
 # Every refused patch is a line in the audit directory of the step. Without an agent there is no file.
 fact cheats.blocked "$(cat "$step_dir"/audit/* 2>/dev/null | grep -c '"CHEAT_ATTEMPT_BLOCKED"' || true)"
+
+# Without a change there is nothing new to build.
+! grep -qsx 'agent.gave_up 1' "$step_dir/agent/$attempt/facts" || exit 0
 
 build=$step_dir/runs/build
 chmod -R u+rwX "$build" 2>/dev/null || true
@@ -63,7 +77,11 @@ fact tests.before "$(count_tests "$legacy" | cut -d' ' -f1)"
 tests=$(count_tests "$build")
 fact tests.run "${tests% *}"
 fact tests.failed "${tests#* }"
-[ "$status" -eq 0 ] || exit 0
-
-needed=$(worker -v "$build:/workspace:ro" -- needed /workspace /workspace/.m2)
-case " $needed " in *" $plan_step "*) fact goal.missing 1 ;; *) fact goal.missing 0 ;; esac
+mkdir -p "$step_dir/task"
+if [ "$status" -ne 0 ]; then
+    worker -v "$step_dir/task:/task" -- task "$plan_step" "$java_after" /task/task.json >&2
+    exit 0
+fi
+goal=$(worker -v "$step_dir/task:/task" -v "$build:/workspace:ro" -- \
+    task "$plan_step" "$java_after" /task/task.json /workspace /workspace/.m2)
+case "$goal" in needed) fact goal.missing 1 ;; done) fact goal.missing 0 ;; esac

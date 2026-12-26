@@ -30,7 +30,7 @@ class MigrationWorkflowTest {
     private static final UUID RUN = UUID.fromString("00000000-0000-0000-0000-000000000001");
     private static final Map<String, Long> GOOD = Map.of("cheats.blocked", 0L, "recipes.exit_status", 0L,
             "recipes.unresolved", 0L, "build.exit_status", 0L, "tests.before", 1L, "tests.run", 1L, "tests.failed", 0L,
-            "goal.missing", 0L);
+            "goal.missing", 0L, "agent.gave_up", 0L, "injections.suspected", 0L);
 
     private final List<String> journal = Collections.synchronizedList(new ArrayList<>());
     private final List<StepAttempt> calls = Collections.synchronizedList(new ArrayList<>());

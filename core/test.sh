@@ -44,7 +44,7 @@ tampered() {
     expect 1 "it notices $1" ${3:+"$3"}
     sql 'DELETE FROM audit_log; INSERT INTO audit_log SELECT * FROM good' >/dev/null
 }
-tampered "a changed decision" "UPDATE audit_log SET payload = replace(payload, 'ESCALATE', 'OPEN_PR') WHERE seq = 3"
+tampered "a changed decision" "UPDATE audit_log SET payload = replace(payload, 'ESCALATE', 'OPEN_PR')"
 tampered "a deleted entry" 'DELETE FROM audit_log WHERE seq = 2'
 tampered "two entries in another order" \
     'UPDATE audit_log SET seq = -seq WHERE seq IN (2, 3); UPDATE audit_log SET seq = 5 + seq WHERE seq < 0'

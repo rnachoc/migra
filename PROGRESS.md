@@ -11,8 +11,9 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 - **Phase 4: done, 2026-12-26.** CI green on GitHub (run 51947109745).
 - **Phase 5: done, 2026-12-26.** CI green on GitHub (run 51950317137).
 - **Phase 6: done, 2026-12-26.** CI green on GitHub (run 51956678670).
-- **Phase 7: done, 2026-12-26.**
-- **Next: phase 8** (`prompts/08-migration-agent.md`).
+- **Phase 7: done, 2026-12-26.** CI green on GitHub (run 51960975888).
+- **Phase 8: done, 2026-12-26.**
+- **Next: phase 9** (`prompts/09-full-gate-and-gitea-prs.md`).
 
 ## Phase 0 (2026-12-21)
 
@@ -267,3 +268,27 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 ### Known problems
 
 - An administrator of the database can write the whole log again. Only the hashes in Kafka show it (ADR 0015, limitations).
+
+## Phase 8 (2026-12-26)
+
+### Done
+
+- The agent works on a step after the recipes, with the seven tools of the tool server and nothing else: no code, no Docker, no shell and no built-in tool (ADR 0016). `agent/run-agent.sh` connects both containers with pipes.
+- With a model it uses the Claude Agent SDK. Without one, a repairer with five rules does the work, each one for one documented problem. Every attempt has a budget of tool calls, tokens and seconds.
+- A step has three attempts: the recipes, and then the agent twice. The task of each attempt says what the last build left behind. Two new rules of the gate: an agent without an idea sends the step to a person, and text that talks to an agent flags the pull request.
+- `make keyless-run`: Migra works on the whole plan of dev-0, and the hidden oracles run on each ready step after the run has ended.
+
+### Measured (keyless baseline, dev set, not for publication)
+
+- dev-0: 5 of 12 steps end ready, 3 of them because of the repairer. `boot-2.7` goes to a person, and the 6 steps behind it never start.
+- The hidden oracles find 4 false greens in those 5 steps, all for the traps 17 (`isAlpha("")` of commons-lang) and 5 (suffixes of Spring MVC). The gate cannot see them yet, because the replay and the characterization tests are not facts before phase 9.
+- agent: 68 tests.
+
+### Missing or open
+
+- No run with a real model. That is phase 13 and needs the key of the author.
+- Turning the application into Spring Boot is work for a model. No rule tries it, so the keyless mode ends there.
+
+### Known problems
+
+- With a model, the agent container can reach the whole internet (ADR 0016, limitations).

@@ -1,9 +1,8 @@
 """Deterministic fake model used when no API key or subscription is available.
 
-It replays recorded trajectories: for a given step and attempt number it returns the patch that
-was recorded for that attempt. When nothing was recorded it returns None, and the caller must
-escalate the step. It never invents a patch. The rule-based repairer for known errors arrives in
-phase 8 and plugs in behind the same interface.
+It replays recorded trajectories: for a given step and attempt number it applies the patch that was
+recorded for that attempt. When nothing was recorded, the rule-based repairer works on the step. It
+never invents a patch: if no rule knows the problem, it gives up and a person gets the step.
 
 Author: Ignacio Rodriguez Caro
 """
@@ -15,6 +14,10 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
+
+from .model import Model
+from .session import ToolSession
+from .task import Outcome, Report, StepTask
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,8 +33,9 @@ class Proposal:
 class FakeModel:
     """Replays recorded proposals. Same input, same output, every time."""
 
-    def __init__(self, trajectories: Mapping[str, Sequence[Proposal]]) -> None:
-        """Keep a copy that cannot change of the proposals of each step."""
+    def __init__(self, trajectories: Mapping[str, Sequence[Proposal]], otherwise: Model | None = None) -> None:
+        """Keep a copy that cannot change of the proposals of each step, and who works on the others."""
+        self._otherwise = otherwise
         self._trajectories: Mapping[str, tuple[Proposal, ...]] = MappingProxyType(
             {step_id: tuple(proposals) for step_id, proposals in trajectories.items()}
         )
@@ -44,6 +48,18 @@ class FakeModel:
         if attempt > len(proposals):
             return None
         return proposals[attempt - 1]
+
+    def work(self, task: StepTask, session: ToolSession) -> Report:
+        """Apply the recorded patch, or let the repairer work if there is none."""
+        proposal = self.propose(task.step_id, task.attempt)
+        if proposal is not None:
+            result = session.call("apply_patch", unified_diff=proposal.unified_diff)
+            if result.refused:
+                return Report(Outcome.GAVE_UP, "The tool server refused the recorded patch.")
+            return Report(Outcome.PROPOSED, proposal.rationale)
+        if self._otherwise is None:
+            return Report(Outcome.GAVE_UP, "Nothing was recorded for this attempt.")
+        return self._otherwise.work(task, session)
 
 
 def load_trajectories(path: Path) -> dict[str, tuple[Proposal, ...]]:

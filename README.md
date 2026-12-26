@@ -4,7 +4,7 @@
 
 Migra is an agent that modernizes legacy Java applications (Java 8, Java EE/javax, Spring 4 with XML, Hibernate 4/5) to Java 25 and Spring Boot 4.2, in small pull requests. Before it opens each pull request, it shows with tests that the behavior did not change.
 
-> **Status: phase 7.** The repository skeleton and the local infrastructure exist. So do the trap catalogue, the generator of the synthetic legacy app with its hidden oracles, the sandbox with the tools that the agent will use, the analyzer that writes the inventory and the migration plan of an application, the replay that compares two versions over HTTP, the characterization tests that are kept only when they raise the mutation score, the runner that applies the OpenRewrite recipes of a step, and the service that walks the plan, decides each step with a gate of rules and keeps an audit log. Migra does not repair what the recipes leave yet, so it cannot migrate a whole application, and it does not open pull requests yet. There are no results to report, and this README contains no numbers on purpose. See [PROGRESS.md](PROGRESS.md) and [PLAN.md](PLAN.md) (in Spanish).
+> **Status: phase 8.** The repository skeleton and the local infrastructure exist. So do the trap catalogue, the generator of the synthetic legacy app with its hidden oracles, the sandbox with the tools that the agent will use, the analyzer that writes the inventory and the migration plan of an application, the replay that compares two versions over HTTP, the characterization tests that are kept only when they raise the mutation score, the runner that applies the OpenRewrite recipes of a step, the service that walks the plan, decides each step with a gate of rules and keeps an audit log, and the agent that repairs what the recipes leave. Without a key a small list of rules does that work, and it is not enough for a whole application. Migra has not run with a real model yet, and it does not open pull requests yet. There are no results to report, and this README contains no numbers on purpose. See [PROGRESS.md](PROGRESS.md) and [PLAN.md](PLAN.md) (in Spanish).
 
 ## The problem
 
@@ -32,7 +32,7 @@ make hooks   # install the gitleaks pre-commit hook
 make down
 ```
 
-No API key is needed. Without `ANTHROPIC_API_KEY`, the agent uses a deterministic fake model (recorded trajectories). When results with a real model are published, they will say which model and on which date.
+No API key is needed. The agent uses a deterministic model made of rules (keyless mode) unless `MIGRA_MODEL` names a real one and `ANTHROPIC_API_KEY` is set. When results with a real model are published, they will say which model and on which date.
 
 ## How it is built
 

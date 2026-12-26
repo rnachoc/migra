@@ -24,3 +24,13 @@ RUN uv sync --frozen
 RUN useradd --uid 10001 --create-home agent && chown -R 10001 /app
 USER 10001
 CMD ["sh", "-c", "ruff check src tests && ruff format --check src tests && pytest"]
+
+# What runs next to a step: the agent and nothing else. No compiler, no code of the application and no Docker.
+FROM tooling AS runtime
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
+COPY src ./src
+RUN uv sync --frozen --no-dev --no-editable
+RUN useradd --uid 10001 --create-home agent
+USER 10001
+ENTRYPOINT ["python", "-m", "migra_agent"]

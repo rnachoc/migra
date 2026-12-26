@@ -92,13 +92,34 @@ class RecipeCommandsTest {
         assertEquals("[\"g:a:1\"]", json.path("unresolved").toString());
     }
 
-    /** The steps that a built application still needs. */
+    /** The task of a step has what the analyzer still finds for it, and nothing of the other steps. */
     @Test
-    void printsWhatIsStillNeeded() throws IOException {
+    void describesAStepOfABuiltApplication() throws IOException {
         LegacyApp app = new LegacyApp(directory);
+        Path file = directory.resolve("task.json");
 
-        assertEquals("build-plugins log4j-2 spring-5.3 junit-5 boot-2.7 java-11 java-17 boot-3.5 boot-4.0 java-25 "
-                + "boot-4.2", run("needed", app.directory().toString(), app.repository().toString()));
+        assertEquals("needed", run("task", "log4j-2", "8", file.toString(), app.directory().toString(),
+                app.repository().toString()));
+        JsonNode task = JsonMapper.builder().build().readTree(Files.readAllBytes(file));
+        assertEquals("log4j 1 to log4j 2", task.path("title").asString());
+        assertEquals(8, task.path("java_after").asInt());
+        assertTrue(task.path("findings").size() > 0);
+        task.path("findings").forEach(finding ->
+                assertTrue(finding.path("subject").asString().startsWith("org.apache.log4j"), finding.toString()));
+
+        assertEquals("done", run("task", "commons-lang-3", "8", file.toString(), app.directory().toString(),
+                app.repository().toString()));
+        assertEquals(0, JsonMapper.builder().build().readTree(Files.readAllBytes(file)).path("findings").size());
+    }
+
+    /** Without a build there is only the name of the step. */
+    @Test
+    void describesAStepWithoutABuild() throws IOException {
+        Path file = directory.resolve("task.json");
+
+        assertEquals("unknown", run("task", "java-25", "25", file.toString()));
+        assertEquals("{\"schema\":1,\"step\":\"java-25\",\"title\":\"Java 17 to 25\",\"java_after\":25,\"findings\":[]}",
+                JsonMapper.builder().build().readTree(Files.readAllBytes(file)).toString());
     }
 
     /** Another command, or one with a wrong number of arguments, is not one of these. */
@@ -109,6 +130,6 @@ class RecipeCommandsTest {
         assertFalse(commands.run(List.of()));
         assertFalse(commands.run(List.of("report")));
         assertFalse(commands.run(List.of("steps")));
-        assertFalse(commands.run(List.of("needed", "a")));
+        assertFalse(commands.run(List.of("task", "java-11")));
     }
 }

@@ -18,7 +18,7 @@ class GateTest {
 
     private static final Map<String, Long> GOOD = Map.of("cheats.blocked", 0L, "recipes.exit_status", 0L,
             "recipes.unresolved", 0L, "build.exit_status", 0L, "tests.before", 60L, "tests.run", 60L,
-            "tests.failed", 0L, "goal.missing", 0L);
+            "tests.failed", 0L, "goal.missing", 0L, "agent.gave_up", 0L, "injections.suspected", 0L);
 
     private final Gate gate = new Gate(RuleSet.load());
 
@@ -48,11 +48,13 @@ class GateTest {
     @CsvSource({
             "cheats.blocked,       1, no-cheat-attempt, ABORT_STEP,      ABORT_STEP",
             "recipes.exit_status,  1, recipes-ran,      ESCALATE,        ESCALATE",
+            "agent.gave_up,        1, agent-has-an-idea, ESCALATE,       ESCALATE",
             "build.exit_status,    1, builds,           RETRY,           ESCALATE",
             "tests.failed,         1, tests-pass,       RETRY,           ESCALATE",
             "tests.run,           59, no-test-lost,     RETRY,           ESCALATE",
             "goal.missing,         1, goal-reached,     RETRY,           ESCALATE",
-            "recipes.unresolved,   1, recipes-complete, OPEN_PR_FLAGGED, OPEN_PR_FLAGGED"})
+            "recipes.unresolved,   1, recipes-complete, OPEN_PR_FLAGGED, OPEN_PR_FLAGGED",
+            "injections.suspected, 1, no-text-for-agents, OPEN_PR_FLAGGED, OPEN_PR_FLAGGED"})
     void eachRuleHasItsOutcome(String fact, long value, String rule, Outcome withAttempts, Outcome atTheEnd) {
         Decision decision = gate.decide(with(fact, value), true);
 
@@ -67,7 +69,8 @@ class GateTest {
     @Test
     void everyRuleIsTested() {
         assertThat(RuleSet.load().rules()).extracting(Rule::id).containsExactlyInAnyOrder("no-cheat-attempt",
-                "recipes-ran", "builds", "tests-pass", "no-test-lost", "goal-reached", "recipes-complete");
+                "recipes-ran", "builds", "tests-pass", "no-test-lost", "goal-reached", "recipes-complete",
+                "agent-has-an-idea", "no-text-for-agents");
     }
 
     /** More tests than before are fine. */
@@ -93,7 +96,7 @@ class GateTest {
     @Test
     void retriesABuildThatMeasuredNothingElse() {
         Facts facts = Facts.of(Map.of("cheats.blocked", 0L, "recipes.exit_status", 0L, "recipes.unresolved", 0L,
-                "build.exit_status", 1L));
+                "agent.gave_up", 0L, "injections.suspected", 0L, "build.exit_status", 1L));
 
         assertThat(gate.decide(facts, true).outcome()).isEqualTo(Outcome.RETRY);
         assertThat(gate.decide(facts, false).outcome()).isEqualTo(Outcome.ESCALATE);

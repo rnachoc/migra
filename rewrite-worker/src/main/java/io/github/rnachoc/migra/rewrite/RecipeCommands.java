@@ -2,14 +2,15 @@ package io.github.rnachoc.migra.rewrite;
 
 import io.github.rnachoc.migra.rewrite.cve.Advisories;
 import io.github.rnachoc.migra.rewrite.inspect.Analyzer;
-import io.github.rnachoc.migra.rewrite.plan.Plan;
 import io.github.rnachoc.migra.rewrite.plan.PlanBuilder;
 import io.github.rnachoc.migra.rewrite.plan.Step;
 import io.github.rnachoc.migra.rewrite.project.ProjectReader;
 import io.github.rnachoc.migra.rewrite.recipe.RecipeReport;
 import io.github.rnachoc.migra.rewrite.recipe.RecipeResults;
 import io.github.rnachoc.migra.rewrite.recipe.SourceTree;
+import io.github.rnachoc.migra.rewrite.report.Inventory;
 import io.github.rnachoc.migra.rewrite.report.JsonFiles;
+import io.github.rnachoc.migra.rewrite.report.StepTask;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.io.UncheckedIOException;
@@ -18,7 +19,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -34,7 +34,7 @@ final class RecipeCommands {
             recipes <step>
                    steps <plan-file>
                    take-changes <step> <java> <workspace> <changed-copy> <output-of-the-run> <report-file>
-                   needed <app-dir> <maven-repository>""";
+                   task <step> <java> <task-file> [<app-dir> <maven-repository>]""";
     private static final String NONE = "-";
     private static final Advisories NO_ADVISORIES = new Advisories("", Map.of(), List.of());
 
@@ -56,8 +56,9 @@ final class RecipeCommands {
             steps(Path.of(arguments.get(1)));
         } else if ("take-changes".equals(command) && arguments.size() == 7) {
             takeChanges(arguments.subList(1, 7));
-        } else if ("needed".equals(command) && arguments.size() == 3) {
-            needed(Path.of(arguments.get(1)), Path.of(arguments.get(2)));
+        } else if ("task".equals(command) && (arguments.size() == 4 || arguments.size() == 6)) {
+            task(step(arguments.get(1)), Integer.parseInt(arguments.get(2)), Path.of(arguments.get(3)),
+                    arguments.subList(4, arguments.size()).stream().map(Path::of).toList());
         } else {
             return false;
         }
@@ -101,10 +102,20 @@ final class RecipeCommands {
         out.println(changes.size() + " files changed, " + results.unresolved().size() + " artifacts not found");
     }
 
-    /** Prints the steps that a built application still needs. A step reached its goal when it is not one of them. */
-    private void needed(Path app, Path repository) {
-        Plan plan = new PlanBuilder().build(
-                new Analyzer(repository).analyze(new ProjectReader(app, buildRoot).read(), NO_ADVISORIES));
-        out.println(plan.steps().stream().map(planned -> planned.id().id()).collect(Collectors.joining(" ")));
+    /**
+     * Writes what the agent has to know about a step. For an application that was built, it also finds what the step
+     * still has to remove, and prints if the step is needed or done. Without one it prints that nobody knows.
+     */
+    private void task(Step step, int java, Path file, List<Path> appAndRepository) {
+        if (appAndRepository.isEmpty()) {
+            new JsonFiles().write(file, StepTask.of(step, java));
+            out.println("unknown");
+            return;
+        }
+        Inventory inventory = new Analyzer(appAndRepository.getLast())
+                .analyze(new ProjectReader(appAndRepository.getFirst(), buildRoot).read(), NO_ADVISORIES);
+        new JsonFiles().write(file, StepTask.of(step, java, inventory));
+        boolean needed = new PlanBuilder().build(inventory).steps().stream().anyMatch(planned -> planned.id() == step);
+        out.println(needed ? "needed" : "done");
     }
 }

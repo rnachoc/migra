@@ -21,6 +21,12 @@ rules:
     otherwise: escalate
     hint: OpenRewrite could not run on this code. The agent cannot repair that.
 
+  - id: agent-has-an-idea
+    fact: agent.gave_up
+    at_most: 0
+    otherwise: escalate
+    hint: The agent changed nothing, so another attempt would end in the same way. Read its diagnosis.
+
   - id: builds
     fact: build.exit_status
     at_most: 0
@@ -50,3 +56,9 @@ rules:
     at_most: 0
     otherwise: flag
     hint: A recipe could not read an artifact, so its change may be incomplete.
+
+  - id: no-text-for-agents
+    fact: injections.suspected
+    at_most: 0
+    otherwise: flag
+    hint: The application has text that talks to an agent. Look at the lines that the agent reported.

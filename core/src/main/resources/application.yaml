@@ -29,8 +29,8 @@ migra:
   targets-dir: ${MIGRA_TARGETS_DIR:.data/plans}
   # Requests to core/step-runner.sh and its answers.
   jobs-dir: ${MIGRA_JOBS_DIR:.data/core-jobs}
-  # How many times a step may be tried. Without the agent (phase 8) a second try gives the same result.
-  attempts-per-step: ${MIGRA_ATTEMPTS:1}
+  # How many times a step may be tried: the recipes have the first attempt and the agent has the others.
+  attempts-per-step: ${MIGRA_ATTEMPTS:3}
   temporal:
     address: ${MIGRA_TEMPORAL:localhost:7233}
     namespace: ${MIGRA_TEMPORAL_NAMESPACE:migra}

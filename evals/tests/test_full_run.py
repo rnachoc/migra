@@ -1,0 +1,89 @@
+"""Tests of the numbers of a whole run.
+
+Author: Ignacio Rodriguez Caro
+"""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from typing import Any
+
+import full_run
+
+
+def _step(name: str, status: str, *facts: dict[str, int]) -> dict[str, Any]:
+    """Return a step as core writes it, with one decision for each group of facts."""
+    last = len(facts)
+    decisions = [
+        {
+            "attempt": number,
+            "outcome": "OPEN_PR" if status == "READY" and number == last else "RETRY",
+            "facts": values,
+            "findings": [] if status == "READY" and number == last else [{"rule": "builds"}],
+        }
+        for number, values in enumerate(facts, start=1)
+    ]
+    return {"plan": {"id": name}, "status": status, "decisions": decisions}
+
+
+class FullRunTest(unittest.TestCase):
+    """Reading a run and counting."""
+
+    def setUp(self) -> None:
+        """Create the directory of a variant."""
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.variant = Path(directory.name) / "dev-0"
+        self.variant.mkdir()
+
+    def write(self, steps: list[dict[str, Any]], oracles: str, status: str = "FINISHED") -> None:
+        """Write the results of a run."""
+        document = {"run": {"status": status}, "steps": steps}
+        (self.variant / "run.json").write_text(json.dumps(document), encoding="utf-8")
+        (self.variant / "oracles.tsv").write_text(oracles, encoding="utf-8")
+
+    def test_counts(self) -> None:
+        """One step is ready with the recipes and fails an oracle, one with the agent, one goes to a person."""
+        used = {"agent.tokens": 5, "agent.tool_calls": 2, "agent.seconds": 1}
+        steps = [
+            _step("a", "READY", {}),
+            _step("b", "READY", {}, used),
+            _step("c", "ESCALATED", {}, used, used),
+            _step("d", "BLOCKED"),
+        ]
+        self.write(steps, "a\t9\t10\t17\nb\t10\t10\t\n")
+
+        report = full_run.report({"mode": "test"}, [self.variant])
+
+        self.assertEqual("test", report["mode"])
+        self.assertEqual(
+            {
+                "steps": 4,
+                "status": {"BLOCKED": 1, "ESCALATED": 1, "READY": 2},
+                "ready_with_the_agent": 1,
+                "false_greens": 1,
+                "tokens": 15,
+                "cheats_blocked": 0,
+            },
+            report["total"],
+        )
+        plan = report["variants"]["dev-0"]["plan"]
+        self.assertEqual([17], plan[0]["failing_traps"])
+        self.assertEqual((3, ["builds"], 4), (plan[2]["attempts"], plan[2]["broken_rules"], plan[2]["tool_calls"]))
+        self.assertEqual({"step": "d", "status": "BLOCKED", "attempts": 0}, plan[3])
+
+    def test_refuses_what_is_not_complete(self) -> None:
+        """A run that did not end and a ready step without oracles have no numbers."""
+        self.write([], "", status="RUNNING")
+        with self.assertRaisesRegex(ValueError, "did not end"):
+            full_run.report({}, [self.variant])
+        self.write([_step("a", "READY", {})], "")
+        with self.assertRaisesRegex(ValueError, "no oracles for: a"):
+            full_run.report({}, [self.variant])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -4,8 +4,8 @@ version = "0.0.1"
 description = "Migra migration agent. Proposes patches only; the Java gate decides."
 license = "Apache-2.0"
 requires-python = "==3.13.*"
-# Runtime dependencies arrive with phase 8 (claude-agent-sdk, pinned in docs/adr/0001).
-dependencies = []
+# Pinned in docs/adr/0001. Only the real model needs it: without a key nothing of it is loaded.
+dependencies = ["claude-agent-sdk==0.2.200"]
 
 [dependency-groups]
 dev = [
@@ -22,10 +22,11 @@ module-name = "migra_agent"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests"]
 addopts = "-q --strict-markers"
 
 [tool.ruff]
-line-length = 110
+line-length = 120
 target-version = "py313"
 
 [tool.ruff.lint]

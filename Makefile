@@ -25,7 +25,7 @@ SYNTHETIC := synthetic-0
 VARIANTS := dev-0 dev-1 dev-2 eval-0 eval-1 eval-2
 
 .DEFAULT_GOAL := help
-.PHONY: help up down ps gate-dirs test test-core test-run test-agent test-sandbox test-maven-gate test-escape tool-server test-tool-server maven-allowlist analyzer osv-database targets-golden test-analyzer analyzer-golden verifier test-verifier observer test-characterization characterization-report test-recipes recipes-report synthetic-build test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock demo eval
+.PHONY: help up down ps gate-dirs test test-core test-run agent-image test-agent test-sandbox test-maven-gate test-escape tool-server test-tool-server maven-allowlist analyzer osv-database targets-golden test-analyzer analyzer-golden verifier test-verifier observer test-characterization characterization-report test-recipes recipes-report keyless-run synthetic-build test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock demo eval
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -54,12 +54,15 @@ test-core: ## Build and test core with a real PostgreSQL, Kafka and Temporal, an
 		sh -c "ruff check --no-cache . && ruff format --no-cache --check . && PYTHONPATH=. python -B -m unittest discover -s tests"
 	sh core/test.sh "$(M2_DIR)"
 
-test-run: .env gate-dirs analyzer synthetic-build ## A run of core on the synthetic application, with real recipes and builds (after make test-core)
+test-run: .env gate-dirs analyzer tool-server synthetic-build agent-image ## A run of core on the synthetic application, with real recipes, builds and the agent without a key (after make test-core)
 	sh core/run-test.sh $(SYNTHETIC)
 
-test-agent: ## Lint and test the Python agent
+agent-image: ## Build the image that agent/run-agent.sh starts
+	docker build -q --target runtime -t migra-agent $(AGENT_BUILD_ARGS) agent >/dev/null
+
+test-agent: ## Lint and test the Python agent, with the real SDK against an API that the test plays
 	docker build -q --target test -t migra-agent-test $(AGENT_BUILD_ARGS) agent >/dev/null
-	docker run --rm migra-agent-test
+	docker run --rm --network none migra-agent-test
 
 test-sandbox: ## Build the sandbox images and run the smoke test for every JDK
 	sh sandbox/smoke-test.sh
@@ -158,6 +161,13 @@ recipes-report: .env gate-dirs analyzer ## Measure ablation A (recipes only) on 
 	for v in $(filter dev-%,$(VARIANTS)); do sh targets/build.sh $$v || exit 1; done
 	sh evals/recipes-report.sh $(filter dev-%,$(VARIANTS)) > .data/recipes-only-dev.json
 	mv .data/recipes-only-dev.json evals/reports/recipes-only-dev.json
+
+keyless-run: .env gate-dirs analyzer tool-server agent-image ## Let Migra work on the whole plan of dev-0 without a key, and run the hidden oracles on the result (after make test-core)
+	@mkdir -p .data/keyless-run evals/reports
+	$(GEN) brisa_gen $(GEN_ROOTS) --sets dev
+	sh targets/build.sh dev-0
+	sh evals/full-run-report.sh dev-0 > .data/keyless-run-dev-0.json
+	mv .data/keyless-run-dev-0.json evals/reports/keyless-run-dev-0.json
 
 test-probes: ## Reproduce every trap: legacy side on JDK 8, target side on JDK 25 (throwaway PostgreSQL)
 	sh targets/probes/run.sh all

@@ -71,7 +71,8 @@ Sources: recipe YAML files under `src/main/resources/META-INF/rewrite/` in githu
 | MCP Python SDK | `mcp` 2.4.0 (2026-12-18), Python >= 3.11 | https://pypi.org/project/mcp/ |
 
 **Decisions:**
-- The agent uses the SDK with `tools=[]` and only the Migra sandbox tools. Phase 8 checks the tool list in the `system/init` message, because the Python reference does not document `tools=[]` explicitly.
+- The agent uses the SDK with `tools=[]` and only the Migra sandbox tools. The agent checks the tool list in the `system/init` message at every start, and a test also checks the request to the API. Tried on 2026-12-26 with 0.2.200: the list has the seven tools and nothing else, once `ENABLE_TOOL_SEARCH=false` removes the placeholder of the tool search.
+- 0.2.205 exists since the check in phase 0. We stay on 0.2.200, because the tests ran with it. Its wheel is MIT and brings the Claude Code program 2.1.353, which has its own terms. The image is built on the machine of the user and is not distributed.
 - Default mode is keyless (fake model). Real model runs use an API key with a spend limit. The `claude -p` subscription mode is documented only as personal use by the person running it on their own machine, never as a feature Migra offers to others.
 - `mcp` 2.x is a new major version. Phase 14 reads its changelog before writing the server.
 

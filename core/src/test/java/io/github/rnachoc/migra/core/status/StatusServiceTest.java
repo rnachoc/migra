@@ -17,6 +17,6 @@ class StatusServiceTest {
         ServiceStatus status = new StatusService().current();
 
         assertThat(status.service()).isEqualTo("migra-core");
-        assertThat(status.phase()).isEqualTo(7);
+        assertThat(status.phase()).isEqualTo(8);
     }
 }

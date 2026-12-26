@@ -157,5 +157,13 @@
       "https://docs.junit.org/6.0.0/migrating-from-junit4.html",
       "https://github.com/spring-projects/spring-framework/wiki/Spring-Framework-7.0-Release-Notes"
     ]
+  },
+  {
+    "key": "stored-passwords",
+    "title": "Spring Security 5 has to know how a stored password is encoded",
+    "text": "Since Spring Security 5 the default PasswordEncoder reads the encoding from a prefix, such as {bcrypt}. A stored password without a prefix makes every login fail with IllegalArgumentException: There is no PasswordEncoder mapped for the id null, which is an answer 500 over HTTP. Version 4 compared the passwords of users in memory as plain text. The prefix {noop} keeps that behavior. If the stored passwords are encoded, add the prefix of their encoding, or declare the PasswordEncoder that was used.",
+    "sources": [
+      "https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html"
+    ]
   }
 ]

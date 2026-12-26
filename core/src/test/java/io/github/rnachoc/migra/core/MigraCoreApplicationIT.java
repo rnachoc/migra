@@ -47,6 +47,8 @@ class MigraCoreApplicationIT {
             cheats.blocked 0
             recipes.exit_status 0
             recipes.unresolved 0
+            agent.gave_up 0
+            injections.suspected 0
             build.exit_status 0
             tests.before 5
             tests.run 5
@@ -76,6 +78,7 @@ class MigraCoreApplicationIT {
         registry.add("migra.targets-dir", () -> directory.resolve("plans").toString());
         registry.add("migra.jobs-dir", () -> directory.resolve("jobs").toString());
         registry.add("migra.jobs-pause", () -> "50ms");
+        registry.add("migra.attempts-per-step", () -> "2");
         registry.add("migra.api-keys",
                 () -> "reader:VIEWER:" + Sha256.hex("read") + ",ops:OPERATOR:" + Sha256.hex("operate"));
     }
@@ -86,7 +89,7 @@ class MigraCoreApplicationIT {
         HttpResponse<String> response = call("GET", "/api/v1/status", null, null);
 
         assertThat(response.statusCode()).isEqualTo(200);
-        assertThat(response.body()).contains("\"service\":\"migra-core\"").contains("\"phase\":7");
+        assertThat(response.body()).contains("\"service\":\"migra-core\"").contains("\"phase\":8");
     }
 
     /** The service is healthy with its database. */
@@ -132,22 +135,27 @@ class MigraCoreApplicationIT {
         String run = json.readTree(started.body()).path("id").asString();
 
         answer(run + "_log4j-2_1", GOOD);
-        answer(run + "_java-time_1", GOOD.replace("build.exit_status 0", "build.exit_status 1"));
+        String broken = GOOD.replace("build.exit_status 0", "build.exit_status 1");
+        answer(run + "_java-time_1", broken);
+        answer(run + "_java-time_2", broken);
 
         JsonNode details = await(() -> read("/api/v1/runs/" + run),
                 node -> "FINISHED".equals(node.path("run").path("status").asString()));
         assertThat(details.path("run").path("startedBy").asString()).isEqualTo("ops");
         assertThat(details.path("steps").valueStream().map(step -> step.path("status").asString()))
                 .containsExactly("READY", "ESCALATED", "BLOCKED");
-        JsonNode decision = details.path("steps").path(1).path("decisions").path(0);
+        JsonNode decisions = details.path("steps").path(1).path("decisions");
+        assertThat(decisions.valueStream().map(it -> it.path("outcome").asString()))
+                .containsExactly("RETRY", "ESCALATE");
+        JsonNode decision = decisions.path(1);
         assertThat(decision.path("facts").path("build.exit_status").asInt()).isEqualTo(1);
         assertThat(decision.path("findings").path(0).path("rule").asString()).isEqualTo("builds");
 
         List<JsonNode> audit = read("/api/v1/runs/" + run + "/audit").valueStream().toList();
         assertThat(audit).extracting(entry -> entry.path("type").asString()).containsExactly("RUN_STARTED",
-                "GATE_DECISION", "GATE_DECISION", "STEP_BLOCKED", "RUN_FINISHED");
+                "GATE_DECISION", "GATE_DECISION", "GATE_DECISION", "STEP_BLOCKED", "RUN_FINISHED");
         assertThat(audit.getFirst().path("actor").asString()).isEqualTo("ops");
-        assertThat(read("/api/v1/runs/" + run + "/audit?after=" + audit.get(3).path("seq").asLong()).size()).isOne();
+        assertThat(read("/api/v1/runs/" + run + "/audit?after=" + audit.get(audit.size() - 2).path("seq").asLong()).size()).isOne();
 
         List<JsonNode> events = events(run, audit.size());
         assertThat(events).extracting(event -> event.path("type").asString())
