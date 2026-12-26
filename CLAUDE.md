@@ -13,7 +13,7 @@ Read these first, in this order: `PROGRESS.md` (where we are), `PLAN.md` (phases
 - One phase per session. Start in plan mode. Read `PROGRESS.md` before anything else.
 - The prompt for each phase is in `prompts/NN-name.md`. Start a new phase with `/clear` and that prompt.
 - A phase ends with: tests green, `PROGRESS.md` updated (what was done, what was measured, what is missing, known problems), and commits.
-- Never push. The author reviews and pushes.
+- Push to `origin main` after every commit, once `make secrets-scan` is clean. The repository is public.
 - Ask only what blocks you. Decide the rest, write it in an ADR, and continue.
 - If something in a prompt is wrong or can be done better, say so with the reason before changing it.
 
@@ -25,7 +25,9 @@ Docker and GNU make are the only prerequisites. On Windows, run make from WSL2.
 |---|---|
 | `make up` / `make down` | Start or stop the local infrastructure. `make up` waits for every health check. |
 | `make test` | Every test suite and check. Run it before every commit. |
-| `make test-core`, `make test-agent`, `make test-sandbox`, `make lint-ci` | One suite only. Run the affected one first. |
+| `make test-core`, `make test-agent`, `make test-sandbox`, `make test-maven-gate`, `make test-escape`, `make test-tool-server`, `make lint-ci` | One suite only. Run the affected one first. |
+| `make tool-server` | Build the sandbox tool server and run its unit tests, without the slow end-to-end test. |
+| `make maven-allowlist` | Rebuild the generated part of the Maven allowlist from trusted builds. Review the diff. |
 | `make hooks` | Install the gitleaks pre-commit hook. |
 | `make secrets-scan` | gitleaks over the full history. |
 | `make agent-lock` | Regenerate `agent/uv.lock`. |
@@ -41,6 +43,7 @@ Docker and GNU make are the only prerequisites. On Windows, run make from WSL2.
 
 - Pin everything: Docker images by tag and digest, dependencies by exact version. Pins live in `versions.env` and are explained in ADR 0001. Verify a version on the web before changing it, never from memory.
 - Keyless by default: without `ANTHROPIC_API_KEY` everything works with the deterministic fake model.
+- Every class and every method, tests included, has a short comment that says what it does. Java classes have `@author Ignacio Rodriguez Caro`, Python modules and shell scripts an `Author:` line.
 - Java: modern Java, constructor injection, layers controller, service, repository, never skipped.
 - Python: type hints everywhere, thin entry points, logic in services. Respect the libraries the project already uses.
 - Conventional Commits, one commit per logical change. Every commit builds and passes `make test`.
