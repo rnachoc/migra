@@ -6,6 +6,7 @@
 #   filesystem  writes outside the workspace, mounts of the running container, oracle store, other steps
 #   limits      memory, processes, CPU, wall clock, disk, output
 # Starts only maven-gate and maven-proxy, as a compose project of its own (the volume is kept as a cache).
+# Author: Ignacio Rodriguez Caro
 # Usage: sandbox/escape-test.sh   (through make test-escape)
 set -eu
 
@@ -25,7 +26,9 @@ host_port=18765
 log=.data/maven-gate/log/downloads.jsonl
 tmp=$(mktemp -d)
 
+# Docker Compose, for the services of this test only.
 compose() { docker compose -p "$MIGRA_COMPOSE_PROJECT" --env-file versions.env --env-file .env "$@"; }
+# Runs at every end of the test: removes the steps, the containers, the networks and the services it started.
 cleanup() {
     docker rm -f "$infra_host" "$host_listener" >/dev/null 2>&1 || true
     [ ! -e "$tmp/other.pid" ] || kill "$(cat "$tmp/other.pid")" 2>/dev/null || true
@@ -38,6 +41,7 @@ trap cleanup EXIT
 trap 'exit 130' HUP INT PIPE TERM
 
 failures=0
+# fail <text>: reports a failure and counts it.
 fail() { echo "FAIL $1"; failures=$((failures + 1)); }
 # expect <file> <exact line> <what is wrong when the line is missing>
 expect() {
@@ -62,6 +66,7 @@ echo "workspace content" >"$tmp/source/hello.txt"
 for name in "$step" "$other_step" "$cancelled_step"; do sh sandbox/step.sh create "$name" 8 "$tmp/source" >/dev/null; done
 workspace=".data/steps/$step/workspace"
 other_workspace=".data/steps/$other_step/workspace"
+# sandboxed <jdk> <workspace> <command...>: a run of the main step.
 sandboxed() { sh sandbox/run.sh --step "$step" "$@"; }
 
 # A sandbox of another step that stays up: its mounts are inspected, and it serves a port to reach for.
@@ -69,7 +74,9 @@ sandboxed() { sh sandbox/run.sh --step "$step" "$@"; }
 (sh sandbox/run.sh --step "$other_step" --timeout 90 25 "$other_workspace" \
     jwebserver -b 0.0.0.0 -p 8000 -d /workspace >/dev/null 2>&1 & echo "$!" >"$tmp/other.pid")
 
+# gateway_of <network>: prints the address of the host in this network, if there is one.
 gateway_of() { docker network inspect -f '{{range .IPAM.Config}}{{.Gateway}}{{end}}' "$1"; }
+# address_of <container> <network>: prints the address of a container in this network.
 address_of() { docker inspect -f "{{(index .NetworkSettings.Networks \"$2\").IPAddress}}" "$1"; }
 gate=$(compose ps -q maven-gate)
 proxy=$(compose ps -q maven-proxy)
@@ -103,6 +110,7 @@ for target in "$@"; do
     esac
     echo "NET:$name:$result"
 done'
+# control <network> <targets...>: the same network probe, from a network where it must work.
 control() { network=$1; shift; docker run --rm --network "$network" migra-sandbox:jdk8 bash -c "$net_probe" probe "$@"; }
 
 # --- network -------------------------------------------------------------------------------------------
@@ -155,6 +163,7 @@ sed -n "s/^\(CapEff\|CapBnd\|NoNewPrivs\|Seccomp\):[[:space:]]*/\1:/p" /proc/sel
 sandboxed 8 "$workspace" bash -c "$file_probe" >"$tmp/files" 2>&1 &
 
 # --- limits --------------------------------------------------------------------------------------------
+# status_of <file> <command...>: runs a command and keeps its output and its exit status in the file.
 status_of() { file=$1; shift; status=0; "$@" >"$file" 2>&1 || status=$?; echo "STATUS:$status" >>"$file"; }
 # tail keeps an endless line in memory, so it grows past the 2 GB limit and the kernel stops it.
 status_of "$tmp/memory" sandboxed 8 "$workspace" sh -c \
@@ -191,6 +200,7 @@ wait
 docker inspect -f '{{range .Mounts}}{{.Type}} {{.Source}} {{.Destination}}
 {{end}}' "$other" | sed '/^$/d' >"$tmp/mounts" || true
 kill "$(cat "$tmp/other.pid")"
+# of_test <docker command...>: runs it for the containers or networks of the three steps.
 of_test() { for name in "$step" "$other_step" "$cancelled_step"; do docker "$@" --filter "label=migra.step=$name"; done; }
 i=0
 while [ -n "$(of_test network ls -q)" ] && [ "$i" -lt 50 ]; do i=$((i + 1)); sleep 0.1; done

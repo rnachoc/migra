@@ -9,6 +9,8 @@ before the file: when the log cannot be written, nothing is served.
 
 Everything that is not on the allowlist is refused before any request leaves for the upstream.
 Standard library only. Paths and limits come from the environment, see `main`.
+
+Author: Ignacio Rodriguez Caro
 """
 
 from __future__ import annotations
@@ -50,12 +52,15 @@ _STEP_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 
 @dataclass(frozen=True, slots=True)
 class Coordinates:
+    """Maven coordinates of one artifact. The classifier is None for the main jar and for the pom."""
+
     group: str
     artifact: str
     version: str
     classifier: str | None = None
 
     def __str__(self) -> str:
+        """Return `group:artifact:version[:classifier]`, the form of the allowlist and of the log."""
         parts = (self.group, self.artifact, self.version, self.classifier)
         return ":".join(part for part in parts if part is not None)
 
@@ -86,11 +91,13 @@ class Allowlist:
 
     @classmethod
     def parse(cls, lines: Iterable[str]) -> Allowlist:
+        """Read an allowlist. Empty lines and lines that start with `#` are skipped."""
         stripped = (line.rstrip("\r\n") for line in lines)
         return cls(frozenset(cls._entry(line) for line in stripped if line and not line.startswith("#")))
 
     @staticmethod
     def _entry(line: str) -> Coordinates:
+        """Read one line. A line in any other form is an error, so that a typo cannot be missed."""
         if not _COORDINATES.fullmatch(line):
             raise ValueError(f"bad allowlist line: {line!r}")
         return Coordinates(*line.split(":"))
@@ -109,6 +116,7 @@ class Allowlist:
         return None
 
     def _lists_version(self, wanted: Coordinates) -> bool:
+        """Tell if this version is listed, with any classifier."""
         key = (wanted.group, wanted.artifact, wanted.version)
         return any((entry.group, entry.artifact, entry.version) == key for entry in self.entries)
 
@@ -124,6 +132,7 @@ class StepTokens:
     directory: Path
 
     def step_of(self, token: str) -> str | None:
+        """Return the id of the step that owns the token, or None if no running sandbox has it."""
         if not _TOKEN.fullmatch(token):
             return None
         try:
@@ -145,10 +154,12 @@ class DownloadLog:
     """Append-only JSON lines: identifiers, counts and times, never content."""
 
     def __init__(self, path: Path) -> None:
+        """Keep the path of the log. The file is opened for each line, so it can be moved away."""
         self._path = path
         self._lock = threading.Lock()
 
     def write(self, **fields: object) -> None:
+        """Add one line with the current time in UTC and these fields."""
         now = datetime.now(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
         self._append(json.dumps({"time": now, **fields}) + "\n")
 
@@ -157,6 +168,7 @@ class DownloadLog:
         self._append("")
 
     def _append(self, text: str) -> None:
+        """Add text to the file, one thread at a time."""
         try:
             with self._lock, self._path.open("a", encoding="utf-8") as file:
                 file.write(text)
@@ -168,6 +180,7 @@ class RequestBudget:
     """Counts requests per key, so one sandbox cannot flood the log or the upstream."""
 
     def __init__(self, limit: int) -> None:
+        """Start with no request used. `limit` is the number of requests for each key."""
         self._limit = limit
         self._used: Counter[str] = Counter()
         self._lock = threading.Lock()
@@ -181,6 +194,8 @@ class RequestBudget:
 
 @dataclass(frozen=True, slots=True)
 class GateConfig:
+    """Everything a request handler needs to know."""
+
     allowlist: Allowlist
     tokens: StepTokens
     log: DownloadLog
@@ -201,6 +216,7 @@ class GateHandler(BaseHTTPRequestHandler):
     _headers_sent = False
 
     def handle_one_request(self) -> None:
+        """Handle a request. When the log cannot be written, answer 503 and serve nothing."""
         self._headers_sent = False
         try:
             super().handle_one_request()
@@ -211,6 +227,7 @@ class GateHandler(BaseHTTPRequestHandler):
                 self._answer(HTTPStatus.SERVICE_UNAVAILABLE, "download log unavailable")
 
     def do_GET(self) -> None:
+        """Check the request, the token, the budget and the allowlist, in this order, and then forward it."""
         if self.headers.get("Content-Length", "0") != "0" or "Transfer-Encoding" in self.headers:
             # Nobody reads the body, so it would be taken for the next request.
             self.send_error(HTTPStatus.BAD_REQUEST)
@@ -245,6 +262,7 @@ class GateHandler(BaseHTTPRequestHandler):
         self._refuse_malformed(HTTPStatus(code))
 
     def _refuse_malformed(self, status: HTTPStatus) -> None:
+        """Log and answer a request that is not in the known form."""
         if self._inside_budget(f"malformed {self.client_address[0]}", None):
             # Without the path: it is not in the known form, so it can hold a token.
             self.config.log.write(step=None, decision="malformed", status=status)
@@ -260,6 +278,7 @@ class GateHandler(BaseHTTPRequestHandler):
         return not over_budget
 
     def _forward(self, step: str, coordinates: Coordinates, path: str) -> None:
+        """Ask the upstream for an allowed file and pass on its answer."""
         event = {"step": step, "coordinates": str(coordinates), "file": path.rsplit("/", 1)[-1]}
         upstream = http.client.HTTPConnection(
             self.config.upstream_host, self.config.upstream_port, timeout=UPSTREAM_TIMEOUT_SECONDS
@@ -278,6 +297,7 @@ class GateHandler(BaseHTTPRequestHandler):
             upstream.close()
 
     def _relay(self, response: http.client.HTTPResponse, event: dict[str, str]) -> None:
+        """Turn the answer of the upstream into ours, and log it before the first byte is sent."""
         length = response.getheader("Content-Length", "")
         if response.status == HTTPStatus.NOT_FOUND:
             self.config.log.write(**event, decision="allowed", status=404, bytes=0)
@@ -309,10 +329,12 @@ class GateHandler(BaseHTTPRequestHandler):
         return sent
 
     def end_headers(self) -> None:
+        """Send the headers, and remember it: after this no other status can be sent."""
         self._headers_sent = True
         super().end_headers()
 
     def _answer(self, status: HTTPStatus, reason: str | None = None) -> None:
+        """Send a status with an empty body."""
         self.send_response(status, reason)
         self.send_header("Content-Length", "0")
         self.end_headers()
@@ -328,11 +350,13 @@ class GateServer(ThreadingHTTPServer):
     request_queue_size = 64
 
     def __init__(self, address: tuple[str, int], handler: type[GateHandler]) -> None:
+        """Bind the address. No client has an open connection yet."""
         self._open: Counter[str] = Counter()
         self._open_lock = threading.Lock()
         super().__init__(address, handler)
 
     def process_request(self, request: socket.socket, client_address: tuple[str, int]) -> None:
+        """Start a thread for the connection, or close it if the client has too many."""
         with self._open_lock:
             refused = self._open[client_address[0]] >= MAX_CONNECTIONS_PER_CLIENT
             if not refused:
@@ -348,12 +372,14 @@ class GateServer(ThreadingHTTPServer):
             raise
 
     def process_request_thread(self, request: socket.socket, client_address: tuple[str, int]) -> None:
+        """Handle the connection in its own thread, and give its place back at the end."""
         try:
             super().process_request_thread(request, client_address)
         finally:
             self._release(client_address[0])
 
     def _release(self, client: str) -> None:
+        """Give back the place of one connection of this client."""
         with self._open_lock:
             self._open[client] -= 1
             if self._open[client] <= 0:
@@ -366,11 +392,13 @@ class GateServer(ThreadingHTTPServer):
 
 
 def create_server(config: GateConfig, address: tuple[str, int]) -> GateServer:
+    """Create a server with its own configuration and request budget. It does not serve yet."""
     attributes = {"config": config, "budget": RequestBudget(config.max_requests_per_key)}
     return GateServer(address, type("ConfiguredGateHandler", (GateHandler,), attributes))
 
 
 def main() -> None:
+    """Start the gate with the paths and limits of the environment."""
     entries: frozenset[Coordinates] = frozenset()
     for name in os.environ["GATE_ALLOWLISTS"].split(":"):
         with Path(name).open(encoding="utf-8") as lines:

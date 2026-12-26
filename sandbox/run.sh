@@ -12,6 +12,7 @@
 # The container runs as the calling uid (non-root), so bind-mounted copies stay writable without chown.
 # Its stdout and stderr both go to stdout, cut at max_output_bytes.
 # Exit status: that of the command, 124 at the time limit, 122 at the disk limit, 64 to 68 when refused.
+# Author: Ignacio Rodriguez Caro
 set -eu
 
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
@@ -24,6 +25,7 @@ max_output_bytes=10485760
 max_workspace_kib=2097152
 min_free_kib=2097152
 
+# Prints how to call this script and ends with status 64.
 usage() {
     echo "usage: sandbox/run.sh [--dry-run] [--timeout <s>] --step <id> <jdk> <workspace-dir> <command...>" >&2
     echo "       sandbox/run.sh [--dry-run] [--timeout <s>] <jdk> <workspace-dir> <m2-dir> <command...>" >&2
@@ -62,8 +64,11 @@ case "$jdk" in
 esac
 [ "$(id -u)" -ne 0 ] || { echo "refused: run as a non-root user, the container runs as the calling uid" >&2; exit 67; }
 
+# Prints the real path of a directory, without symlinks. Ends the script if it is not a directory.
 canonical() { (cd "$1" 2>/dev/null && pwd -P) || { echo "not a directory: $1" >&2; exit 65; }; }
 mkdir -p "$oracle_store"
+# Refuses the workspace and the Maven repository if one of them would show the oracle store, or if the workspace is
+# not inside the directory of its step.
 check_mounts() {
     store=$(canonical "$oracle_store")
     for dir in "$workspace" ${m2:+"$m2"}; do
@@ -119,11 +124,13 @@ check_mounts
 [ "$(canonical "$workspace")" = "$workspace" ] && { [ -z "$m2" ] || [ "$(canonical "$m2")" = "$m2" ]; } \
     || { echo "refused: a mount path changed during the run" >&2; exit 66; }
 
+# Prints 32 random hex digits: the name of a container or a token.
 random_hex() { od -An -N16 -tx1 /dev/urandom | tr -d ' \n'; }
 container="migra-sandbox-$(random_hex)"
 network=none
 state=$(mktemp -d)
 token_file='' run='' watchdog=''
+# Runs at every end of this script: stops the container and removes its network, its token and the temporary files.
 cleanup() {
     [ -z "$watchdog" ] || kill "$watchdog" 2>/dev/null || true
     # After a signal the container may still be starting, so this tries until the run is over.

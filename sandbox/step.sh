@@ -7,11 +7,13 @@
 #   .data/steps/<step-id>/audit       events of the tool server (append-only)
 #   .data/steps/<step-id>/jdk         the JDK of the step
 # No container gets the directory of the step itself, so nothing in a container can swap these paths.
+# Author: Ignacio Rodriguez Caro
 # Usage: sandbox/step.sh create <step-id> <jdk> <source-dir>
 #        sandbox/step.sh remove <step-id>
 set -eu
 
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
+# Prints how to call this script and ends with status 64.
 usage() { echo "usage: sandbox/step.sh create <step-id> <jdk> <source-dir> | remove <step-id>" >&2; exit 64; }
 
 [ "$#" -ge 2 ] || usage
