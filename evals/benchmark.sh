@@ -61,7 +61,7 @@ mutation_scores() {
     fi
     part agent-alone-eval env AGENT_ATTEMPTS=2 sh "$repo_root/evals/recipes-report.sh" $variants
     [ -z "$open_source" ] || part agent-alone-open-source env AGENT_ATTEMPTS=2 sh "$repo_root/evals/recipes-report.sh" $open_source
-    part full-run-eval sh "$repo_root/evals/full-run-report.sh" $variants
+    part full-run-eval env FULL_RUN_DIR="$results/full-run" sh "$repo_root/evals/full-run-report.sh" $variants
 }
 
 if [ -n "$model" ] || [ "${ACCEPT:-}" = yes ]; then

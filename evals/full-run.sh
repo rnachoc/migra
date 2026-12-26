@@ -31,13 +31,15 @@ trap cleanup EXIT
 trap 'exit 130' HUP INT
 trap 'exit 143' TERM
 
-# build_step <name> <java> <code>: builds some code without its tests, in the step directory called built.
+# build_step <name> <java> <code>: builds some code without its tests, in the step directory called built, and writes
+# down its libraries.
 build_step() {
     built=oracles-$$-$(printf %s "$1" | tr . -)
     sh "$repo_root/sandbox/step.sh" create "$built" "$2" "$3" >/dev/null
     workspace=$repo_root/.data/steps/$built/workspace
+    # shellcheck disable=SC2086,SC2154
     sh "$repo_root/sandbox/run.sh" --step "$built" "$2" "$workspace" \
-        mvn -Dmaven.repo.local=/workspace/.m2 -DskipTests clean verify >"$output/$1.build.log" 2>&1
+        mvn -Dmaven.repo.local=/workspace/.m2 -DskipTests clean verify $evidence_goals >"$output/$1.build.log" 2>&1
 }
 
 # ask_oracles <name> <java>: runs the oracles on what build_step built. Prints how many passed and the failing traps.
