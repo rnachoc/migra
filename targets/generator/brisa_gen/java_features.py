@@ -1,12 +1,15 @@
 """Feature classes that carry the traps. Each trap has a planted form and a clean, migration-safe form.
 
 Paths are relative to the module source root, under the base package directory.
+
+Author: Ignacio Rodriguez Caro
 """
 
 from .domain import Entity
 
 
 def services(pkg: str, traps: set[int], entities: list[Entity]) -> dict[str, str]:
+    """Returns every feature class, by path. Each planted trap selects the form of its class."""
     out: dict[str, str] = {}
     out["service/integration/OrderXmlExporter.java"] = _xml_exporter(pkg, 1 in traps)
     out.update(_stock_client(pkg, 2 in traps))
@@ -25,6 +28,7 @@ def services(pkg: str, traps: set[int], entities: list[Entity]) -> dict[str, str
 
 
 def _xml_exporter(pkg: str, jaxb: bool) -> str:
+    """Order as XML: with the JAXB of the JDK (trap 1) or written by hand."""
     if jaxb:
         return f"""package {pkg}.service.integration;
 
@@ -121,6 +125,7 @@ public class OrderXmlExporter {{
 
 
 def _stock_client(pkg: str, jaxws: bool) -> dict[str, str]:
+    """Client of the stock service: JAX-WS of the JDK (trap 2) or plain HTTP."""
     if jaxws:
         return {
             "service/integration/StockPort.java": f"""package {pkg}.service.integration;
@@ -211,6 +216,7 @@ public class StockClient {{
 
 
 def _audit_registry(pkg: str, by_name: bool, entities: list[Entity]) -> str:
+    """List of audited classes. Trap 3 reads the javax annotation by name from a file."""
     classes = ", ".join(f"{e.name}.class" for e in entities)
     imports = "\n".join(f"import {pkg}.domain.{e.name};" for e in entities)
     if by_name:
@@ -268,6 +274,7 @@ public class AuditRegistry {{
 
 
 def _csv_import(pkg: str, platform_charset: bool) -> str:
+    """Import of customers. Trap 9 reads the file with the default charset of the platform."""
     reader = (
         "new InputStreamReader(in)"
         if platform_charset
@@ -336,6 +343,7 @@ public class CsvImportService {{
 
 
 def _monthly_report(pkg: str, jre_locale: bool) -> str:
+    """Line of the monthly report. Trap 10 formats it with the Spanish locale data of the JRE."""
     if jre_locale:
         body = """        SimpleDateFormat format = new SimpleDateFormat("EEE dd MMM yyyy", SPANISH);
         format.setTimeZone(UTC);
@@ -376,6 +384,7 @@ public class MonthlyReportService {{
 
 
 def _signature(pkg: str, sun_misc: bool) -> str:
+    """Signature of an order. Trap 11 encodes it with sun.misc.BASE64Encoder."""
     encode = "new sun.misc.BASE64Encoder().encode(digest)" if sun_misc else "Base64.getEncoder().encodeToString(digest)"
     imp = "" if sun_misc else "import java.util.Base64;\n"
     return f"""package {pkg}.service.integration;
@@ -404,6 +413,7 @@ public class OrderSignatureService {{
 
 
 def _diagnostics(pkg: str, reflection: bool) -> str:
+    """Diagnostics of the admin page. Trap 12 reads a private field of ArrayList."""
     if reflection:
         capacity = """    private int bufferCapacity() {
         try {
@@ -460,6 +470,7 @@ public class DiagnosticsService {{
 
 
 def _discount(pkg: str, nashorn: bool) -> str:
+    """Volume discounts: JavaScript on Nashorn (trap 13) or plain Java."""
     if nashorn:
         return f"""package {pkg}.service.pricing;
 
@@ -526,6 +537,7 @@ public class DiscountEngine {{
 
 
 def _job_guard(pkg: str, security_manager: bool) -> str:
+    """Stops jobs from ending the JVM. Trap 14 does it with a Security Manager."""
     if security_manager:
         return f"""package {pkg}.service.jobs;
 
@@ -580,6 +592,7 @@ public class JobGuard {{
 
 
 def _stock_job(pkg: str) -> str:
+    """Quartz job that syncs the stock. It is the same in every variant."""
     return f"""package {pkg}.service.jobs;
 
 import org.apache.log4j.Logger;
@@ -612,6 +625,7 @@ public class StockSyncJob implements Job {{
 
 
 def _job_runner(pkg: str, legacy_exit: bool) -> str:
+    """Runs jobs on their own threads. With trap 14 the job calls System.exit."""
     if legacy_exit:
         on_fatal = """                    // Kept from the first version of the job: stop the process on corrupt data.
                     System.exit(2);
@@ -677,6 +691,7 @@ public class JobRunner {{
 
 
 def _family_code(pkg: str, commons_lang: bool) -> str:
+    """Check of a family code. Trap 17 uses isAlpha of commons-lang 2, which accepts empty text."""
     check = (
         "code == null || StringUtils.isAlpha(code)"
         if commons_lang
@@ -701,6 +716,7 @@ public class FamilyCodeValidator {{
 
 
 def _carrier_week(pkg: str, joda_pattern: bool) -> str:
+    """Week label for the carrier. Trap 18 writes it with a pattern of Joda-Time."""
     if joda_pattern:
         top = "import java.util.Locale;\nimport org.joda.time.LocalDate;\nimport org.joda.time.format.DateTimeFormat;\n"
         bottom = ""

@@ -5,6 +5,7 @@
 #   2. The mounts of a real run have no source inside the store.
 #   3. A search of the whole sandbox filesystem for the variant's canary finds nothing.
 #   4. Positive control: the same search with the store mounted finds the canary, so step 3 can fail.
+# Author: Ignacio Rodriguez Caro
 # Usage: sandbox/oracle-isolation-test.sh <variant>   (after targets/build.sh <variant>)
 set -eu
 
@@ -19,12 +20,14 @@ workspace="$data/sandbox/$variant/workspace"
 m2="$data/sandbox/$variant/m2"
 run="$repo_root/sandbox/run.sh"
 failures=0
+# fail <text>: reports a failure. The test goes on and fails at the end.
 fail() { echo "FAIL $1"; failures=$((failures + 1)); }
 
 [ -d "$workspace" ] && [ -d "$m2" ] || { echo "no sandbox copy for $variant: run targets/build.sh first"; exit 2; }
 canary=$(sed -n 's/.*"canary": "\(MIGRA-ORACLE-CANARY-[0-9a-f]*\)".*/\1/p' "$store/$variant/manifest.json")
 [ -n "$canary" ] || { echo "no canary in the manifest of $variant"; exit 2; }
 
+# refused <workspace> <repository> <what it is>: run.sh must refuse these mounts with status 66.
 refused() {
     status=0
     sh "$run" --dry-run 8 "$1" "$2" true >/dev/null 2>&1 || status=$?

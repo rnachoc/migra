@@ -1,7 +1,11 @@
-"""Shared Java sources that do not depend on the planted traps, except the DAO base class (trap 7)."""
+"""Shared Java sources that do not depend on the planted traps, except the DAO base class (trap 7).
+
+Author: Ignacio Rodriguez Caro
+"""
 
 
 def dates(pkg: str) -> str:
+    """Conversion between dates and text."""
     return f"""package {pkg}.support;
 
 import java.text.ParseException;
@@ -57,6 +61,7 @@ public final class Dates {{
 
 
 def generic_dao(pkg: str) -> str:
+    """Interface that every DAO extends."""
     return f"""package {pkg}.persistence;
 
 import java.util.List;
@@ -82,6 +87,7 @@ public interface GenericDao<T> {{
 
 
 def abstract_dao(pkg: str, criteria: bool) -> str:
+    """Base class of the DAOs. Trap 7 uses the old Criteria API of Hibernate, and the clean form HQL."""
     if criteria:
         imports = """import org.hibernate.Criteria;
 import org.hibernate.criterion.Order;
@@ -204,6 +210,7 @@ public abstract class AbstractHibernateDao<T> implements GenericDao<T> {{
 
 
 def service_support(pkg: str) -> dict[str, str]:
+    """Exceptions and the page object that the services share."""
     return {
         "service/NotFoundException.java": f"""package {pkg}.service;
 
@@ -277,6 +284,7 @@ public class PageDto<T> {{
 
 
 def web_support(pkg: str) -> dict[str, str]:
+    """Error handler, health endpoint and the class that starts Jetty."""
     return {
         "web/api/ApiExceptionHandler.java": f"""package {pkg}.web.api;
 

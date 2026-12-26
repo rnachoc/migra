@@ -16,7 +16,11 @@ import javax.tools.JavaFileObject;
 import javax.tools.StandardJavaFileManager;
 import javax.tools.ToolProvider;
 
-/** Compiles legacy snippet files from shared-src, optionally rewritten, on the current JDK and classpath. */
+/**
+ * Compiles legacy snippet files from shared-src, optionally rewritten, on the current JDK and classpath.
+ *
+ * @author Ignacio Rodriguez Caro
+ */
 final class Snippets {
 
     /** What the Jakarta recipes do to imports: javax.persistence becomes jakarta.persistence. */
@@ -30,24 +34,35 @@ final class Snippets {
             .replace("    @Type(type = \"yes_no\")\n", "")
             .replace("import org.hibernate.annotations.Type;\n", "");
 
+    /**
+     * What the compiler said, and a class loader with the classes.
+     *
+     * @param errors messages of the errors, empty if the code compiles
+     * @param loader finds the compiled classes
+     */
     record Result(List<String> errors, ClassLoader loader) {
+        /** Tells whether the code compiled. */
         boolean ok() {
             return errors.isEmpty();
         }
 
+        /** Returns a compiled class of the snippets. */
         Class<?> load(String simpleName) throws ClassNotFoundException {
             return Class.forName("snippets." + simpleName, true, loader);
         }
 
+        /** The errors, one per line, for the message of a failed test. */
         @Override
         public String toString() {
             return String.join("\n", errors);
         }
     }
 
+    /** There are no instances: every method is static. */
     private Snippets() {
     }
 
+    /** Rewrites the source of each snippet and compiles them together, in a new temporary directory. */
     static Result compile(UnaryOperator<String> rewrite, String... names) throws IOException {
         Path src = Path.of(System.getProperty("shared.src"), "snippets");
         Path work = Files.createTempDirectory("snippets");
@@ -77,6 +92,7 @@ final class Snippets {
         return new Result(errors, loader);
     }
 
+    /** Compiles the snippets as they are. */
     static Result compile(String... names) throws IOException {
         return compile(UnaryOperator.identity(), names);
     }

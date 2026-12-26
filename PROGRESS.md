@@ -102,7 +102,7 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 - `make test-escape`: external host, other networks, the host, the oracle store, writes outside the workspace, and every limit. Each check has a positive control.
 - Two security reviews and one bounded check of their fixes. Every finding has a test that failed before the fix. The check found nine more variants and one slow input, which are fixed too. No reviewer has looked at those last fixes.
 - Four changes over the prompt, approved by the author before the work: our own gate, no host port and no `infra` network for `maven-proxy`, Java for the tool server, and builds through files.
-- Every class and method of this phase has a comment, and every file its author, as the author of the project asked. The code of phases 0 and 1 does not have them yet.
+- Every class and method has a comment, and every file its author, as the author of the project asked. This includes the code of phases 0 and 1. The generated applications do not, because they imitate legacy code.
 
 ### Measured (same machine as phase 0, one run each, not averages)
 

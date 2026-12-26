@@ -1,6 +1,7 @@
 #!/usr/bin/env sh
 # Runs the hidden oracles of one variant against its legacy build, outside the sandbox (docs/EVALS.md).
 # PostgreSQL, the stock stub, the app and the runner share a throwaway internal network with no route out.
+# Author: Ignacio Rodriguez Caro
 # Usage: targets/oracle-run.sh <variant> [--summary-only]   (after targets/build.sh <variant>)
 set -eu
 
@@ -30,6 +31,7 @@ run_id="migra-oracle-$$"
 net="$run_id"
 password=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
 
+# Runs at every end of this script: removes the containers and the network.
 cleanup() {
     for c in app stub pg; do docker rm -f "$run_id-$c" >/dev/null 2>&1 || true; done
     docker network rm "$net" >/dev/null 2>&1 || true

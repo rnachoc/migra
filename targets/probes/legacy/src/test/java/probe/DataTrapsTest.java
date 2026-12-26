@@ -22,9 +22,14 @@ import snippets.T07Criteria;
 import snippets.T07Product;
 import snippets.T08Flag;
 
-/** Traps 3, 6, 7, 8 on Hibernate 5.2 against PostgreSQL. */
+/**
+ * Traps 3, 6, 7, 8 on Hibernate 5.2 against PostgreSQL.
+ *
+ * @author Ignacio Rodriguez Caro
+ */
 public class DataTrapsTest {
 
+    /** The class name in the properties file is right on JDK 8. */
     @Test
     public void trap03_javaxClassNameFromConfigResolves() throws Exception {
         Properties config = new Properties();
@@ -37,6 +42,7 @@ public class DataTrapsTest {
         assertEquals("javax.persistence.Entity", T03JavaxByName.auditAnnotation(config).getName());
     }
 
+    /** Hibernate creates `hibernate_sequence` and uses it for every entity. */
     @Test
     public void trap06_autoIdsUseOneSharedSequenceWithIncrementOne() throws Exception {
         Pg.reset();
@@ -49,6 +55,7 @@ public class DataTrapsTest {
         assertEquals("[hibernate_sequence:1]", sequences().toString());
     }
 
+    /** The old Criteria API filters and sorts. */
     @Test
     public void trap07_criteriaQueryRuns() throws Exception {
         Pg.reset("create table t07_product (id bigint primary key, name varchar(40))",
@@ -70,6 +77,7 @@ public class DataTrapsTest {
         }
     }
 
+    /** Reads a row that was there and writes a new one, both as a letter. */
     @Test
     public void trap08_yesNoColumnReadsAndWritesYAndN() throws Exception {
         Pg.reset("create table t08_flag (id bigint primary key, active char(1) not null)",
@@ -91,6 +99,7 @@ public class DataTrapsTest {
         assertEquals("Y", storedFlag(2));
     }
 
+    /** Returns the value of the column as the database has it. */
     static String storedFlag(long id) throws Exception {
         Connection c = Pg.connect();
         try {
@@ -102,6 +111,7 @@ public class DataTrapsTest {
         }
     }
 
+    /** Returns the sequences of the schema, as `name:increment`. */
     static List<String> sequences() throws Exception {
         Connection c = Pg.connect();
         try {

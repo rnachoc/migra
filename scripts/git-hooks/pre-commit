@@ -1,6 +1,7 @@
 #!/usr/bin/env sh
 # Blocks a commit when gitleaks finds a secret in the staged changes. Install with `make hooks`.
 # Runs gitleaks in Docker with the pinned image from versions.env (ADR 0003: no host tools).
+# Author: Ignacio Rodriguez Caro
 set -eu
 
 # Git for Windows runs hooks in MSYS sh, which rewrites "/repo" into a Windows path. Turn that off.

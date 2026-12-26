@@ -1,6 +1,7 @@
 #!/usr/bin/env sh
 # Creates .env from .env.example with random local-only passwords. Never overwrites an existing .env.
 # .env is ignored by git. ANTHROPIC_API_KEY stays empty: everything works keyless.
+# Author: Ignacio Rodriguez Caro
 set -eu
 
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
@@ -11,6 +12,7 @@ if [ -e "$target" ]; then
     exit 0
 fi
 
+# Prints 32 random hex digits: a password.
 random_hex() {
     od -An -N16 -tx1 /dev/urandom | tr -d ' \n'
 }

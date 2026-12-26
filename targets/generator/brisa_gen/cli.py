@@ -1,6 +1,8 @@
 """Command line: generate the dev and eval sets (or a synthetic profile) into a targets root and an oracle store.
 
 The two roots must be separate trees: the targets root is what a sandbox may mount, the oracle store never is.
+
+Author: Ignacio Rodriguez Caro
 """
 
 import argparse
@@ -37,6 +39,7 @@ def java_kloc(tree: Tree) -> float:
 
 
 def generate_variant(set_name: str, seed: int, index: int, variants: int, profile: str) -> tuple[app.Variant, Tree]:
+    """Generates one variant in memory: the app, and the files of its oracle store."""
     variant_id = f"{set_name}-{index}"
     set_chooser = Chooser(seed, f"{set_name}/set")
     chooser = Chooser(seed, variant_id)
@@ -51,6 +54,7 @@ def generate_variant(set_name: str, seed: int, index: int, variants: int, profil
 
 
 def run(targets_root: Path, oracle_root: Path, sets: list[str], variants: int, profile: str) -> list[str]:
+    """Generates the sets and writes them to disk. Returns the names of the variants."""
     _check_roots(targets_root, oracle_root)
     written = []
     for set_name in sets:
@@ -65,12 +69,14 @@ def run(targets_root: Path, oracle_root: Path, sets: list[str], variants: int, p
 
 
 def _check_roots(targets_root: Path, oracle_root: Path) -> None:
+    """Stops if one root contains the other, because a sandbox that mounts the apps would see the oracles."""
     a, b = targets_root.resolve(), oracle_root.resolve()
     if a == b or a in b.parents or b in a.parents:
         raise SystemExit(f"targets root and oracle store must not contain each other: {a} {b}")
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Reads the arguments, generates, and prints one line per variant."""
     parser = argparse.ArgumentParser(prog="brisa_gen", description=__doc__)
     parser.add_argument("--targets", type=Path, required=True, help="root for the generated apps")
     parser.add_argument("--oracles", type=Path, required=True, help="root of the oracle store")

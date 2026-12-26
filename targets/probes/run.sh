@@ -1,5 +1,6 @@
 #!/usr/bin/env sh
 # Runs the trap probes: the legacy side on JDK 8, the modern side on JDK 25, both against a throwaway PostgreSQL.
+# Author: Ignacio Rodriguez Caro
 # Usage: targets/probes/run.sh [legacy|modern|all]   (through make, which loads versions.env)
 set -eu
 
@@ -15,6 +16,7 @@ password=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
 
 : "${MAVEN_JDK8_IMAGE:?run through make}" "${MAVEN_JDK25_IMAGE:?}" "${POSTGRES_IMAGE:?}"
 
+# Runs at every end of this script: removes the database and the network.
 cleanup() {
     docker rm -f "$db" >/dev/null 2>&1 || true
     docker network rm "$network" >/dev/null 2>&1 || true
@@ -32,6 +34,7 @@ done
 # pg_isready answers during the init restart; wait for a real query.
 until docker exec "$db" psql -U postgres -d probes -qtc 'select 1' >/dev/null 2>&1; do sleep 1; done
 
+# run_side <legacy|modern> <image>: runs the probes of one side with Maven.
 run_side() {
     name=$1 image=$2
     echo "trap probes: $name"

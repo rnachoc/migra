@@ -18,14 +18,20 @@ import org.hibernate.SessionFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-/** Traps 3, 6, 8 on Hibernate 7.4 against PostgreSQL, after the mechanical javax to jakarta rewrite. */
+/**
+ * Traps 3, 6, 8 on Hibernate 7.4 against PostgreSQL, after the mechanical javax to jakarta rewrite.
+ *
+ * @author Ignacio Rodriguez Caro
+ */
 class DataTrapsTest {
 
+    /** Undoes what {@link #sessionFactory} does to the thread. */
     @AfterEach
     void restoreContextClassLoader() {
         Thread.currentThread().setContextClassLoader(DataTrapsTest.class.getClassLoader());
     }
 
+    /** Opens a session factory for an entity that was compiled in this test. */
     private static SessionFactory sessionFactory(Snippets.Result r, String ddl, String entity) throws Exception {
         // Hibernate loads entity classes through the thread context class loader.
         Thread.currentThread().setContextClassLoader(r.loader());
@@ -34,6 +40,7 @@ class DataTrapsTest {
                 Class[].class).invoke(null, Pg.url(), Pg.user(), Pg.password(), ddl, new Class<?>[] {r.load(entity)});
     }
 
+    /** The code compiles, and fails when it looks for the class. */
     @Test
     void trap03_javaxClassNameFromConfigNoLongerResolves() throws Exception {
         Properties config = new Properties();
@@ -47,6 +54,7 @@ class DataTrapsTest {
         assertTrue(e.getCause() instanceof ClassNotFoundException);
     }
 
+    /** The ids are the same at first, but the sequence has another name and another increment. */
     @Test
     void trap06_autoIdsUseOneSequencePerEntityWithIncrementFifty() throws Exception {
         Pg.reset();
@@ -60,6 +68,7 @@ class DataTrapsTest {
         assertEquals("[t06_customer_seq:50]", sequences().toString());
     }
 
+    /** `@Type` no longer takes the name of a type. */
     @Test
     void trap08_yesNoMappingNoLongerCompiles() throws Exception {
         Snippets.Result r = Snippets.compile(Snippets.JAKARTA, "T08Flag");
@@ -68,6 +77,7 @@ class DataTrapsTest {
         assertTrue(r.toString().contains("method type()"), r::toString);
     }
 
+    /** Without the annotation the code reads old rows, and fails when it writes a new one. */
     @Test
     void trap08_naiveBooleanMappingBreaksTheExistingColumn() throws Exception {
         Pg.reset("create table t08_flag (id bigint primary key, active char(1) not null)",
@@ -86,6 +96,7 @@ class DataTrapsTest {
         }
     }
 
+    /** Follows the causes to the last one. */
     private static Throwable rootCause(Throwable t) {
         while (t.getCause() != null && t.getCause() != t) {
             t = t.getCause();
@@ -93,6 +104,7 @@ class DataTrapsTest {
         return t;
     }
 
+    /** Returns the sequences of the schema, as `name:increment`. */
     static List<String> sequences() throws Exception {
         try (Connection c = Pg.connect()) {
             ResultSet rs = c.createStatement().executeQuery("select sequence_name, increment from "

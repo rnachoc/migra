@@ -1,7 +1,11 @@
-"""Web module sources that are not per-entity: the operations controller and the Java security config."""
+"""Web module sources that are not per-entity: the operations controller and the Java security config.
+
+Author: Ignacio Rodriguez Caro
+"""
 
 
 def operations_controller(pkg: str) -> str:
+    """REST controller of the features, where the oracles can see most traps."""
     return f"""package {pkg}.web.api;
 
 import java.io.IOException;
@@ -150,6 +154,7 @@ public class OperationsController {{
 
 
 def security_java(pkg: str) -> str:
+    """Security settings in Java that extend WebSecurityConfigurerAdapter (trap 16)."""
     return f"""package {pkg}.web.security;
 
 import java.io.IOException;
@@ -210,6 +215,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {{
 
 
 def server_start_test(pkg: str) -> str:
+    """JUnit 4 test that starts the server on H2 and calls it over HTTP."""
     return f"""package {pkg}.web;
 
 import static org.junit.Assert.assertEquals;

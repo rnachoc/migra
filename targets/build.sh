@@ -3,6 +3,7 @@
 # Step 1 (networked, Maven Central) fills .data/m2-targets. It only ever runs on generator output, checked
 # against its SHA256SUMS; code changed by an agent is built offline in the sandbox only (step 2). Step 2 copies the app and that repository
 # and runs `mvn -o verify` through sandbox/run.sh with no network, as the agent will in phase 2.
+# Author: Ignacio Rodriguez Caro
 # Usage: targets/build.sh <variant>   (after make targets or the generator has written .data/targets)
 set -eu
 

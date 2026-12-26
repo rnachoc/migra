@@ -1,4 +1,7 @@
-"""Writes a generated tree byte for byte: sorted paths, LF text, fixed file mode, and a SHA256SUMS file."""
+"""Writes a generated tree byte for byte: sorted paths, LF text, fixed file mode, and a SHA256SUMS file.
+
+Author: Ignacio Rodriguez Caro
+"""
 
 import hashlib
 import os
@@ -11,12 +14,14 @@ SUMS_FILE = "SHA256SUMS"
 
 
 def text(content: str) -> bytes:
+    """Encodes generated text, which must not have Windows line endings."""
     if "\r" in content:
         raise ValueError("generated text must use LF line endings")
     return content.encode("utf-8")
 
 
 def check_path(path: str) -> str:
+    """Returns the path if it stays inside the tree, and fails if not."""
     pure = PurePosixPath(path)
     bad_chars = "\\" in path or ":" in path or "//" in path or path.endswith("/")
     if (
@@ -31,6 +36,7 @@ def check_path(path: str) -> str:
 
 
 def sums(tree: Tree) -> bytes:
+    """Content of SHA256SUMS: one line per file, sorted."""
     lines = [f"{hashlib.sha256(tree[p]).hexdigest()}  {p}\n" for p in sorted(tree)]
     return "".join(lines).encode("ascii")
 

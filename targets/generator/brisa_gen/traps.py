@@ -1,4 +1,7 @@
-"""Which traps each variant plants. The catalogue (targets/catalogue/traps.json) is the source of truth."""
+"""Which traps each variant plants. The catalogue (targets/catalogue/traps.json) is the source of truth.
+
+Author: Ignacio Rodriguez Caro
+"""
 
 import json
 from dataclasses import dataclass, field
@@ -13,6 +16,8 @@ PLANT_PERCENT = 50
 
 @dataclass(frozen=True)
 class Trap:
+    """One entry of the catalogue. `probes` names the tests that reproduce it."""
+
     id: int
     title: str
     status: str
@@ -23,6 +28,7 @@ class Trap:
 
 
 def catalogue(path: Path = CATALOGUE) -> list[Trap]:
+    """Reads every trap of the catalogue, also the removed ones."""
     data = json.loads(path.read_text(encoding="utf-8"))
     return [
         Trap(
@@ -39,6 +45,7 @@ def catalogue(path: Path = CATALOGUE) -> list[Trap]:
 
 
 def plantable_ids(path: Path = CATALOGUE) -> list[int]:
+    """Traps that the generator can plant and whose probes reproduced them."""
     return [t.id for t in catalogue(path) if t.plantable and t.status == "reproduced"]
 
 

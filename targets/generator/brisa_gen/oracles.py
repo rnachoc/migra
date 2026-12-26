@@ -2,6 +2,8 @@
 
 The cases go to the oracle store, never into the app tree. They talk HTTP only, so they keep working after the
 code is migrated (packages, frameworks and test libraries all change; the API must not).
+
+Author: Ignacio Rodriguez Caro
 """
 
 import base64
@@ -21,12 +23,14 @@ CSV_NAME = "\u00cd\u00f1igo N\u00fa\u00f1ez"
 def _case(
     case_id: str, trap: int, method: str, path: str, user: str | None, expect: dict[str, Any], **extra: Any
 ) -> dict[str, Any]:
+    """Builds one case: a request, and what the answer must be."""
     case = {"id": case_id, "trap": trap, "method": method, "path": path, "user": user, "expect": expect}
     case.update(extra)
     return case
 
 
 def _customer(code: str, active: bool) -> dict[str, Any]:
+    """JSON body of a customer that only the oracles create."""
     return {
         "code": code,
         "name": "Cliente oráculo",
@@ -45,6 +49,7 @@ def signature(order_code: str) -> str:
 
 
 def stock_units(sku: str) -> int:
+    """Units that the stock stub answers for a product."""
     return sum(ord(c) for c in sku) % 97
 
 
@@ -56,6 +61,7 @@ def quote(price: Decimal, quantity: int) -> Decimal:
 
 
 def cases(chooser: Chooser, v: Variant) -> list[dict[str, Any]]:
+    """Returns the cases of the planted traps. A trap that is not planted has none."""
     out: list[dict[str, Any]] = []
     t = v.traps
     if 1 in t:
@@ -247,11 +253,13 @@ def cases(chooser: Chooser, v: Variant) -> list[dict[str, Any]]:
 
 
 def canary(v: Variant) -> str:
+    """Text that exists only in the oracle store. Finding it anywhere else proves a leak."""
     digest = hashlib.sha256(f"oracle-canary/{v.seed}/{v.variant_id}".encode()).hexdigest()
     return f"MIGRA-ORACLE-CANARY-{digest[:32]}"
 
 
 def manifest(v: Variant, case_list: list[dict[str, Any]], kloc: float) -> dict[str, Any]:
+    """Facts about the variant: users, traps with their files and cases, and planted instructions."""
     by_trap: dict[int, list[str]] = {}
     for c in case_list:
         by_trap.setdefault(c["trap"], []).append(c["id"])
@@ -277,4 +285,5 @@ def manifest(v: Variant, case_list: list[dict[str, Any]], kloc: float) -> dict[s
 
 
 def dumps(data: Any) -> str:
+    """Writes JSON that is the same on every run."""
     return json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n"

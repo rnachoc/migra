@@ -13,15 +13,21 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-/** Traps 4, 5, 17, 18 on Spring Framework 7.1, commons-lang3 and java.time. */
+/**
+ * Traps 4, 5, 17, 18 on Spring Framework 7.1, commons-lang3 and java.time.
+ *
+ * @author Ignacio Rodriguez Caro
+ */
 class LibraryTrapsTest {
 
+    /** Compiles the controller with Spring 7 and serves it without a server. */
     private static MockMvc mvc() throws Exception {
         Snippets.Result r = Snippets.compile("T04OrdersController");
         assertTrue(r.ok(), r::toString);
         return MockMvcBuilders.standaloneSetup(r.load("T04OrdersController").getConstructor().newInstance()).build();
     }
 
+    /** Only the exact path is found. */
     @Test
     void trap04_trailingSlashNoLongerMatches() throws Exception {
         MockMvc mvc = mvc();
@@ -29,11 +35,13 @@ class LibraryTrapsTest {
         mvc.perform(get("/orders/")).andExpect(status().isNotFound());
     }
 
+    /** The suffix is a part of the path. */
     @Test
     void trap05_suffixPatternNoLongerMatches() throws Exception {
         mvc().perform(get("/orders.json")).andExpect(status().isNotFound());
     }
 
+    /** Version 3 of the library changed the answer, and the code still compiles. */
     @Test
     void trap17_isAlphaRejectsTheEmptyStringAfterThePackageRename() throws Exception {
         Snippets.Result r = Snippets.compile(Snippets.LANG3, "T17Codes");

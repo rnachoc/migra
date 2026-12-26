@@ -14,6 +14,8 @@ import org.springframework.core.env.Environment;
 /**
  * Starts the real application on a random port and calls it over HTTP.
  * Reads the port from the environment so the test does not depend on test-only helper classes.
+ *
+ * @author Ignacio Rodriguez Caro
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class MigraCoreApplicationIT {
@@ -23,6 +25,7 @@ class MigraCoreApplicationIT {
     @Autowired
     private Environment environment;
 
+    /** The status is JSON with the name and the phase. */
     @Test
     void statusEndpointAnswersWithPhaseZero() throws Exception {
         HttpResponse<String> response = get("/api/v1/status");
@@ -31,6 +34,7 @@ class MigraCoreApplicationIT {
         assertThat(response.body()).contains("\"service\":\"migra-core\"").contains("\"phase\":0");
     }
 
+    /** The service is healthy without any other service around. */
     @Test
     void healthEndpointIsUp() throws Exception {
         HttpResponse<String> response = get("/actuator/health");
@@ -39,6 +43,7 @@ class MigraCoreApplicationIT {
         assertThat(response.body()).contains("\"status\":\"UP\"");
     }
 
+    /** Calls the running application. */
     private HttpResponse<String> get(String path) throws Exception {
         String port = environment.getRequiredProperty("local.server.port");
         HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).GET().build();

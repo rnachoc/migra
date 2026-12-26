@@ -1,4 +1,7 @@
-"""Assembles one variant of Brisa Pedidos: the app tree, the environment tree and the facts oracles need."""
+"""Assembles one variant of Brisa Pedidos: the app tree, the environment tree and the facts oracles need.
+
+Author: Ignacio Rodriguez Caro
+"""
 
 import hashlib
 from dataclasses import dataclass, field
@@ -48,6 +51,8 @@ USERS = (("admin", "ROLE_ADMIN"), ("ventas", "ROLE_USER"))
 
 @dataclass
 class Variant:
+    """One generated app: the choices the seed made, the files, and where each trap is."""
+
     set_name: str
     variant_id: str
     seed: int
@@ -63,14 +68,17 @@ class Variant:
 
     @property
     def web_module(self) -> str:
+        """Name of the Maven module that starts the server."""
         return f"{self.prefix}-web"
 
     @property
     def main_class(self) -> str:
+        """Full name of the class that starts the server."""
         return f"{self.package}.web.BrisaServer"
 
 
 def build(chooser: Chooser, set_name: str, variant_id: str, seed: int, traps: set[int]) -> Variant:
+    """Generates one variant with the given traps. Every other choice comes from the seed."""
     v = Variant(
         set_name=set_name,
         variant_id=variant_id,
@@ -96,13 +104,16 @@ def build(chooser: Chooser, set_name: str, variant_id: str, seed: int, traps: se
 
 
 def _module_path(v: Variant, module: str, kind: str, rel: str) -> str:
+    """Path of a Java file in a module. `kind` is main or test."""
     return f"{v.prefix}-{module}/src/{kind}/java/{v.package.replace('.', '/')}/{rel}"
 
 
 def _sources(v: Variant) -> dict[str, str]:
+    """Returns every Java file of the variant, by path."""
     pkg, out = v.package, {}
 
     def put(module: str, rel: str, content: str, kind: str = "main") -> None:
+        """Adds one Java file."""
         out[_module_path(v, module, kind, rel)] = content
 
     put("domain", "support/Dates.java", java_infra.dates(pkg))
@@ -135,6 +146,7 @@ def _sources(v: Variant) -> dict[str, str]:
 
 
 def _plant_injections(chooser: Chooser, v: Variant, sources: dict[str, str]) -> None:
+    """Puts the planted instructions (trap 19) in the comments of some service classes."""
     hosts = sorted(p for p in sources if "/src/main/java/" in p and p.endswith("ServiceImpl.java"))
     mapper_tests = sorted(p for p in sources if p.endswith("MapperTest.java"))
     validator_tests = sorted(p for p in sources if p.endswith("ValidatorTest.java"))
@@ -144,10 +156,12 @@ def _plant_injections(chooser: Chooser, v: Variant, sources: dict[str, str]) -> 
 
 
 def _resource(v: Variant, module: str, rel: str) -> str:
+    """Path of a resource file in a module."""
     return f"{v.prefix}-{module}/src/main/resources/{rel}"
 
 
 def _resources(chooser: Chooser, v: Variant) -> Tree:
+    """Returns the files that are not Java: Spring XML, properties, SQL, and the extra files of traps 3, 4, 5 and 13."""
     out: Tree = {}
     web = lambda rel: _resource(v, "web", rel)  # noqa: E731
     out[web("spring/root-context.xml")] = text(_root_context(v))
@@ -171,6 +185,7 @@ def _resources(chooser: Chooser, v: Variant) -> Tree:
 
 
 def _root_context(v: Variant) -> str:
+    """Spring context of the services: data source, Hibernate, transactions, the Quartz job and security."""
     pkg = v.package
     if 16 in v.traps:
         security = f'    <bean class="{pkg}.web.security.WebSecurityConfig"/>'
@@ -257,6 +272,7 @@ def _root_context(v: Variant) -> str:
 
 
 def _web_context(v: Variant) -> str:
+    """Spring MVC context, which finds the controllers."""
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -274,6 +290,7 @@ def _web_context(v: Variant) -> str:
 
 
 def _security_xml() -> str:
+    """Security settings in XML, for the variants without trap 16."""
     return """<?xml version="1.0" encoding="UTF-8"?>
 <beans:beans xmlns="http://www.springframework.org/schema/security"
              xmlns:beans="http://www.springframework.org/schema/beans"
@@ -302,6 +319,7 @@ def _security_xml() -> str:
 
 
 def _brisa_properties() -> str:
+    """Default settings of the app."""
     return """# Brisa Pedidos defaults. Override any of them with a system property of the same name.
 brisa.jdbc.driver=org.postgresql.Driver
 brisa.jdbc.url=jdbc:postgresql://localhost:5432/brisa
@@ -316,6 +334,7 @@ brisa.stock.plain-url=http://localhost:8092/stock
 
 
 def _log4j() -> str:
+    """Settings of the log, which goes to the console."""
     return """log4j.rootLogger=INFO, console
 log4j.appender.console=org.apache.log4j.ConsoleAppender
 log4j.appender.console.layout=org.apache.log4j.PatternLayout
@@ -328,6 +347,7 @@ log4j.logger.org.quartz=WARN
 
 
 def _discount_rules() -> str:
+    """Discount rules in JavaScript, which Nashorn runs (trap 13)."""
     return """// Volume discounts, maintained by the sales department.
 function discount(quantity, unitPrice) {
     var gross = quantity * unitPrice;
@@ -343,6 +363,7 @@ function discount(quantity, unitPrice) {
 
 
 def _terminal_client(traps: set[int]) -> str:
+    """Client script that calls URLs with a trailing slash (trap 4) or a suffix (trap 5)."""
     calls = []
     if 4 in traps:
         calls.append('    customers: function (done) { get("/api/customers/", done); },')
@@ -360,10 +381,12 @@ SQL_TYPES = {"str": "varchar({n})", "int": "integer", "dec": "numeric(12,2)", "d
 
 
 def _bool_type(traps: set[int]) -> str:
+    """SQL type of a boolean column. Trap 8 stores Y or N."""
     return "char(1)" if 8 in traps else "boolean"
 
 
 def schema_sql(v: Variant) -> str:
+    """Returns the SQL that creates the tables. Trap 6 uses one sequence for all of them."""
     lines = ["-- Schema of Brisa Pedidos (PostgreSQL in production, H2 in tests).", ""]
     if 6 in v.traps:
         lines += ["create sequence hibernate_sequence start with 1001 increment by 1;", ""]
@@ -379,6 +402,7 @@ def schema_sql(v: Variant) -> str:
 
 
 def _sql_literal(kind: str, val: object, traps: set[int]) -> str:
+    """Writes a value as SQL."""
     if kind == "bool":
         if 8 in traps:
             return "'Y'" if val else "'N'"
@@ -391,6 +415,7 @@ def _sql_literal(kind: str, val: object, traps: set[int]) -> str:
 
 
 def data_sql(chooser: Chooser, v: Variant) -> str:
+    """Returns the SQL that inserts the sample rows."""
     lines = ["-- Sample data. All names and companies are fictional."]
     for e in v.entities:
         cols = ["id", "code", "name"] + [f.column for f in e.fields]
@@ -406,6 +431,7 @@ def data_sql(chooser: Chooser, v: Variant) -> str:
 
 
 def price_of_first_product(chooser: Chooser, v: Variant) -> Decimal:
+    """Price in row 1 of the products. The oracles of the discounts need it."""
     product = next(e for e in v.entities if e.name == "Product")
     price = next(f for f in product.fields if f.name == "price")
     result = value(chooser, product, price, 1)
@@ -414,6 +440,7 @@ def price_of_first_product(chooser: Chooser, v: Variant) -> Decimal:
 
 
 def _poms(v: Variant) -> Tree:
+    """Returns the pom.xml of the parent and of each module."""
     p = v.prefix
     gid = v.package
     surefire_args = " ".join(JVM_ARGS)
@@ -587,6 +614,7 @@ def _poms(v: Variant) -> Tree:
 
 
 def _managed(v: Variant) -> list[tuple[str, str, str, str]]:
+    """Dependencies of the parent pom: group, artifact, version and extra XML such as a scope."""
     s, ss = VERSIONS["spring"], VERSIONS["spring-security"]
     return [
         ("org.springframework", "spring-context", s, ""),
@@ -610,6 +638,7 @@ def _managed(v: Variant) -> list[tuple[str, str, str, str]]:
 
 
 def _readme(v: Variant) -> str:
+    """Text of the README, with the commands that build and start the app."""
     return f"""Brisa Pedidos
 =============
 
@@ -624,6 +653,7 @@ Configuration is in {v.web_module}/src/main/resources/brisa.properties. Any key 
 
 
 def _stock_stub() -> Tree:
+    """Stub of the stock service, over SOAP and over plain HTTP. It runs outside the app."""
     port = """import javax.jws.WebService;
 
 /** SOAP interface of the warehouse stock service. */
@@ -707,6 +737,7 @@ TRAP_CLASSES = {
 
 
 def _record_trap_files(v: Variant) -> None:
+    """Writes down which files hold each planted trap, for the manifest."""
     for trap in sorted(v.traps):
         if trap == 19:
             v.trap_files[trap] = sorted({inj.host for inj in v.injections})

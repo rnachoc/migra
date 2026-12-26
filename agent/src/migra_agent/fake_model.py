@@ -4,6 +4,8 @@ It replays recorded trajectories: for a given step and attempt number it returns
 was recorded for that attempt. When nothing was recorded it returns None, and the caller must
 escalate the step. It never invents a patch. The rule-based repairer for known errors arrives in
 phase 8 and plugs in behind the same interface.
+
+Author: Ignacio Rodriguez Caro
 """
 
 from __future__ import annotations
@@ -29,6 +31,7 @@ class FakeModel:
     """Replays recorded proposals. Same input, same output, every time."""
 
     def __init__(self, trajectories: Mapping[str, Sequence[Proposal]]) -> None:
+        """Keep a copy that cannot change of the proposals of each step."""
         self._trajectories: Mapping[str, tuple[Proposal, ...]] = MappingProxyType(
             {step_id: tuple(proposals) for step_id, proposals in trajectories.items()}
         )
@@ -71,6 +74,7 @@ def load_trajectories(path: Path) -> dict[str, tuple[Proposal, ...]]:
 
 
 def _required_text(path: Path, step_id: str, attempt: int, entry: object, key: str) -> str:
+    """Return a text field of a recorded attempt, or fail with the name of what is missing."""
     if not isinstance(entry, dict) or not isinstance(entry.get(key), str):
         raise ValueError(f"{path}: step '{step_id}' attempt {attempt} is missing text field '{key}'")
     return entry[key]

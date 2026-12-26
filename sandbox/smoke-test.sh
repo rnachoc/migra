@@ -5,13 +5,15 @@
 #   - the process is not root,
 #   - the root filesystem is read-only,
 #   - there is no network.
-# Full escape tests (Maven proxy allowlist, oracle mount, limits) arrive in phase 2.
+# The full escape tests (Maven proxy allowlist, oracle mount, limits) are in sandbox/escape-test.sh.
+# Author: Ignacio Rodriguez Caro
 # Usage: sandbox/smoke-test.sh   (expects MAVEN_JDK<N>_IMAGE variables from versions.env)
 set -eu
 
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
 failures=0
 
+# fail <jdk> <text>: reports a failure. The test goes on with the other checks.
 fail() {
     echo "FAIL [jdk $1] $2"
     failures=$((failures + 1))

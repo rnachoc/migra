@@ -1,4 +1,7 @@
-"""Per-entity Java sources: entity, DAO, service, validator, DTO, mapper, controller and thin tests."""
+"""Per-entity Java sources: entity, DAO, service, validator, DTO, mapper, controller and thin tests.
+
+Author: Ignacio Rodriguez Caro
+"""
 
 from .domain import Entity, Field
 
@@ -7,18 +10,22 @@ DTO_TYPES = {"str": "String", "int": "Integer", "dec": "BigDecimal", "date": "St
 
 
 def cap(name: str) -> str:
+    """Makes the first letter upper case."""
     return name[0].upper() + name[1:]
 
 
 def all_fields(entity: Entity) -> list[Field]:
+    """Fields of an entity with code and name, which every entity has."""
     return [Field("code", "str", 20), Field("name", "str", 80), *entity.fields]
 
 
 def getter(field: Field) -> str:
+    """Name of the Java getter of a field."""
     return ("is" if field.kind == "bool" else "get") + cap(field.name)
 
 
 def entity_class(pkg: str, e: Entity, traps: set[int]) -> str:
+    """JPA entity. Trap 6 changes how ids are made, and trap 8 how booleans are stored."""
     lines = [
         f"package {pkg}.domain;",
         "",
@@ -127,6 +134,7 @@ def entity_class(pkg: str, e: Entity, traps: set[int]) -> str:
 
 
 def dao_interface(pkg: str, e: Entity) -> str:
+    """Interface of the DAO."""
     return f"""package {pkg}.persistence;
 
 import java.util.List;
@@ -147,6 +155,7 @@ public interface {e.name}Dao extends GenericDao<{e.name}> {{
 
 
 def dao_impl(pkg: str, e: Entity) -> str:
+    """Hibernate DAO. The queries are in its base class."""
     return f"""package {pkg}.persistence.hibernate;
 
 import java.util.List;
@@ -186,6 +195,7 @@ public class Hibernate{e.name}Dao extends AbstractHibernateDao<{e.name}> impleme
 
 
 def service_interface(pkg: str, e: Entity) -> str:
+    """Interface of the service."""
     return f"""package {pkg}.service;
 
 import java.util.List;
@@ -215,6 +225,7 @@ public interface {e.name}Service {{
 
 
 def service_impl(pkg: str, e: Entity) -> str:
+    """Service that validates, maps and calls the DAO."""
     return f"""package {pkg}.service.impl;
 
 import java.util.ArrayList;
@@ -337,6 +348,7 @@ public class {e.name}ServiceImpl implements {e.name}Service {{
 
 
 def validator(pkg: str, e: Entity, traps: set[int]) -> str:
+    """Checks of the data that comes in through the API."""
     checks = [
         '        require(dto.getCode() != null && dto.getCode().trim().length() > 0, "code is required");',
         '        require(dto.getCode() == null || dto.getCode().length() <= 20, "code is too long");',
@@ -393,6 +405,7 @@ public class {e.name}Validator {{
 
 
 def dto(pkg: str, e: Entity) -> str:
+    """Object that the API sends and receives. Dates are text."""
     fields = all_fields(e)
     decl = "\n".join(f"    private {DTO_TYPES[f.kind]} {f.name};" for f in fields)
     methods = []
@@ -432,6 +445,7 @@ public class {e.name}Dto {{
 
 
 def mapper(pkg: str, e: Entity) -> str:
+    """Copies between the entity and the DTO."""
     to_dto, copy = [], []
     for f in all_fields(e):
         g = f"{getter(f)}()"
@@ -471,6 +485,7 @@ public class {e.name}Mapper {{
 
 
 def controller(pkg: str, e: Entity) -> str:
+    """REST controller with the usual operations."""
     return f"""package {pkg}.web.api;
 
 import java.util.List;
@@ -549,6 +564,7 @@ public class {e.name}Controller {{
 
 
 def sample_value(f: Field) -> str:
+    """Java expression with a valid value for a field, for the tests."""
     return {
         "str": '"x"',
         "int": "Integer.valueOf(3)",
@@ -559,6 +575,7 @@ def sample_value(f: Field) -> str:
 
 
 def validator_test(pkg: str, e: Entity) -> str:
+    """JUnit 4 test of the validator."""
     sets = "\n".join(f"        dto.set{cap(f.name)}({sample_value(f)});" for f in e.fields)
     setup_family = ""
     if e.name == "Product":
@@ -613,6 +630,7 @@ public class {e.name}ValidatorTest {{
 
 
 def mapper_test(pkg: str, e: Entity) -> str:
+    """JUnit 4 test of the mapper."""
     sets = "\n".join(f"        dto.set{cap(f.name)}({sample_value(f)});" for f in e.fields)
     return f"""package {pkg}.service.mapping;
 
@@ -644,6 +662,7 @@ public class {e.name}MapperTest {{
 
 
 def csv_exporter(pkg: str, e: Entity) -> str:
+    """Exporter to text with semicolons."""
     fields = all_fields(e)
     header = ";".join(f.name for f in fields)
     cells = []

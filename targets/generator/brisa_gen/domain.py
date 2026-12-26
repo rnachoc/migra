@@ -1,4 +1,7 @@
-"""Domain of Brisa Pedidos: entities, fields and seeded sample data. All data is fictional."""
+"""Domain of Brisa Pedidos: entities, fields and seeded sample data. All data is fictional.
+
+Author: Ignacio Rodriguez Caro
+"""
 
 from dataclasses import dataclass
 from decimal import Decimal
@@ -10,35 +13,44 @@ from .seed import Chooser
 
 @dataclass(frozen=True)
 class Field:
+    """A field of an entity. `length` only matters for text."""
+
     name: str
     kind: str
     length: int = 0
 
     @property
     def column(self) -> str:
+        """Name of the column in the database."""
         return snake(self.name)
 
 
 @dataclass(frozen=True)
 class Entity:
+    """An entity of the app, with the prefix of its codes. Id, code and name are always there and not in `fields`."""
+
     name: str
     code_prefix: str
     fields: tuple[Field, ...]
 
     @property
     def table(self) -> str:
+        """Name of the table in the database."""
         return snake(self.name)
 
     @property
     def var(self) -> str:
+        """Name for a Java variable of this entity."""
         return self.name[0].lower() + self.name[1:]
 
     @property
     def path(self) -> str:
+        """Name of the entity in the URLs, in plural."""
         return snake(self.name).replace("_", "-") + "s"
 
 
 def snake(name: str) -> str:
+    """Turns camel case into snake case."""
     out = []
     for i, ch in enumerate(name):
         if ch.isupper() and i:
@@ -48,11 +60,13 @@ def snake(name: str) -> str:
 
 
 def _f(spec: str) -> Field:
+    """Reads a field from the short form name:kind:length."""
     name, kind, *rest = spec.split(":")
     return Field(name, kind, int(rest[0]) if rest else 0)
 
 
 def _e(name: str, prefix: str, *specs: str) -> Entity:
+    """Builds an entity from fields in the short form."""
     return Entity(name, prefix, tuple(_f(s) for s in specs))
 
 
@@ -121,11 +135,13 @@ ROWS_PER_ENTITY = 12
 
 
 def entities(chooser: Chooser) -> list[Entity]:
+    """Returns the entities of a variant: the fixed ones and 12 to 14 that the seed picks."""
     extra = chooser.between("entity-count", 12, 14)
     return list(CORE) + chooser.sample("entities", POOL, extra)
 
 
 def code(entity: Entity, row: int) -> str:
+    """Business code of a row, such as CLI-000001."""
     return f"{entity.code_prefix}-{row:06d}"
 
 
@@ -153,6 +169,7 @@ def value(chooser: Chooser, entity: Entity, field: Field, row: int) -> object:
 
 
 def row_name(chooser: Chooser, entity: Entity, row: int) -> str:
+    """Name of a row: a person for customers, drivers and sales reps, and a made-up label for the rest."""
     n = chooser.number(f"name/{entity.name}/{row}")
     if entity.name in ("Customer", "Driver", "SalesRep"):
         return f"{FIRST_NAMES[n % len(FIRST_NAMES)]} {LAST_NAMES[(n // 7) % len(LAST_NAMES)]}"

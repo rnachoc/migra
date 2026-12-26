@@ -2,6 +2,8 @@
 
 Usage: python runner.py --store DIR --base-url URL [--summary-only]
 Exit code 0 when every case passes. With --summary-only only counts are printed (for the eval set).
+
+Author: Ignacio Rodriguez Caro
 """
 
 import argparse
@@ -23,6 +25,7 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
     """A redirect is an answer to check (traps 4 and 5), never something to follow."""
 
     def redirect_request(self, *args: Any, **kwargs: Any) -> None:
+        """Refuses every redirect, so its status code reaches the check."""
         return None
 
 
@@ -73,6 +76,7 @@ def check(expect: dict[str, Any], status: int, body: bytes) -> list[str]:
 
 
 def _check_json(expect: dict[str, Any], data: Any) -> list[str]:
+    """Returns what does not match in a JSON answer."""
     problems = []
     if "json_equals" in expect and not _same(expect["json_equals"], data):
         problems.append(f"json {data!r}, expected {expect['json_equals']!r}")
@@ -91,6 +95,7 @@ def _check_json(expect: dict[str, Any], data: Any) -> list[str]:
 
 
 def _request(base_url: str, case: dict[str, Any], users: dict[str, str]) -> tuple[int, bytes]:
+    """Sends the request of a case. Returns status and body, with status 0 if there was no answer."""
     headers = {"Accept": "*/*"}
     data = None
     if "json_body" in case:
@@ -113,6 +118,7 @@ def _request(base_url: str, case: dict[str, Any], users: dict[str, str]) -> tupl
 
 
 def wait_healthy(base_url: str, seconds: int) -> bool:
+    """Waits until /health answers 200. Returns False when the time is over."""
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
         try:
@@ -126,6 +132,7 @@ def wait_healthy(base_url: str, seconds: int) -> bool:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Runs every case and prints the result. Returns the exit status: 0 passed, 1 failed, 2 could not run."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--store", type=Path, required=True)
     parser.add_argument("--base-url", required=True)
