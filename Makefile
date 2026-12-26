@@ -26,7 +26,7 @@ SYNTHETIC := synthetic-0
 VARIANTS := dev-0 dev-1 dev-2 eval-0 eval-1 eval-2
 
 .DEFAULT_GOAL := help
-.PHONY: help up down ps gate-dirs test test-core test-run agent-image test-agent test-sandbox test-maven-gate test-escape tool-server test-tool-server maven-allowlist analyzer osv-database targets-golden test-analyzer analyzer-golden verifier test-verifier observer test-characterization characterization-report test-recipes recipes-report keyless-run synthetic-build test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock run-tools osv-fixture test-forge demo demo-stop console test-console console-recording console-screenshots test-shadow mcp-image test-mcp mcp-lock test-dashboards dashboards eval
+.PHONY: help up down ps gate-dirs test test-core test-run agent-image test-agent test-sandbox test-maven-gate test-escape tool-server test-tool-server maven-allowlist analyzer osv-database targets-golden test-analyzer analyzer-golden verifier test-verifier observer test-characterization characterization-report test-recipes recipes-report keyless-run synthetic-build test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock run-tools osv-fixture test-forge demo demo-stop console test-console console-recording console-screenshots console-video test-shadow mcp-image test-mcp mcp-lock test-dashboards dashboards eval
 
 help: ## List the targets
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -73,6 +73,12 @@ console-screenshots: ## Take the pictures of the README from the recorded run
 	mkdir -p docs/images
 	docker run --rm --network none --ipc=host --user "$$(id -u):$$(id -g)" -e HOME=/tmp -e MIGRA_SCREENSHOTS=/images \
 		-v "$(CURDIR)/docs/images:/images" migra-console-e2e npx playwright test screenshots
+
+console-video: ## Record the video of the README from the recorded run
+	docker build -q --target e2e -t migra-console-e2e $(CONSOLE_BUILD_ARGS) console >/dev/null
+	mkdir -p docs/images
+	docker run --rm --network none --ipc=host --user "$$(id -u):$$(id -g)" -e HOME=/tmp -e MIGRA_VIDEO=/images \
+		-v "$(CURDIR)/docs/images:/images" migra-console-e2e npx playwright test video
 
 replay: ## Build the page that walks through a recorded run into console/dist/replay
 	docker build -q --target replay --output console/dist/replay $(CONSOLE_BUILD_ARGS) console

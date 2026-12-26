@@ -39,7 +39,7 @@ No API key is needed. The agent uses a deterministic model made of rules (keyles
 
 ## What a person sees
 
-`make demo` leaves a console at `http://127.0.0.1:3003`. It only reads: a person approves in the git host. These pictures come from a recorded run of the demo application without a key (`make console-screenshots`).
+`make demo` leaves a console at `http://127.0.0.1:3003`. It only reads: a person approves in the git host. These pictures and the [video of half a minute](docs/images/replay.webm) come from a recorded run of the demo application without a key (`make console-screenshots console-video`).
 
 The plan of a run, with the end of each step:
 
