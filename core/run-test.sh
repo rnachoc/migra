@@ -64,4 +64,14 @@ run_sql "SELECT findings FROM gate_decision WHERE step_id = 'commons-lang-3' AND
     | grep -q 'same-\(answers\|behavior\)' || fail "the net did not see that commons-lang 3 behaves in another way"
 echo "ok   the safety net saw what the green build hid"
 run_audit || fail "the audit log is not complete"
+run_api "http://localhost:8080/api/v1/runs/$run/steps/commons-lang-3/attempts/2/evidence" | grep -q '"event":"TOOL_CALL"' \
+    || fail "the console has nothing to show about the agent"
+echo "ok   the console can show what the agent did"
+docker run --rm --network "$run_name" --cap-drop ALL "$MAVEN_JDK25_IMAGE" curl -sS -m 20 "http://$run_name-core:8080/" \
+    | grep -q '<app-root' || fail "the console does not answer outside its container"
+echo "ok   the console answers outside its container"
+if [ -n "${MIGRA_RECORD:-}" ]; then
+    run_record >"$run_tmp/recorded.json"
+    cp "$run_tmp/recorded.json" "$MIGRA_RECORD"
+fi
 echo "run-test: every check passed"

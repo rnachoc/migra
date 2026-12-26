@@ -15,6 +15,7 @@ AS_USER := --user $(MIGRA_UID):$(MIGRA_GID) -e HOME=/tmp
 # Lets git inside tool containers read a repo owned by another uid (bind mount).
 GIT_SAFE := -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo
 AGENT_BUILD_ARGS := --build-arg PYTHON_IMAGE=$(PYTHON_IMAGE) --build-arg UV_IMAGE=$(UV_IMAGE)
+CONSOLE_BUILD_ARGS := --build-arg NODE_IMAGE=$(NODE_IMAGE) --build-arg PLAYWRIGHT_IMAGE=$(PLAYWRIGHT_IMAGE)
 # The generator is Python standard library only; it reads the repo and writes only under .data/.
 GEN := docker run --rm $(AS_USER) -e PYTHONDONTWRITEBYTECODE=1 -v "$(CURDIR):/repo:ro" -v "$(CURDIR)/.data:/data" \
 	-w /repo/targets/generator $(PYTHON_IMAGE) python -m
@@ -25,10 +26,10 @@ SYNTHETIC := synthetic-0
 VARIANTS := dev-0 dev-1 dev-2 eval-0 eval-1 eval-2
 
 .DEFAULT_GOAL := help
-.PHONY: help up down ps gate-dirs test test-core test-run agent-image test-agent test-sandbox test-maven-gate test-escape tool-server test-tool-server maven-allowlist analyzer osv-database targets-golden test-analyzer analyzer-golden verifier test-verifier observer test-characterization characterization-report test-recipes recipes-report keyless-run synthetic-build test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock run-tools osv-fixture test-forge demo demo-stop eval
+.PHONY: help up down ps gate-dirs test test-core test-run agent-image test-agent test-sandbox test-maven-gate test-escape tool-server test-tool-server maven-allowlist analyzer osv-database targets-golden test-analyzer analyzer-golden verifier test-verifier observer test-characterization characterization-report test-recipes recipes-report keyless-run synthetic-build test-probes test-targets targets targets-check lint-ci secrets-scan hooks agent-lock run-tools osv-fixture test-forge demo demo-stop console test-console console-recording console-screenshots replay eval
 
 help: ## List the targets
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
+	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
 
 .env:
 	sh scripts/gen-env.sh
@@ -45,17 +46,39 @@ down: .env ## Stop the local infrastructure (volumes are kept)
 ps: .env ## Show service status
 	$(COMPOSE) ps
 
-test: test-core test-run test-forge test-agent test-sandbox test-maven-gate test-escape test-tool-server test-analyzer test-probes test-targets test-verifier test-characterization test-recipes lint-ci ## Run every test suite and check (no infrastructure needed)
+test: test-core test-run test-forge test-console test-agent test-sandbox test-maven-gate test-escape test-tool-server test-analyzer test-probes test-targets test-verifier test-characterization test-recipes lint-ci ## Run every test suite and check (no infrastructure needed)
 
 test-core: ## Build and test core with a real PostgreSQL, Kafka and Temporal, and tamper with its audit log
 	@mkdir -p "$(M2_DIR)"
 	docker build -q --target test -t migra-agent-test $(AGENT_BUILD_ARGS) agent >/dev/null
-	docker run --rm -v "$(CURDIR)/core/audit:/audit:ro" -w /audit migra-agent-test \
-		sh -c "ruff check --no-cache . && ruff format --no-cache --check . && PYTHONPATH=. python -B -m unittest discover -s tests"
+	for d in audit evidence; do docker run --rm -v "$(CURDIR)/core/$$d:/code:ro" -w /code migra-agent-test \
+		sh -c "ruff check --no-cache . && ruff format --no-cache --check . && PYTHONPATH=. python -B -m unittest discover -s tests" || exit 1; done
 	sh core/test.sh "$(M2_DIR)"
 
 # Everything that a run needs, except core itself, which make test-core builds.
-run-tools: .env gate-dirs analyzer tool-server observer verifier synthetic-build agent-image
+run-tools: .env gate-dirs analyzer tool-server observer verifier synthetic-build agent-image console
+
+console: ## Build the console into console/dist, where core finds it
+	docker build -q --target dist --output console/dist/console/browser $(CONSOLE_BUILD_ARGS) console
+
+test-console: ## Lint and unit tests of the console, then what a person does with it in a real browser
+	docker build -q --target test -t migra-console-test $(CONSOLE_BUILD_ARGS) console >/dev/null
+	docker run --rm --network none migra-console-test
+	docker build -q --target e2e -t migra-console-e2e $(CONSOLE_BUILD_ARGS) console >/dev/null
+	docker run --rm --network none --ipc=host migra-console-e2e
+
+console-screenshots: ## Take the pictures of the README from the recorded run
+	docker build -q --target e2e -t migra-console-e2e $(CONSOLE_BUILD_ARGS) console >/dev/null
+	mkdir -p docs/images
+	docker run --rm --network none --ipc=host --user "$$(id -u):$$(id -g)" -e HOME=/tmp -e MIGRA_SCREENSHOTS=/images \
+		-v "$(CURDIR)/docs/images:/images" migra-console-e2e npx playwright test screenshots
+
+replay: ## Build the page that walks through a recorded run into console/dist/replay
+	docker build -q --target replay --output console/dist/replay $(CONSOLE_BUILD_ARGS) console
+
+console-recording: run-tools osv-fixture ## Record the answers of a real run for the tests of the console (after make test-core)
+	OSV_DATABASE_DIR="$(CURDIR)/.data/osv-fixture" MIGRA_RECORD="$(CURDIR)/console/e2e/recorded.json" \
+		sh core/run-test.sh $(SYNTHETIC)
 
 test-run: run-tools osv-fixture ## A run of core on the synthetic application: recipes, agent without a key, safety net, gate and pull requests (after make test-core)
 	OSV_DATABASE_DIR="$(CURDIR)/.data/osv-fixture" sh core/run-test.sh $(SYNTHETIC)
@@ -173,7 +196,7 @@ recipes-report: .env gate-dirs analyzer ## Measure ablation A (recipes only) on 
 	sh evals/recipes-report.sh $(filter dev-%,$(VARIANTS)) > .data/recipes-only-dev.json
 	mv .data/recipes-only-dev.json evals/reports/recipes-only-dev.json
 
-keyless-run: .env gate-dirs analyzer tool-server observer verifier osv-database agent-image ## Let Migra work on the whole plan of dev-0 without a key, and run the hidden oracles on the result (after make test-core)
+keyless-run: .env gate-dirs analyzer tool-server observer verifier osv-database agent-image console ## Let Migra work on the whole plan of dev-0 without a key, and run the hidden oracles on the result (after make test-core)
 	@mkdir -p .data/keyless-run evals/reports
 	$(GEN) brisa_gen $(GEN_ROOTS) --sets dev
 	sh targets/build.sh dev-0
@@ -213,10 +236,10 @@ agent-lock: ## Regenerate agent/uv.lock after changing agent/pyproject.toml
 	docker build -q --target tooling -t migra-agent-tooling $(AGENT_BUILD_ARGS) agent >/dev/null
 	docker run --rm -v "$(CURDIR)/agent:/app" migra-agent-tooling uv lock
 
-demo: test-core run-tools osv-database ## The end-to-end demo without a key. Its pull requests stay at http://127.0.0.1:3002
+demo: test-core run-tools osv-database ## The end-to-end demo without a key. Its console stays at http://127.0.0.1:3003 and its pull requests at http://127.0.0.1:3002
 	sh core/demo.sh $(SYNTHETIC)
 
-demo-stop: ## Remove the git host of the demo
+demo-stop: ## Remove everything that the demo left running
 	sh core/demo.sh stop
 
 eval: ## Benchmark and ablations (phase 12)

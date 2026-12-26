@@ -61,6 +61,12 @@ class RunController {
         return service.get(id);
     }
 
+    /** Returns what is behind the numbers of an attempt, for the console. */
+    @GetMapping("/{id}/steps/{step}/attempts/{attempt}/evidence")
+    Evidence evidence(@PathVariable UUID id, @PathVariable String step, @PathVariable int attempt) {
+        return service.evidence(id, step, attempt);
+    }
+
     /** Returns the audit log of a run. The next page starts after the last {@code seq} of this one. */
     @GetMapping("/{id}/audit")
     List<AuditEntry> audit(@PathVariable UUID id, @RequestParam(defaultValue = "0") long after) {

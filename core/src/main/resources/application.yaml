@@ -18,6 +18,10 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  web:
+    resources:
+      # The built console (make console). Without it, core has only its API.
+      static-locations: file:${MIGRA_CONSOLE_DIR:console/dist/console/browser}/
   threads:
     virtual:
       enabled: true
@@ -29,6 +33,8 @@ migra:
   targets-dir: ${MIGRA_TARGETS_DIR:.data/plans}
   # Requests to core/step-runner.sh and its answers.
   jobs-dir: ${MIGRA_JOBS_DIR:.data/core-jobs}
+  # Address of the account that owns the repositories in the git host, for the links of the console.
+  forge-url: ${MIGRA_FORGE_URL:}
   # How many times a step may be tried: the recipes have the first attempt and the agent has the others.
   attempts-per-step: ${MIGRA_ATTEMPTS:3}
   temporal:

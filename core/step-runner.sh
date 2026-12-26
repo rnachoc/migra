@@ -58,6 +58,12 @@ work() {
     fi
     sh "$repo_root/verifier/measure-step.sh" "$id" "$step" "$java_before" "$java_after" "$attempt" \
         "$repo_root/.data/build/$target/app" "$target"
+    # For a person who looks at the attempt in the console. The gate does not need it.
+    docker run --rm --network none --read-only --user "$(id -u):$(id -g)" --cap-drop ALL \
+        --security-opt no-new-privileges -v "$repo_root/core/evidence/evidence.py:/evidence.py:ro" \
+        -v "$repo_root/.data/steps/$id:/step:ro" "$PYTHON_IMAGE" python -I -B /evidence.py /step "$attempt" \
+        >"$out/$name.part" && mv "$out/$name.part" "$out/$name.json" \
+        || echo "step runner: no evidence for the console" >&2
     mkdir -p "$run_dir"
     rm -rf "${run_dir:?}/$step"
     cp -R "$repo_root/.data/steps/$id/workspace" "$run_dir/$step"

@@ -23,6 +23,14 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @Configuration(proxyBeanMethods = false)
 class SecurityConfiguration {
 
+    /**
+     * What a page of the console may do: use its own files and call this service. No other site can put it in a frame.
+     */
+    static final String CONTENT_POLICY = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
+            + "connect-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'";
+    /** The files of the console. They have no data in them. */
+    private static final String[] CONSOLE = {"/", "/index.html", "/favicon.svg", "/*.js", "/*.css"};
+
     /** An operator may do everything that a viewer may. */
     @Bean
     static RoleHierarchy roles() {
@@ -40,11 +48,14 @@ class SecurityConfiguration {
                 .logout(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(new ApiKeyFilter(ApiKeys.parse(entries)), UsernamePasswordAuthenticationFilter.class)
+                .headers(headers -> headers.contentSecurityPolicy(policy -> policy.policyDirectives(CONTENT_POLICY)))
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.GET, "/api/v1/status", "/actuator/health/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/runs", "/api/v1/runs/**").hasRole(Role.VIEWER.name())
+                        .requestMatchers(HttpMethod.GET, CONSOLE).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/runs", "/api/v1/runs/**", "/api/v1/settings")
+                        .hasRole(Role.VIEWER.name())
                         .requestMatchers(HttpMethod.POST, "/api/v1/runs").hasRole(Role.OPERATOR.name())
                         .requestMatchers("/error").permitAll()
                         .anyRequest().denyAll())

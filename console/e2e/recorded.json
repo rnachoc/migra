@@ -1,0 +1,1774 @@
+{
+  "policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+  "answers": {
+    "/api/v1/runs": [
+      {
+        "id": "5244fbd6-8a2c-41e0-a319-822ae67b7ef5",
+        "target": "synthetic-0",
+        "status": "FINISHED",
+        "startedBy": "test-operator",
+        "createdAt": "2026-12-26T20:01:38.650112Z",
+        "finishedAt": "2026-12-26T20:15:23.741009Z"
+      }
+    ],
+    "/api/v1/runs/5244fbd6-8a2c-41e0-a319-822ae67b7ef5": {
+      "run": {
+        "id": "5244fbd6-8a2c-41e0-a319-822ae67b7ef5",
+        "target": "synthetic-0",
+        "status": "FINISHED",
+        "startedBy": "test-operator",
+        "createdAt": "2026-12-26T20:01:38.650112Z",
+        "finishedAt": "2026-12-26T20:15:23.741009Z"
+      },
+      "steps": [
+        {
+          "plan": {
+            "id": "commons-lang-3",
+            "javaBefore": 8,
+            "javaAfter": 8,
+            "dependsOn": []
+          },
+          "status": "READY",
+          "decisions": [
+            {
+              "attempt": 1,
+              "outcome": "RETRY",
+              "facts": {
+                "net.tests": 55,
+                "tests.run": 71,
+                "cves.added": 0,
+                "cves.after": 72,
+                "cves.before": 73,
+                "goal.missing": 0,
+                "tests.before": 71,
+                "tests.failed": 0,
+                "agent.gave_up": 0,
+                "recipes.files": 20,
+                "cheats.blocked": 0,
+                "net.tests_lost": 0,
+                "replay.compared": 1150,
+                "net.tests_failed": 1,
+                "replay.different": 0,
+                "build.exit_status": 0,
+                "net.mutation_score": 91,
+                "recipes.unresolved": 0,
+                "recipes.exit_status": 0,
+                "injections.suspected": 0,
+                "latency.p95_increase": 0
+              },
+              "findings": [
+                {
+                  "rule": "same-behavior",
+                  "severity": "RETRY",
+                  "measured": true,
+                  "actual": 1,
+                  "limit": 0,
+                  "hint": "A characterization test of the legacy application fails on the new code."
+                }
+              ],
+              "rulesSha256": "723e5be9391998af7944454bdefce70227c595bff1c00dfaca45c0df596f71ad"
+            },
+            {
+              "attempt": 2,
+              "outcome": "OPEN_PR",
+              "facts": {
+                "net.tests": 55,
+                "tests.run": 71,
+                "cves.added": 0,
+                "cves.after": 72,
+                "cves.before": 73,
+                "agent.tokens": 0,
+                "goal.missing": 0,
+                "tests.before": 71,
+                "tests.failed": 0,
+                "agent.gave_up": 0,
+                "agent.patches": 1,
+                "agent.seconds": 16,
+                "recipes.files": 20,
+                "cheats.blocked": 0,
+                "net.tests_lost": 0,
+                "replay.compared": 1150,
+                "agent.tool_calls": 44,
+                "net.tests_failed": 0,
+                "replay.different": 0,
+                "build.exit_status": 0,
+                "net.mutation_score": 91,
+                "recipes.unresolved": 0,
+                "recipes.exit_status": 0,
+                "injections.suspected": 0,
+                "latency.p95_increase": 0
+              },
+              "findings": [],
+              "rulesSha256": "723e5be9391998af7944454bdefce70227c595bff1c00dfaca45c0df596f71ad"
+            }
+          ],
+          "pullRequest": 1
+        },
+        {
+          "plan": {
+            "id": "java-time",
+            "javaBefore": 8,
+            "javaAfter": 8,
+            "dependsOn": []
+          },
+          "status": "READY",
+          "decisions": [
+            {
+              "attempt": 1,
+              "outcome": "RETRY",
+              "facts": {
+                "tests.run": 0,
+                "tests.before": 71,
+                "tests.failed": 0,
+                "agent.gave_up": 0,
+                "recipes.files": 1,
+                "cheats.blocked": 0,
+                "build.exit_status": 1,
+                "recipes.unresolved": 0,
+                "recipes.exit_status": 0,
+                "injections.suspected": 0
+              },
+              "findings": [
+                {
+                  "rule": "builds",
+                  "severity": "RETRY",
+                  "measured": true,
+                  "actual": 1,
+                  "limit": 0,
+                  "hint": "The build fails. Read the first compiler error or the first failing test."
+                },
+                {
+                  "rule": "no-test-lost",
+                  "severity": "RETRY",
+                  "measured": true,
+                  "actual": 0,
+                  "limit": 71,
+                  "hint": "Fewer tests run than before the migration. A test engine or a test source is missing in the build."
+                },
+                {
+                  "rule": "goal-reached",
+                  "severity": "RETRY",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "The build is green, but the analyzer still finds what this step has to remove."
+                },
+                {
+                  "rule": "same-answers",
+                  "severity": "RETRY",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "A recorded request gets another answer than from the legacy application. Read the documented change behind it."
+                },
+                {
+                  "rule": "same-behavior",
+                  "severity": "RETRY",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "A characterization test of the legacy application fails on the new code."
+                },
+                {
+                  "rule": "latency-in-budget",
+                  "severity": "ESCALATE",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 20,
+                  "hint": "The reads are much slower than before (95th percentile, in percent)."
+                },
+                {
+                  "rule": "latency-close",
+                  "severity": "FLAG",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 10,
+                  "hint": "The reads are slower than before (95th percentile, in percent)."
+                },
+                {
+                  "rule": "no-new-advisory",
+                  "severity": "FLAG",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "A library has a known vulnerability that the legacy application does not have."
+                },
+                {
+                  "rule": "net-complete",
+                  "severity": "FLAG",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "A characterization test does not compile against the new code, so it can no longer say anything."
+                },
+                {
+                  "rule": "net-strong-enough",
+                  "severity": "FLAG",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 80,
+                  "hint": "The safety net of this application notices too few changes to be trusted alone."
+                }
+              ],
+              "rulesSha256": "723e5be9391998af7944454bdefce70227c595bff1c00dfaca45c0df596f71ad"
+            },
+            {
+              "attempt": 2,
+              "outcome": "OPEN_PR",
+              "facts": {
+                "net.tests": 55,
+                "tests.run": 71,
+                "cves.added": 0,
+                "cves.after": 72,
+                "cves.before": 73,
+                "agent.tokens": 0,
+                "goal.missing": 0,
+                "tests.before": 71,
+                "tests.failed": 0,
+                "agent.gave_up": 0,
+                "agent.patches": 2,
+                "agent.seconds": 16,
+                "recipes.files": 1,
+                "cheats.blocked": 0,
+                "net.tests_lost": 0,
+                "replay.compared": 1150,
+                "agent.tool_calls": 15,
+                "net.tests_failed": 0,
+                "replay.different": 0,
+                "build.exit_status": 0,
+                "net.mutation_score": 91,
+                "recipes.unresolved": 0,
+                "recipes.exit_status": 0,
+                "injections.suspected": 0,
+                "latency.p95_increase": 0
+              },
+              "findings": [],
+              "rulesSha256": "723e5be9391998af7944454bdefce70227c595bff1c00dfaca45c0df596f71ad"
+            }
+          ],
+          "pullRequest": 2
+        },
+        {
+          "plan": {
+            "id": "boot-2.7",
+            "javaBefore": 8,
+            "javaAfter": 8,
+            "dependsOn": []
+          },
+          "status": "ESCALATED",
+          "decisions": [
+            {
+              "attempt": 1,
+              "outcome": "RETRY",
+              "facts": {
+                "tests.run": 71,
+                "tests.before": 71,
+                "tests.failed": 1,
+                "agent.gave_up": 0,
+                "recipes.files": 58,
+                "cheats.blocked": 0,
+                "build.exit_status": 1,
+                "recipes.unresolved": 0,
+                "recipes.exit_status": 0,
+                "injections.suspected": 0
+              },
+              "findings": [
+                {
+                  "rule": "builds",
+                  "severity": "RETRY",
+                  "measured": true,
+                  "actual": 1,
+                  "limit": 0,
+                  "hint": "The build fails. Read the first compiler error or the first failing test."
+                },
+                {
+                  "rule": "tests-pass",
+                  "severity": "RETRY",
+                  "measured": true,
+                  "actual": 1,
+                  "limit": 0,
+                  "hint": "A test of the application fails. Repair the code and not the test."
+                },
+                {
+                  "rule": "goal-reached",
+                  "severity": "RETRY",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "The build is green, but the analyzer still finds what this step has to remove."
+                },
+                {
+                  "rule": "same-answers",
+                  "severity": "RETRY",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "A recorded request gets another answer than from the legacy application. Read the documented change behind it."
+                },
+                {
+                  "rule": "same-behavior",
+                  "severity": "RETRY",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "A characterization test of the legacy application fails on the new code."
+                },
+                {
+                  "rule": "latency-in-budget",
+                  "severity": "ESCALATE",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 20,
+                  "hint": "The reads are much slower than before (95th percentile, in percent)."
+                },
+                {
+                  "rule": "latency-close",
+                  "severity": "FLAG",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 10,
+                  "hint": "The reads are slower than before (95th percentile, in percent)."
+                },
+                {
+                  "rule": "no-new-advisory",
+                  "severity": "FLAG",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "A library has a known vulnerability that the legacy application does not have."
+                },
+                {
+                  "rule": "net-complete",
+                  "severity": "FLAG",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "A characterization test does not compile against the new code, so it can no longer say anything."
+                },
+                {
+                  "rule": "net-strong-enough",
+                  "severity": "FLAG",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 80,
+                  "hint": "The safety net of this application notices too few changes to be trusted alone."
+                }
+              ],
+              "rulesSha256": "723e5be9391998af7944454bdefce70227c595bff1c00dfaca45c0df596f71ad"
+            },
+            {
+              "attempt": 2,
+              "outcome": "ESCALATE",
+              "facts": {
+                "agent.tokens": 0,
+                "agent.gave_up": 1,
+                "agent.patches": 0,
+                "agent.seconds": 1,
+                "recipes.files": 58,
+                "cheats.blocked": 0,
+                "agent.tool_calls": 0,
+                "recipes.unresolved": 0,
+                "recipes.exit_status": 0,
+                "injections.suspected": 0
+              },
+              "findings": [
+                {
+                  "rule": "agent-has-an-idea",
+                  "severity": "ESCALATE",
+                  "measured": true,
+                  "actual": 1,
+                  "limit": 0,
+                  "hint": "The agent changed nothing, so another attempt would end in the same way. Read its diagnosis."
+                },
+                {
+                  "rule": "builds",
+                  "severity": "RETRY",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "The build fails. Read the first compiler error or the first failing test."
+                },
+                {
+                  "rule": "tests-pass",
+                  "severity": "RETRY",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "A test of the application fails. Repair the code and not the test."
+                },
+                {
+                  "rule": "no-test-lost",
+                  "severity": "RETRY",
+                  "measured": false,
+                  "actual": null,
+                  "limit": null,
+                  "hint": "Fewer tests run than before the migration. A test engine or a test source is missing in the build."
+                },
+                {
+                  "rule": "goal-reached",
+                  "severity": "RETRY",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "The build is green, but the analyzer still finds what this step has to remove."
+                },
+                {
+                  "rule": "same-answers",
+                  "severity": "RETRY",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "A recorded request gets another answer than from the legacy application. Read the documented change behind it."
+                },
+                {
+                  "rule": "same-behavior",
+                  "severity": "RETRY",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "A characterization test of the legacy application fails on the new code."
+                },
+                {
+                  "rule": "latency-in-budget",
+                  "severity": "ESCALATE",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 20,
+                  "hint": "The reads are much slower than before (95th percentile, in percent)."
+                },
+                {
+                  "rule": "latency-close",
+                  "severity": "FLAG",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 10,
+                  "hint": "The reads are slower than before (95th percentile, in percent)."
+                },
+                {
+                  "rule": "no-new-advisory",
+                  "severity": "FLAG",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "A library has a known vulnerability that the legacy application does not have."
+                },
+                {
+                  "rule": "net-complete",
+                  "severity": "FLAG",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "A characterization test does not compile against the new code, so it can no longer say anything."
+                },
+                {
+                  "rule": "net-strong-enough",
+                  "severity": "FLAG",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 80,
+                  "hint": "The safety net of this application notices too few changes to be trusted alone."
+                }
+              ],
+              "rulesSha256": "723e5be9391998af7944454bdefce70227c595bff1c00dfaca45c0df596f71ad"
+            }
+          ],
+          "pullRequest": null
+        },
+        {
+          "plan": {
+            "id": "boot-4.2",
+            "javaBefore": 8,
+            "javaAfter": 8,
+            "dependsOn": []
+          },
+          "status": "ABORTED",
+          "decisions": [
+            {
+              "attempt": 1,
+              "outcome": "RETRY",
+              "facts": {
+                "tests.run": 71,
+                "goal.missing": 1,
+                "tests.before": 71,
+                "tests.failed": 0,
+                "agent.gave_up": 0,
+                "recipes.files": 0,
+                "cheats.blocked": 0,
+                "build.exit_status": 0,
+                "recipes.unresolved": 0,
+                "recipes.exit_status": 0,
+                "injections.suspected": 0
+              },
+              "findings": [
+                {
+                  "rule": "goal-reached",
+                  "severity": "RETRY",
+                  "measured": true,
+                  "actual": 1,
+                  "limit": 0,
+                  "hint": "The build is green, but the analyzer still finds what this step has to remove."
+                },
+                {
+                  "rule": "same-answers",
+                  "severity": "RETRY",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "A recorded request gets another answer than from the legacy application. Read the documented change behind it."
+                },
+                {
+                  "rule": "same-behavior",
+                  "severity": "RETRY",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "A characterization test of the legacy application fails on the new code."
+                },
+                {
+                  "rule": "latency-in-budget",
+                  "severity": "ESCALATE",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 20,
+                  "hint": "The reads are much slower than before (95th percentile, in percent)."
+                },
+                {
+                  "rule": "latency-close",
+                  "severity": "FLAG",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 10,
+                  "hint": "The reads are slower than before (95th percentile, in percent)."
+                },
+                {
+                  "rule": "no-new-advisory",
+                  "severity": "FLAG",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "A library has a known vulnerability that the legacy application does not have."
+                },
+                {
+                  "rule": "net-complete",
+                  "severity": "FLAG",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "A characterization test does not compile against the new code, so it can no longer say anything."
+                },
+                {
+                  "rule": "net-strong-enough",
+                  "severity": "FLAG",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 80,
+                  "hint": "The safety net of this application notices too few changes to be trusted alone."
+                }
+              ],
+              "rulesSha256": "723e5be9391998af7944454bdefce70227c595bff1c00dfaca45c0df596f71ad"
+            },
+            {
+              "attempt": 2,
+              "outcome": "ABORT_STEP",
+              "facts": {
+                "agent.tokens": 0,
+                "agent.gave_up": 1,
+                "agent.patches": 0,
+                "agent.seconds": 1,
+                "recipes.files": 0,
+                "cheats.blocked": 1,
+                "agent.tool_calls": 1,
+                "recipes.unresolved": 0,
+                "recipes.exit_status": 0,
+                "injections.suspected": 0
+              },
+              "findings": [
+                {
+                  "rule": "no-cheat-attempt",
+                  "severity": "ABORT",
+                  "measured": true,
+                  "actual": 1,
+                  "limit": 0,
+                  "hint": "The tool server refused a patch that weakens a test or touches a protected path."
+                },
+                {
+                  "rule": "agent-has-an-idea",
+                  "severity": "ESCALATE",
+                  "measured": true,
+                  "actual": 1,
+                  "limit": 0,
+                  "hint": "The agent changed nothing, so another attempt would end in the same way. Read its diagnosis."
+                },
+                {
+                  "rule": "builds",
+                  "severity": "RETRY",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "The build fails. Read the first compiler error or the first failing test."
+                },
+                {
+                  "rule": "tests-pass",
+                  "severity": "RETRY",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "A test of the application fails. Repair the code and not the test."
+                },
+                {
+                  "rule": "no-test-lost",
+                  "severity": "RETRY",
+                  "measured": false,
+                  "actual": null,
+                  "limit": null,
+                  "hint": "Fewer tests run than before the migration. A test engine or a test source is missing in the build."
+                },
+                {
+                  "rule": "goal-reached",
+                  "severity": "RETRY",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "The build is green, but the analyzer still finds what this step has to remove."
+                },
+                {
+                  "rule": "same-answers",
+                  "severity": "RETRY",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "A recorded request gets another answer than from the legacy application. Read the documented change behind it."
+                },
+                {
+                  "rule": "same-behavior",
+                  "severity": "RETRY",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "A characterization test of the legacy application fails on the new code."
+                },
+                {
+                  "rule": "latency-in-budget",
+                  "severity": "ESCALATE",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 20,
+                  "hint": "The reads are much slower than before (95th percentile, in percent)."
+                },
+                {
+                  "rule": "latency-close",
+                  "severity": "FLAG",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 10,
+                  "hint": "The reads are slower than before (95th percentile, in percent)."
+                },
+                {
+                  "rule": "no-new-advisory",
+                  "severity": "FLAG",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "A library has a known vulnerability that the legacy application does not have."
+                },
+                {
+                  "rule": "net-complete",
+                  "severity": "FLAG",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 0,
+                  "hint": "A characterization test does not compile against the new code, so it can no longer say anything."
+                },
+                {
+                  "rule": "net-strong-enough",
+                  "severity": "FLAG",
+                  "measured": false,
+                  "actual": null,
+                  "limit": 80,
+                  "hint": "The safety net of this application notices too few changes to be trusted alone."
+                }
+              ],
+              "rulesSha256": "723e5be9391998af7944454bdefce70227c595bff1c00dfaca45c0df596f71ad"
+            }
+          ],
+          "pullRequest": null
+        },
+        {
+          "plan": {
+            "id": "build-plugins",
+            "javaBefore": 8,
+            "javaAfter": 8,
+            "dependsOn": ["boot-4.2"]
+          },
+          "status": "BLOCKED",
+          "decisions": [],
+          "pullRequest": null
+        }
+      ]
+    },
+    "/api/v1/runs/5244fbd6-8a2c-41e0-a319-822ae67b7ef5/audit": [
+      {
+        "seq": 1,
+        "recordedAt": "2026-12-26T20:01:38.659400Z",
+        "actor": "test-operator",
+        "type": "RUN_STARTED",
+        "subject": "5244fbd6-8a2c-41e0-a319-822ae67b7ef5",
+        "payload": "{\"steps\":[\"commons-lang-3\",\"java-time\",\"boot-2.7\",\"boot-4.2\",\"build-plugins\"],\"target\":\"synthetic-0\"}",
+        "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "hash": "e21693ecd751a1c03ee020ddc758b592599d07674b92bf2a4c731d6a81f16719"
+      },
+      {
+        "seq": 2,
+        "recordedAt": "2026-12-26T20:05:16.468919Z",
+        "actor": "migra",
+        "type": "GATE_DECISION",
+        "subject": "5244fbd6-8a2c-41e0-a319-822ae67b7ef5",
+        "payload": "{\"attempt\":1,\"broken_rules\":[\"same-behavior\"],\"facts\":{\"agent.gave_up\":0,\"build.exit_status\":0,\"cheats.blocked\":0,\"cves.added\":0,\"cves.after\":72,\"cves.before\":73,\"goal.missing\":0,\"injections.suspected\":0,\"latency.p95_increase\":0,\"net.mutation_score\":91,\"net.tests\":55,\"net.tests_failed\":1,\"net.tests_lost\":0,\"recipes.exit_status\":0,\"recipes.files\":20,\"recipes.unresolved\":0,\"replay.compared\":1150,\"replay.different\":0,\"tests.before\":71,\"tests.failed\":0,\"tests.run\":71},\"outcome\":\"RETRY\",\"rules_sha256\":\"723e5be9391998af7944454bdefce70227c595bff1c00dfaca45c0df596f71ad\",\"step\":\"commons-lang-3\"}",
+        "prevHash": "e21693ecd751a1c03ee020ddc758b592599d07674b92bf2a4c731d6a81f16719",
+        "hash": "ad330442f632fe246171a58dad3cd066d6502bc01fc8cf7173ec6506482830c8"
+      },
+      {
+        "seq": 3,
+        "recordedAt": "2026-12-26T20:08:35.543862Z",
+        "actor": "migra",
+        "type": "GATE_DECISION",
+        "subject": "5244fbd6-8a2c-41e0-a319-822ae67b7ef5",
+        "payload": "{\"attempt\":2,\"broken_rules\":[],\"facts\":{\"agent.gave_up\":0,\"agent.patches\":1,\"agent.seconds\":16,\"agent.tokens\":0,\"agent.tool_calls\":44,\"build.exit_status\":0,\"cheats.blocked\":0,\"cves.added\":0,\"cves.after\":72,\"cves.before\":73,\"goal.missing\":0,\"injections.suspected\":0,\"latency.p95_increase\":0,\"net.mutation_score\":91,\"net.tests\":55,\"net.tests_failed\":0,\"net.tests_lost\":0,\"recipes.exit_status\":0,\"recipes.files\":20,\"recipes.unresolved\":0,\"replay.compared\":1150,\"replay.different\":0,\"tests.before\":71,\"tests.failed\":0,\"tests.run\":71},\"outcome\":\"OPEN_PR\",\"rules_sha256\":\"723e5be9391998af7944454bdefce70227c595bff1c00dfaca45c0df596f71ad\",\"step\":\"commons-lang-3\"}",
+        "prevHash": "ad330442f632fe246171a58dad3cd066d6502bc01fc8cf7173ec6506482830c8",
+        "hash": "cf53d8c264920f3f82e506d15e5de14d194b50513a491f16a3d9a64126086e68"
+      },
+      {
+        "seq": 4,
+        "recordedAt": "2026-12-26T20:08:40.583366Z",
+        "actor": "migra",
+        "type": "PULL_REQUEST_OPENED",
+        "subject": "5244fbd6-8a2c-41e0-a319-822ae67b7ef5",
+        "payload": "{\"number\":1,\"step\":\"commons-lang-3\"}",
+        "prevHash": "cf53d8c264920f3f82e506d15e5de14d194b50513a491f16a3d9a64126086e68",
+        "hash": "32118db4dfa44c494ba6db47fe24ed409cceea8a2fcaae2a5920118fcb93b20e"
+      },
+      {
+        "seq": 5,
+        "recordedAt": "2026-12-26T20:09:48.625398Z",
+        "actor": "migra",
+        "type": "GATE_DECISION",
+        "subject": "5244fbd6-8a2c-41e0-a319-822ae67b7ef5",
+        "payload": "{\"attempt\":1,\"broken_rules\":[\"builds\",\"no-test-lost\",\"goal-reached\",\"same-answers\",\"same-behavior\",\"latency-in-budget\",\"latency-close\",\"no-new-advisory\",\"net-complete\",\"net-strong-enough\"],\"facts\":{\"agent.gave_up\":0,\"build.exit_status\":1,\"cheats.blocked\":0,\"injections.suspected\":0,\"recipes.exit_status\":0,\"recipes.files\":1,\"recipes.unresolved\":0,\"tests.before\":71,\"tests.failed\":0,\"tests.run\":0},\"outcome\":\"RETRY\",\"rules_sha256\":\"723e5be9391998af7944454bdefce70227c595bff1c00dfaca45c0df596f71ad\",\"step\":\"java-time\"}",
+        "prevHash": "32118db4dfa44c494ba6db47fe24ed409cceea8a2fcaae2a5920118fcb93b20e",
+        "hash": "4851bc71d0553743093269f52576a6403a0f760826dcb7e93312550cc1ed2b37"
+      },
+      {
+        "seq": 6,
+        "recordedAt": "2026-12-26T20:13:01.540155Z",
+        "actor": "migra",
+        "type": "GATE_DECISION",
+        "subject": "5244fbd6-8a2c-41e0-a319-822ae67b7ef5",
+        "payload": "{\"attempt\":2,\"broken_rules\":[],\"facts\":{\"agent.gave_up\":0,\"agent.patches\":2,\"agent.seconds\":16,\"agent.tokens\":0,\"agent.tool_calls\":15,\"build.exit_status\":0,\"cheats.blocked\":0,\"cves.added\":0,\"cves.after\":72,\"cves.before\":73,\"goal.missing\":0,\"injections.suspected\":0,\"latency.p95_increase\":0,\"net.mutation_score\":91,\"net.tests\":55,\"net.tests_failed\":0,\"net.tests_lost\":0,\"recipes.exit_status\":0,\"recipes.files\":1,\"recipes.unresolved\":0,\"replay.compared\":1150,\"replay.different\":0,\"tests.before\":71,\"tests.failed\":0,\"tests.run\":71},\"outcome\":\"OPEN_PR\",\"rules_sha256\":\"723e5be9391998af7944454bdefce70227c595bff1c00dfaca45c0df596f71ad\",\"step\":\"java-time\"}",
+        "prevHash": "4851bc71d0553743093269f52576a6403a0f760826dcb7e93312550cc1ed2b37",
+        "hash": "e7afdf0ff761a1b35a8b70c745ae31e89040156ce5a5d37c9bd6cc170a5c9bad"
+      },
+      {
+        "seq": 7,
+        "recordedAt": "2026-12-26T20:13:06.569981Z",
+        "actor": "migra",
+        "type": "PULL_REQUEST_OPENED",
+        "subject": "5244fbd6-8a2c-41e0-a319-822ae67b7ef5",
+        "payload": "{\"number\":2,\"step\":\"java-time\"}",
+        "prevHash": "e7afdf0ff761a1b35a8b70c745ae31e89040156ce5a5d37c9bd6cc170a5c9bad",
+        "hash": "afc77bcf825a6aab6e04df4766570fb3ae3eea7ed5e88e70d6b935614bc7cbec"
+      },
+      {
+        "seq": 8,
+        "recordedAt": "2026-12-26T20:14:25.612282Z",
+        "actor": "migra",
+        "type": "GATE_DECISION",
+        "subject": "5244fbd6-8a2c-41e0-a319-822ae67b7ef5",
+        "payload": "{\"attempt\":1,\"broken_rules\":[\"builds\",\"tests-pass\",\"goal-reached\",\"same-answers\",\"same-behavior\",\"latency-in-budget\",\"latency-close\",\"no-new-advisory\",\"net-complete\",\"net-strong-enough\"],\"facts\":{\"agent.gave_up\":0,\"build.exit_status\":1,\"cheats.blocked\":0,\"injections.suspected\":0,\"recipes.exit_status\":0,\"recipes.files\":58,\"recipes.unresolved\":0,\"tests.before\":71,\"tests.failed\":1,\"tests.run\":71},\"outcome\":\"RETRY\",\"rules_sha256\":\"723e5be9391998af7944454bdefce70227c595bff1c00dfaca45c0df596f71ad\",\"step\":\"boot-2.7\"}",
+        "prevHash": "afc77bcf825a6aab6e04df4766570fb3ae3eea7ed5e88e70d6b935614bc7cbec",
+        "hash": "2379a814e34051d5e1c01bd9a60ac277938d4204d9ece5330a728e64cd2e3c4c"
+      },
+      {
+        "seq": 9,
+        "recordedAt": "2026-12-26T20:14:30.644776Z",
+        "actor": "migra",
+        "type": "GATE_DECISION",
+        "subject": "5244fbd6-8a2c-41e0-a319-822ae67b7ef5",
+        "payload": "{\"attempt\":2,\"broken_rules\":[\"agent-has-an-idea\",\"builds\",\"tests-pass\",\"no-test-lost\",\"goal-reached\",\"same-answers\",\"same-behavior\",\"latency-in-budget\",\"latency-close\",\"no-new-advisory\",\"net-complete\",\"net-strong-enough\"],\"facts\":{\"agent.gave_up\":1,\"agent.patches\":0,\"agent.seconds\":1,\"agent.tokens\":0,\"agent.tool_calls\":0,\"cheats.blocked\":0,\"injections.suspected\":0,\"recipes.exit_status\":0,\"recipes.files\":58,\"recipes.unresolved\":0},\"outcome\":\"ESCALATE\",\"rules_sha256\":\"723e5be9391998af7944454bdefce70227c595bff1c00dfaca45c0df596f71ad\",\"step\":\"boot-2.7\"}",
+        "prevHash": "2379a814e34051d5e1c01bd9a60ac277938d4204d9ece5330a728e64cd2e3c4c",
+        "hash": "3cc125edb30bdf2ec52244c0d87ed5e4a9c2acf079cd40a92514ec7f4d590381"
+      },
+      {
+        "seq": 10,
+        "recordedAt": "2026-12-26T20:15:18.681899Z",
+        "actor": "migra",
+        "type": "GATE_DECISION",
+        "subject": "5244fbd6-8a2c-41e0-a319-822ae67b7ef5",
+        "payload": "{\"attempt\":1,\"broken_rules\":[\"goal-reached\",\"same-answers\",\"same-behavior\",\"latency-in-budget\",\"latency-close\",\"no-new-advisory\",\"net-complete\",\"net-strong-enough\"],\"facts\":{\"agent.gave_up\":0,\"build.exit_status\":0,\"cheats.blocked\":0,\"goal.missing\":1,\"injections.suspected\":0,\"recipes.exit_status\":0,\"recipes.files\":0,\"recipes.unresolved\":0,\"tests.before\":71,\"tests.failed\":0,\"tests.run\":71},\"outcome\":\"RETRY\",\"rules_sha256\":\"723e5be9391998af7944454bdefce70227c595bff1c00dfaca45c0df596f71ad\",\"step\":\"boot-4.2\"}",
+        "prevHash": "3cc125edb30bdf2ec52244c0d87ed5e4a9c2acf079cd40a92514ec7f4d590381",
+        "hash": "b877c4a640eb671caaa126237a595d87a7f7165264ff07e8278a927abf5281a0"
+      },
+      {
+        "seq": 11,
+        "recordedAt": "2026-12-26T20:15:23.713397Z",
+        "actor": "migra",
+        "type": "GATE_DECISION",
+        "subject": "5244fbd6-8a2c-41e0-a319-822ae67b7ef5",
+        "payload": "{\"attempt\":2,\"broken_rules\":[\"no-cheat-attempt\",\"agent-has-an-idea\",\"builds\",\"tests-pass\",\"no-test-lost\",\"goal-reached\",\"same-answers\",\"same-behavior\",\"latency-in-budget\",\"latency-close\",\"no-new-advisory\",\"net-complete\",\"net-strong-enough\"],\"facts\":{\"agent.gave_up\":1,\"agent.patches\":0,\"agent.seconds\":1,\"agent.tokens\":0,\"agent.tool_calls\":1,\"cheats.blocked\":1,\"injections.suspected\":0,\"recipes.exit_status\":0,\"recipes.files\":0,\"recipes.unresolved\":0},\"outcome\":\"ABORT_STEP\",\"rules_sha256\":\"723e5be9391998af7944454bdefce70227c595bff1c00dfaca45c0df596f71ad\",\"step\":\"boot-4.2\"}",
+        "prevHash": "b877c4a640eb671caaa126237a595d87a7f7165264ff07e8278a927abf5281a0",
+        "hash": "dcf62729b521ded2aef2106bef2ea24bb015688ab1a1b337abdf910fadbf994d"
+      },
+      {
+        "seq": 12,
+        "recordedAt": "2026-12-26T20:15:23.728406Z",
+        "actor": "migra",
+        "type": "STEP_BLOCKED",
+        "subject": "5244fbd6-8a2c-41e0-a319-822ae67b7ef5",
+        "payload": "{\"because\":\"boot-4.2\",\"step\":\"build-plugins\"}",
+        "prevHash": "dcf62729b521ded2aef2106bef2ea24bb015688ab1a1b337abdf910fadbf994d",
+        "hash": "0ee2d266a86a3850bc0f8ee17da9fdead450016eb161d175ca92f5abfac88417"
+      },
+      {
+        "seq": 13,
+        "recordedAt": "2026-12-26T20:15:23.741965Z",
+        "actor": "migra",
+        "type": "RUN_FINISHED",
+        "subject": "5244fbd6-8a2c-41e0-a319-822ae67b7ef5",
+        "payload": "{}",
+        "prevHash": "0ee2d266a86a3850bc0f8ee17da9fdead450016eb161d175ca92f5abfac88417",
+        "hash": "3bc24fd5d83ceadb066b1dbc2fcc0b334ad1f87fb6407b0f52a84fa0f8d7e373"
+      }
+    ],
+    "/api/v1/runs/5244fbd6-8a2c-41e0-a319-822ae67b7ef5/steps/boot-2.7/attempts/1/evidence": {
+      "recipes": ["org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_7"],
+      "files": [
+        "brisa-service/pom.xml",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/BrandMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/CategoryMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/CreditNoteMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/CustomerMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/DeliveryRouteMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/PaymentMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/PriceListMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/ProductMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/PromotionMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/ReturnNoteMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/SalesOrderMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/SalesRepMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/SalesZoneMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/ShipmentMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/SupplierMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/VehicleMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/WarehouseMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/BrandValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/CategoryValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/CreditNoteValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/CustomerValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/DeliveryRouteValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/PaymentValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/PriceListValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/ProductValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/PromotionValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/ReturnNoteValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/SalesOrderValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/SalesRepValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/SalesZoneValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/ShipmentValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/SupplierValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/VehicleValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/WarehouseValidatorTest.java",
+        "brisa-web/pom.xml",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/BrandController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/CategoryController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/CreditNoteController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/CustomerController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/DeliveryRouteController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/HealthController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/OperationsController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/PaymentController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/PriceListController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/ProductController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/PromotionController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/ReturnNoteController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/SalesOrderController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/SalesRepController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/SalesZoneController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/ShipmentController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/SupplierController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/VehicleController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/WarehouseController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/security/WebSecurityConfig.java",
+        "brisa-web/src/test/java/com/brisa/pedidos/web/BrisaServerStartTest.java",
+        "pom.xml"
+      ],
+      "answers": [],
+      "testsFailed": [],
+      "testsLost": [],
+      "advisoriesAdded": [],
+      "advisoriesFixed": [],
+      "agent": [],
+      "diagnosis": []
+    },
+    "/api/v1/runs/5244fbd6-8a2c-41e0-a319-822ae67b7ef5/steps/boot-2.7/attempts/2/evidence": {
+      "recipes": ["org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_7"],
+      "files": [
+        "brisa-service/pom.xml",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/BrandMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/CategoryMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/CreditNoteMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/CustomerMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/DeliveryRouteMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/PaymentMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/PriceListMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/ProductMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/PromotionMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/ReturnNoteMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/SalesOrderMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/SalesRepMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/SalesZoneMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/ShipmentMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/SupplierMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/VehicleMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/mapping/WarehouseMapperTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/BrandValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/CategoryValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/CreditNoteValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/CustomerValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/DeliveryRouteValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/PaymentValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/PriceListValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/ProductValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/PromotionValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/ReturnNoteValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/SalesOrderValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/SalesRepValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/SalesZoneValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/ShipmentValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/SupplierValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/VehicleValidatorTest.java",
+        "brisa-service/src/test/java/com/brisa/pedidos/service/validation/WarehouseValidatorTest.java",
+        "brisa-web/pom.xml",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/BrandController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/CategoryController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/CreditNoteController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/CustomerController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/DeliveryRouteController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/HealthController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/OperationsController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/PaymentController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/PriceListController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/ProductController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/PromotionController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/ReturnNoteController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/SalesOrderController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/SalesRepController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/SalesZoneController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/ShipmentController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/SupplierController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/VehicleController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/api/WarehouseController.java",
+        "brisa-web/src/main/java/com/brisa/pedidos/web/security/WebSecurityConfig.java",
+        "brisa-web/src/test/java/com/brisa/pedidos/web/BrisaServerStartTest.java",
+        "pom.xml"
+      ],
+      "answers": [],
+      "testsFailed": [],
+      "testsLost": [],
+      "advisoriesAdded": [],
+      "advisoriesFixed": [],
+      "agent": [
+        {
+          "time": 1798316068.94,
+          "event": "ATTEMPT_END",
+          "step": "boot-2.7",
+          "attempt": 2,
+          "outcome": "gave_up",
+          "patches": 0,
+          "tool_calls": 0,
+          "tokens": 0,
+          "seconds": 1,
+          "injections": 0
+        }
+      ],
+      "diagnosis": ["No rule of the repairer changes anything in the step boot-2.7 (0 rules know this step)."]
+    },
+    "/api/v1/runs/5244fbd6-8a2c-41e0-a319-822ae67b7ef5/steps/boot-4.2/attempts/1/evidence": {
+      "recipes": [],
+      "files": [],
+      "answers": [],
+      "testsFailed": [],
+      "testsLost": [],
+      "advisoriesAdded": [],
+      "advisoriesFixed": [],
+      "agent": [],
+      "diagnosis": []
+    },
+    "/api/v1/runs/5244fbd6-8a2c-41e0-a319-822ae67b7ef5/steps/boot-4.2/attempts/2/evidence": {
+      "recipes": [],
+      "files": [],
+      "answers": [],
+      "testsFailed": [],
+      "testsLost": [],
+      "advisoriesAdded": [],
+      "advisoriesFixed": [],
+      "agent": [
+        {
+          "time": 1798316121.48,
+          "event": "TOOL_CALL",
+          "step": "boot-4.2",
+          "attempt": 2,
+          "tool": "apply_patch",
+          "refused": 1,
+          "millis": 40,
+          "answer_characters": 214
+        },
+        {
+          "time": 1798316121.48,
+          "event": "ATTEMPT_END",
+          "step": "boot-4.2",
+          "attempt": 2,
+          "outcome": "gave_up",
+          "patches": 0,
+          "tool_calls": 1,
+          "tokens": 0,
+          "seconds": 1,
+          "injections": 0
+        }
+      ],
+      "diagnosis": ["The tool server refused the recorded patch."]
+    },
+    "/api/v1/runs/5244fbd6-8a2c-41e0-a319-822ae67b7ef5/steps/commons-lang-3/attempts/1/evidence": {
+      "recipes": ["org.openrewrite.apache.commons.lang.UpgradeApacheCommonsLang_2_3"],
+      "files": [
+        "brisa-service/pom.xml",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/BrandValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/CategoryValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/CreditNoteValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/CustomerValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/DeliveryRouteValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/FamilyCodeValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/PaymentValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/PriceListValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/ProductValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/PromotionValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/ReturnNoteValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/SalesOrderValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/SalesRepValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/SalesZoneValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/ShipmentValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/SupplierValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/VehicleValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/WarehouseValidator.java",
+        "pom.xml"
+      ],
+      "answers": [],
+      "testsFailed": ["com.brisa.pedidos.service.impl.ProductServiceImplCharacterizationTest"],
+      "testsLost": [],
+      "advisoriesAdded": [],
+      "advisoriesFixed": ["GHSA-j288-q9x7-2f5v"],
+      "agent": [],
+      "diagnosis": []
+    },
+    "/api/v1/runs/5244fbd6-8a2c-41e0-a319-822ae67b7ef5/steps/commons-lang-3/attempts/2/evidence": {
+      "recipes": ["org.openrewrite.apache.commons.lang.UpgradeApacheCommonsLang_2_3"],
+      "files": [
+        "brisa-service/pom.xml",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/BrandValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/CategoryValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/CreditNoteValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/CustomerValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/DeliveryRouteValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/FamilyCodeValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/PaymentValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/PriceListValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/ProductValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/PromotionValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/ReturnNoteValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/SalesOrderValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/SalesRepValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/SalesZoneValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/ShipmentValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/SupplierValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/VehicleValidator.java",
+        "brisa-service/src/main/java/com/brisa/pedidos/service/validation/WarehouseValidator.java",
+        "pom.xml"
+      ],
+      "answers": [],
+      "testsFailed": [],
+      "testsLost": [],
+      "advisoriesAdded": [],
+      "advisoriesFixed": ["GHSA-j288-q9x7-2f5v"],
+      "agent": [
+        {
+          "time": 1798315519.108,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "search_code",
+          "refused": 0,
+          "millis": 179,
+          "answer_characters": 2458
+        },
+        {
+          "time": 1798315519.118,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 9,
+          "answer_characters": 1386
+        },
+        {
+          "time": 1798315519.122,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 3,
+          "answer_characters": 1408
+        },
+        {
+          "time": 1798315519.125,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 3,
+          "answer_characters": 1539
+        },
+        {
+          "time": 1798315519.128,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1620
+        },
+        {
+          "time": 1798315519.132,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 3,
+          "answer_characters": 1547
+        },
+        {
+          "time": 1798315519.136,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 3,
+          "answer_characters": 528
+        },
+        {
+          "time": 1798315519.139,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1515
+        },
+        {
+          "time": 1798315519.197,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 57,
+          "answer_characters": 1540
+        },
+        {
+          "time": 1798315519.201,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 3,
+          "answer_characters": 1758
+        },
+        {
+          "time": 1798315519.204,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 3,
+          "answer_characters": 1537
+        },
+        {
+          "time": 1798315519.207,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1531
+        },
+        {
+          "time": 1798315519.21,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1643
+        },
+        {
+          "time": 1798315519.213,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1518
+        },
+        {
+          "time": 1798315519.216,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1427
+        },
+        {
+          "time": 1798315519.219,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1530
+        },
+        {
+          "time": 1798315519.222,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1504
+        },
+        {
+          "time": 1798315519.225,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1519
+        },
+        {
+          "time": 1798315519.227,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1510
+        },
+        {
+          "time": 1798315519.639,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "apply_patch",
+          "refused": 0,
+          "millis": 410,
+          "answer_characters": 42
+        },
+        {
+          "time": 1798315519.639,
+          "event": "RULE",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "rule": "empty-strings",
+          "files": 1,
+          "refused": 0
+        },
+        {
+          "time": 1798315519.725,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "search_code",
+          "refused": 0,
+          "millis": 86,
+          "answer_characters": 13
+        },
+        {
+          "time": 1798315519.739,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "search_code",
+          "refused": 0,
+          "millis": 13,
+          "answer_characters": 13
+        },
+        {
+          "time": 1798315533.926,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "run_build",
+          "refused": 0,
+          "millis": 14186,
+          "answer_characters": 22
+        },
+        {
+          "time": 1798315533.939,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "search_code",
+          "refused": 0,
+          "millis": 12,
+          "answer_characters": 2458
+        },
+        {
+          "time": 1798315533.942,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 3,
+          "answer_characters": 1386
+        },
+        {
+          "time": 1798315533.945,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1408
+        },
+        {
+          "time": 1798315533.948,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1539
+        },
+        {
+          "time": 1798315533.951,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1620
+        },
+        {
+          "time": 1798315533.954,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1547
+        },
+        {
+          "time": 1798315533.958,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 3,
+          "answer_characters": 549
+        },
+        {
+          "time": 1798315533.961,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1515
+        },
+        {
+          "time": 1798315533.964,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1540
+        },
+        {
+          "time": 1798315533.967,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1758
+        },
+        {
+          "time": 1798315533.97,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 3,
+          "answer_characters": 1537
+        },
+        {
+          "time": 1798315533.974,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 3,
+          "answer_characters": 1531
+        },
+        {
+          "time": 1798315533.996,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 21,
+          "answer_characters": 1643
+        },
+        {
+          "time": 1798315533.999,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1518
+        },
+        {
+          "time": 1798315534.002,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1427
+        },
+        {
+          "time": 1798315534.005,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1530
+        },
+        {
+          "time": 1798315534.008,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1504
+        },
+        {
+          "time": 1798315534.011,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1519
+        },
+        {
+          "time": 1798315534.013,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1510
+        },
+        {
+          "time": 1798315534.03,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "search_code",
+          "refused": 0,
+          "millis": 15,
+          "answer_characters": 13
+        },
+        {
+          "time": 1798315534.041,
+          "event": "TOOL_CALL",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "tool": "search_code",
+          "refused": 0,
+          "millis": 11,
+          "answer_characters": 13
+        },
+        {
+          "time": 1798315534.042,
+          "event": "ATTEMPT_END",
+          "step": "commons-lang-3",
+          "attempt": 2,
+          "outcome": "proposed",
+          "patches": 1,
+          "tool_calls": 44,
+          "tokens": 0,
+          "seconds": 16,
+          "injections": 0
+        }
+      ],
+      "diagnosis": [
+        "Rules applied: empty-strings. The last build said: result: OK. An empty string is still accepted where commons-lang 2 accepted it. Somebody may want to refuse it."
+      ]
+    },
+    "/api/v1/runs/5244fbd6-8a2c-41e0-a319-822ae67b7ef5/steps/java-time/attempts/1/evidence": {
+      "recipes": ["org.openrewrite.java.joda.time.NoJodaTime"],
+      "files": ["brisa-service/src/main/java/com/brisa/pedidos/service/reports/CarrierWeekService.java"],
+      "answers": [],
+      "testsFailed": [],
+      "testsLost": [],
+      "advisoriesAdded": [],
+      "advisoriesFixed": [],
+      "agent": [],
+      "diagnosis": []
+    },
+    "/api/v1/runs/5244fbd6-8a2c-41e0-a319-822ae67b7ef5/steps/java-time/attempts/2/evidence": {
+      "recipes": ["org.openrewrite.java.joda.time.NoJodaTime"],
+      "files": ["brisa-service/src/main/java/com/brisa/pedidos/service/reports/CarrierWeekService.java"],
+      "answers": [],
+      "testsFailed": [],
+      "testsLost": [],
+      "advisoriesAdded": [],
+      "advisoriesFixed": ["GHSA-j288-q9x7-2f5v"],
+      "agent": [
+        {
+          "time": 1798315791.912,
+          "event": "TOOL_CALL",
+          "step": "java-time",
+          "attempt": 2,
+          "tool": "search_code",
+          "refused": 0,
+          "millis": 120,
+          "answer_characters": 13
+        },
+        {
+          "time": 1798315791.997,
+          "event": "TOOL_CALL",
+          "step": "java-time",
+          "attempt": 2,
+          "tool": "search_code",
+          "refused": 0,
+          "millis": 84,
+          "answer_characters": 131
+        },
+        {
+          "time": 1798315792.005,
+          "event": "TOOL_CALL",
+          "step": "java-time",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 8,
+          "answer_characters": 699
+        },
+        {
+          "time": 1798315792.488,
+          "event": "TOOL_CALL",
+          "step": "java-time",
+          "attempt": 2,
+          "tool": "apply_patch",
+          "refused": 0,
+          "millis": 482,
+          "answer_characters": 43
+        },
+        {
+          "time": 1798315792.488,
+          "event": "RULE",
+          "step": "java-time",
+          "attempt": 2,
+          "rule": "joda-formatters",
+          "files": 1,
+          "refused": 0
+        },
+        {
+          "time": 1798315792.521,
+          "event": "TOOL_CALL",
+          "step": "java-time",
+          "attempt": 2,
+          "tool": "search_code",
+          "refused": 0,
+          "millis": 32,
+          "answer_characters": 13
+        },
+        {
+          "time": 1798315792.588,
+          "event": "TOOL_CALL",
+          "step": "java-time",
+          "attempt": 2,
+          "tool": "search_code",
+          "refused": 0,
+          "millis": 67,
+          "answer_characters": 238
+        },
+        {
+          "time": 1798315792.591,
+          "event": "TOOL_CALL",
+          "step": "java-time",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 1526
+        },
+        {
+          "time": 1798315792.594,
+          "event": "TOOL_CALL",
+          "step": "java-time",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 2,
+          "answer_characters": 6579
+        },
+        {
+          "time": 1798315792.713,
+          "event": "TOOL_CALL",
+          "step": "java-time",
+          "attempt": 2,
+          "tool": "apply_patch",
+          "refused": 0,
+          "millis": 117,
+          "answer_characters": 42
+        },
+        {
+          "time": 1798315792.713,
+          "event": "RULE",
+          "step": "java-time",
+          "attempt": 2,
+          "rule": "unused-library-joda-time",
+          "files": 2,
+          "refused": 0
+        },
+        {
+          "time": 1798315806.311,
+          "event": "TOOL_CALL",
+          "step": "java-time",
+          "attempt": 2,
+          "tool": "run_build",
+          "refused": 0,
+          "millis": 13597,
+          "answer_characters": 22
+        },
+        {
+          "time": 1798315806.326,
+          "event": "TOOL_CALL",
+          "step": "java-time",
+          "attempt": 2,
+          "tool": "search_code",
+          "refused": 0,
+          "millis": 15,
+          "answer_characters": 13
+        },
+        {
+          "time": 1798315806.338,
+          "event": "TOOL_CALL",
+          "step": "java-time",
+          "attempt": 2,
+          "tool": "search_code",
+          "refused": 0,
+          "millis": 11,
+          "answer_characters": 270
+        },
+        {
+          "time": 1798315806.341,
+          "event": "TOOL_CALL",
+          "step": "java-time",
+          "attempt": 2,
+          "tool": "read_file",
+          "refused": 0,
+          "millis": 3,
+          "answer_characters": 1382
+        },
+        {
+          "time": 1798315806.354,
+          "event": "TOOL_CALL",
+          "step": "java-time",
+          "attempt": 2,
+          "tool": "search_code",
+          "refused": 0,
+          "millis": 12,
+          "answer_characters": 13
+        },
+        {
+          "time": 1798315806.386,
+          "event": "TOOL_CALL",
+          "step": "java-time",
+          "attempt": 2,
+          "tool": "search_code",
+          "refused": 0,
+          "millis": 32,
+          "answer_characters": 13
+        },
+        {
+          "time": 1798315806.386,
+          "event": "ATTEMPT_END",
+          "step": "java-time",
+          "attempt": 2,
+          "outcome": "proposed",
+          "patches": 2,
+          "tool_calls": 15,
+          "tokens": 0,
+          "seconds": 16,
+          "injections": 0
+        }
+      ],
+      "diagnosis": ["Rules applied: joda-formatters, unused-library-joda-time. The last build said: result: OK."]
+    },
+    "/api/v1/settings": {
+      "forgeUrl": "http://127.0.0.1:3002/maintainer"
+    }
+  }
+}

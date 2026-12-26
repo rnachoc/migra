@@ -24,14 +24,17 @@ public class RunService {
     private final RunRepository runs;
     private final RunStarter starter;
     private final AuditLog audit;
+    private final EvidenceReader evidence;
 
     /** Spring passes the parts. */
-    RunService(PlanReader plans, RunJournal journal, RunRepository runs, RunStarter starter, AuditLog audit) {
+    RunService(PlanReader plans, RunJournal journal, RunRepository runs, RunStarter starter, AuditLog audit,
+            EvidenceReader evidence) {
         this.plans = plans;
         this.journal = journal;
         this.runs = runs;
         this.starter = starter;
         this.audit = audit;
+        this.evidence = evidence;
     }
 
     /** Starts a run for an application that has a plan. */
@@ -58,6 +61,15 @@ public class RunService {
     /** Returns a run with its steps. */
     public RunDetails get(UUID id) {
         return new RunDetails(find(id), runs.findSteps(id));
+    }
+
+    /** Returns what is behind the numbers of an attempt. */
+    public Evidence evidence(UUID id, String step, int attempt) {
+        if (get(id).steps().stream().noneMatch(it -> it.plan().id().equals(step))) {
+            throw new NotFoundException("the run has no such step");
+        }
+        return evidence.read(id, step, attempt)
+                .orElseThrow(() -> new NotFoundException("the attempt left no evidence"));
     }
 
     /** Returns the lines of the audit log about a run, after a position. */

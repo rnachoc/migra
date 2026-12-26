@@ -69,6 +69,9 @@ class MigraCoreApplicationIT {
                 {"id":"java-11","java_before":8,"java_after":11,"depends_on":[{"step":"java-time"}]}]}""");
         registry.add("migra.targets-dir", () -> directory.resolve("plans").toString());
         registry.add("migra.jobs-dir", () -> directory.resolve("jobs").toString());
+        Files.writeString(Files.createDirectories(directory.resolve("console")).resolve("index.html"), "the console");
+        registry.add("spring.web.resources.static-locations", () -> "file:" + directory.resolve("console") + "/");
+        registry.add("migra.forge-url", () -> "http://localhost:3002/maintainer");
         registry.add("migra.jobs-pause", () -> "50ms");
         registry.add("migra.attempts-per-step", () -> "2");
         registry.add("migra.api-keys",
@@ -91,6 +94,20 @@ class MigraCoreApplicationIT {
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.body()).contains("\"status\":\"UP\"");
+    }
+
+    /** Anybody gets the files of the console, with a policy for the browser. The settings need a key. */
+    @Test
+    void servesTheConsole() throws Exception {
+        HttpResponse<String> page = call("GET", "/", null, null);
+
+        assertThat(page.statusCode()).isEqualTo(200);
+        assertThat(page.body()).isEqualTo("the console");
+        assertThat(page.headers().firstValue("Content-Security-Policy")).get().asString()
+                .contains("default-src 'none'").contains("frame-ancestors 'none'");
+        assertThat(call("GET", "/api/v1/settings", null, null).statusCode()).isEqualTo(401);
+        assertThat(call("GET", "/api/v1/settings", "read", null).body())
+                .isEqualTo("{\"forgeUrl\":\"http://localhost:3002/maintainer\"}");
     }
 
     /** Each role may do its part and nothing else. */

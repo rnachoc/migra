@@ -13,8 +13,9 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 - **Phase 6: done, 2026-12-26.** CI green on GitHub (run 51956678670).
 - **Phase 7: done, 2026-12-26.** CI green on GitHub (run 51960975888).
 - **Phase 8: done, 2026-12-26.** CI green on GitHub (run 51985570114).
-- **Phase 9: done, 2026-12-26.**
-- **Next: phase 10** (`prompts/10-*.md`).
+- **Phase 9: done, 2026-12-26.** CI green on GitHub (run 51997070116).
+- **Phase 10: done, 2026-12-26.**
+- **Next: phase 11** (`prompts/11-shadow-traffic.md`).
 
 ## Phase 0 (2026-12-21)
 
@@ -314,8 +315,9 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 | Mutation score of the net of the test-run application | 45.7% before, 100.0% after |
 | `spring-5.3` of `dev-0`, first try of the repairer | build and tests green, 21 of 1087 answers different, p95 of the reads 320% higher |
 | `spring-5.3` of `dev-0`, after the correction | 2 of 1087 answers different, p95 not higher |
+| The whole plan of `dev-0` | 3 steps READY, each with 15 of 15 oracles green, `spring-5.3` ESCALATED and the 8 steps that need it BLOCKED, in 33 minutes |
 
-The whole plan of `dev-0` with the complete net is measured apart, in `evals/reports/`.
+In phase 8 the same plan had 5 READY steps, and the oracles found changed behavior in 4 of them. Fewer steps pass now, and none of them is a false green. The committed report in `evals/reports/` is still the one of phase 8: the next one comes with the benchmark of phase 12, which changes its format.
 
 ### Missing or open
 
@@ -327,3 +329,30 @@ The whole plan of `dev-0` with the complete net is measured apart, in `evals/rep
 
 - The net of an application takes minutes to record, most of them for the mutation score.
 - The latency is measured on a machine that also does other things. Both versions run at the same time, so a slow machine slows both, but a short run can still be noisy.
+
+## Phase 10 (2026-12-26)
+
+### Done
+
+- `console/` is an Angular application with four pages: the runs, a run with its plan as a graph, a step with the evidence of each attempt, and what waits for a person. Core serves it with a strict content policy, and it can only read (ADR 0018).
+- `core/evidence` keeps what is behind the numbers of an attempt: both sides of each answer that changed, failed tests, advisories, files of the recipes and events of the agent. The gate does not read it.
+- `make demo` leaves the console open next to the git host. The first real run showed that core only listened inside its own container, so nobody could have opened that console. `make test-run` checks it now.
+- `console/src/replay` is a second page that goes through the recorded run without core. It is for phase 15.
+- The end-to-end tests use the answers of a real run, recorded with `make console-recording`. They work on a desktop and on a phone, and look for accessibility problems on each page.
+- `make console-screenshots` takes the pictures of the README from the same recording.
+
+### Measured (keyless baseline)
+
+| What | Result |
+|---|---|
+| `make test-core` | 86 unit and 7 integration tests, and the audit checks |
+| `make test-console` | 31 unit tests, and 7 end-to-end tests on a desktop and on a phone, without accessibility findings of axe-core |
+| `make console-recording` | one run of 5 steps in 16 minutes, with nothing else on the machine |
+
+### Missing or open
+
+- The queue does not ask the git host what was merged, so a merged pull request stays on the list.
+
+### Known problems
+
+- The evidence of a real application can have personal data in its answers, and everybody with a key that can read sees it (ADR 0018).
