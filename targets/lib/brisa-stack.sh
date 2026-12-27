@@ -62,6 +62,6 @@ start_stack() {
 
 # stop_stack <run-id>: removes the containers and the network. It never fails.
 stop_stack() {
-    for c in app stub pg; do docker rm -f "$1-$c" >/dev/null 2>&1 || true; done
+    for c in app stub pg; do docker rm -fv "$1-$c" >/dev/null 2>&1 || true; done
     docker network rm "$1" >/dev/null 2>&1 || true
 }

@@ -18,7 +18,7 @@ password=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
 
 # Runs at every end of this script: removes the database and the network.
 cleanup() {
-    docker rm -f "$db" >/dev/null 2>&1 || true
+    docker rm -fv "$db" >/dev/null 2>&1 || true
     docker network rm "$network" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT INT TERM

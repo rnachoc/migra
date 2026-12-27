@@ -20,7 +20,7 @@ mkdir -p "$repo_root/.data/learn"
 work=$(mktemp -d "$repo_root/.data/learn/run-XXXXXX")
 # Runs at every end: removes the containers, the network and the copies.
 cleanup() {
-    docker rm -f "$name-proxy" "$name-build" >/dev/null 2>&1 || true
+    docker rm -fv "$name-proxy" "$name-build" >/dev/null 2>&1 || true
     docker network rm "$name" >/dev/null 2>&1 || true
     rm -rf "$work"
 }
