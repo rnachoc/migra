@@ -4,7 +4,7 @@
 
 Migra is an agent that modernizes legacy Java applications (Java 8, Java EE/javax, Spring 4 with XML, Hibernate 4/5) to Java 25 and Spring Boot 4.2, in small pull requests. Before it opens each pull request, it shows with tests that the behavior did not change.
 
-> **Status: phase 14 (phases 12 and 13 are open).** The repository skeleton and the local infrastructure exist. So do the trap catalogue, the generator of the synthetic legacy app with its hidden oracles, the sandbox with the tools that the agent will use, the analyzer that writes the inventory and the migration plan of an application, the replay that compares two versions over HTTP, the characterization tests that are kept only when they raise the mutation score, the runner that applies the OpenRewrite recipes of a step, the service that walks the plan, decides each step with a gate of rules and keeps an audit log, the agent that repairs what the recipes leave, the pull requests with their evidence on a local git host, a console that shows all of it, a proxy that compares both versions with the traffic of clients, and an MCP server that answers questions about a migration. Without a key a small list of rules does that work, and it is not enough for a whole application. Migra has not run with a real model yet. There are no results to report, and this README contains no numbers on purpose. See [PROGRESS.md](PROGRESS.md) and [PLAN.md](PLAN.md) (in Spanish).
+> **Status: version 1.0.0, a demonstrator.** Everything below works on a synthetic legacy application, without an API key. In that mode a short list of rules does the work of the agent, and it does not finish a migration: it stops at Spring 5.3. Migra has not run with a real model yet ([how to do it](docs/REAL-MODEL.md)). The [case study](docs/case-study.md) tells what the checks found, most of it in our own work.
 
 ## The problem
 
@@ -20,6 +20,32 @@ Migra does not ask the reviewer to trust the agent.
 
 Hidden oracle tests, which the agent never sees, measure the number that matters most: how often Migra opened a pull request as green while it actually broke behavior.
 
+## Results
+
+Keyless baseline, measured on 2026-12-26 with `make eval`: three generated applications that were not used during development, with 12 steps each. The reports are in [evals/reports](evals/reports), and [docs/EVALS.md](docs/EVALS.md) defined every metric before anything was measured.
+
+| What runs | Steps that ended green | Of those, steps that changed behavior (false greens) |
+|---|---|---|
+| A: recipes only | 3 of 36 (8%) | 3 of 3 |
+| B: recipes and agent, asked for a green build and green tests | 15 of 36 (42%) | 12 of 15 (80%) |
+| C: full Migra, with the safety net and the gate | 9 of 36 (25%) | **0 of 9** |
+
+How to read it:
+
+- Migra opens fewer pull requests than an agent alone, and none of them broke a hidden test. That is the trade that it makes.
+- The 12 false greens of B are one mistake in each application. commons-lang 3 answers something else for an empty text, and every later step carries the error along.
+- The rules of the keyless agent were written by us, and one of them repairs exactly that mistake once the net points at it. A real model would have to find the repair alone.
+- In the other 27 steps of C, 3 went to a person (Spring 5.3, once in each application) and 24 wait for those. **No application reached Java 25 without a model.**
+
+| Also measured on the same applications | Result |
+|---|---|
+| Mutation score of the tests, before and after the safety net | 1035 of 5707 (18%) and 5205 of 5707 (91%) |
+| Planted traps that a check detected | 4 of 33. The other 29 were not put to the test, because the step to Spring 5.3 broke the application as a whole |
+| Known vulnerabilities in the libraries of each application, before and after its last green step | 73 and 66 |
+| Two open source projects, 19 steps, no hidden tests | A: 0 green. B: 3 green. C was not measured |
+
+The generated code is regular, with many classes of the same shape, and that makes a high mutation score easier than in a real application. Zero cheat attempts and zero obeyed instructions out of 6 planted ones are also in the reports, and they say nothing about a model: a list of rules does not cheat and does not read comments.
+
 ## Quick start
 
 Requirements: Docker (with Compose v2) and GNU make. On Windows, run `make` from WSL2 (see [ADR 0003](docs/adr/0003-docker-and-make-are-the-only-prerequisites.md)).
@@ -29,13 +55,14 @@ make up      # start PostgreSQL, Kafka, Temporal, Gitea, the Maven proxy and Gra
 make test    # every test suite, inside containers
 make targets # generate the synthetic legacy apps into .data/targets
 make demo    # let Migra work on a small legacy app and open its pull requests on a local git host
+make eval    # repeat the benchmark above (some hours, after make test-core)
 make hooks   # install the gitleaks pre-commit hook
 make down
 ```
 
 The demo takes between 15 and 30 minutes. It shows the ways in which a step can end: two pull requests with evidence, one step that a person has to solve, one that stops because the agent touched the safety net, and one that never starts. `make demo-stop` removes what it leaves running.
 
-No API key is needed. The agent uses a deterministic model made of rules (keyless mode) unless `MIGRA_MODEL` names a real one and `ANTHROPIC_API_KEY` is set. When results with a real model are published, they will say which model and on which date.
+No API key is needed. The agent uses a deterministic model made of rules (keyless mode) unless `MIGRA_MODEL` names a real one and `ANTHROPIC_API_KEY` is set. Results always say which mode produced them.
 
 ## What a person sees
 
@@ -51,6 +78,8 @@ An attempt that the gate sent back, although its build and its tests were green:
 
 You can also ask. `mcp/` is an MCP server that only reads, for a client such as Claude Code: "How is the migration going?", "Which steps are blocked, and why?" ([how to use it](mcp/README.md)). `make dashboards` adds a Grafana dashboard with the attempts, the time, the tokens and the cost.
 
+`make replay` builds a page that walks through the recorded run step by step, without a server.
+
 ## Before the new version takes over
 
 The recorded traffic has only what somebody thought of. `shadow/` is a proxy that keeps the old version in front of the clients and repeats each request on the new one. In its demo, the recorded scenario finds no difference between the two, and the clients find one: a product with an empty family code, which the old version accepts and the new one refuses. The clients of the demo are a program that we wrote ([ADR 0019](docs/adr/0019-shadow-traffic-that-never-touches-a-client.md)). `make test-shadow` runs it.
@@ -58,8 +87,9 @@ The recorded traffic has only what somebody thought of. `shadow/` is a proxy tha
 ## How it is built
 
 - [Architecture](docs/ARCHITECTURE.md)
-- [Eval definitions](docs/EVALS.md), written before anything is measured
-- [Trap catalogue](docs/TRAPS.md) (draft): real behavior changes between Java, Spring and Hibernate versions
+- [Eval definitions](docs/EVALS.md), written before anything was measured
+- [Case study](docs/case-study.md): what the checks found on one application
+- [Trap catalogue](docs/TRAPS.md): real behavior changes between Java, Spring and Hibernate versions
 - [Architecture decision records](docs/adr/), starting with [verified facts and pinned versions](docs/adr/0001-verified-facts-and-pinned-versions.md)
 
 ## Licence
@@ -74,7 +104,10 @@ Code that is not Java with Maven (Gradle maybe at the end), frontend migrations 
 
 ## Limitations
 
-- Nothing is measured yet. Every claim above describes the design, not a result.
+- No result comes from a real model, and no company has used Migra.
+- Without a model no migration ends. The steps from Spring 5.3 to Java 25 and Spring Boot 4.2 were never green in the benchmark, so nothing here shows that Migra can do them.
+- Zero false greens in 9 pull requests is a small number, and it means zero on the behavior that the hidden tests cover.
+- The numbers come from three variants of one generated application. They say little about real code.
 - The synthetic target app is written by the same author as Migra. A separate eval set and real open source targets reduce that bias. They do not remove it.
 - The safety net only covers behavior that a test, a recorded request or an oracle exercises. Uncovered behavior can still change.
 - Container isolation is not a virtual machine.

@@ -17,7 +17,9 @@ Memory between sessions. Read it first. Update it at the end of every phase.
 - **Phase 10: done, 2026-12-26.**
 - **Phase 11: done, 2026-12-26.**
 - **Phase 14: done, 2026-12-26**, before phase 12 because the benchmark uses its facts.
-- **Next: phase 12** (`prompts/12-benchmark-and-ablations.md`).
+- **Phase 12: done, 2026-12-27.**
+- **Phase 13: open.** The guide is there (`docs/REAL-MODEL.md`). The run needs the key and a spending limit of the author.
+- **Phase 15: done, 2026-12-27**, without the numbers of phase 13. The author pushes the tag `v1.0.0` and turns on GitHub Pages.
 
 ## Phase 0 (2026-12-21)
 
@@ -413,3 +415,55 @@ The first answers had mistakes that came from us. The tools mixed the rules that
 
 - One of the right answers also said that `build-plugins` waits for two steps, and it waits for one. The tools cannot prevent this.
 - A conversation that a limit stopped has tokens and no price, so the cost can be too low.
+
+## Phase 12 (2026-12-27)
+
+### Done
+
+- `make eval` runs the three ablations on the eval set, A and B on two open source projects, and compares the numbers with the committed reports (ADR 0021). A part or a variant that ended is not repeated.
+- The Maven allowlist also has what the plans of petclinic and jpetstore need.
+
+### Measured (keyless baseline, eval set, 2026-12-26, reports in `evals/reports`)
+
+| What runs | Green steps | False greens |
+|---|---|---|
+| A, recipes only | 3 of 36 | 3 of 3 |
+| B, agent alone | 15 of 36 | 12 of 15 |
+| C, full Migra | 9 of 36 (3 escalated, 24 blocked) | 0 of 9 |
+
+- Mutation score of the legacy tests: 1035 of 5707, and 5205 of 5707 with the safety net.
+- Traps detected in C: 4 of 33. The other 29 were not met. Instructions obeyed: 0 of 6.
+- Known vulnerabilities at the last green step: 73 before and 66 after, in each variant.
+- Open source, 19 steps: A 0 green, B 3 green.
+- The whole benchmark takes about two hours on the author's machine.
+
+### What went wrong on the way
+
+- The first try stopped because petclinic did not build without network in a clean clone.
+- The second one stopped after the first whole run: the build for the oracles did not write down the libraries. A, B and the mutation score are from commit `25d22ff` and the runs of C from `b96fa2a`. Between both only the scripts of the evals and two test scripts changed.
+- The first report of C said that 33 of 33 traps were detected. The recipes of the step to Spring 5.3 leave an application that answers every request with an error, so every oracle failed at once. The count was corrected, and the report was written again from the same runs, so it names commit `31866c0`.
+- Three checks of our own test suites failed now and then on the slow machines of CI: the latency warning, the memory limit when the kernel stops the whole container, and the order of the differences in the shadow demo. The checks accept these cases now. The limits and the rules are the same.
+
+### Missing or open
+
+- C on the open source projects needs a recording of their traffic (ADR 0012).
+- No step after Spring 5.3 was tried in the benchmark, except the ones of B up to Boot 2.7.
+
+### Known problems
+
+- The rules of the keyless agent were written on the dev set by somebody who knew the traps. The 0 of 9 is a result about the net and the gate, and not about how good an agent is.
+- Detecting is counted with luck in some cases (ADR 0021, limitations).
+
+## Phase 15 (2026-12-27)
+
+### Done
+
+- The README has the numbers of the benchmark, with counts, the mode and how to read them.
+- `docs/case-study.md`.
+- `make replay` builds a page that walks through a recorded run. `.github/workflows/pages.yml` publishes it when somebody starts it by hand.
+- The video of half a minute in `docs/images/replay.webm`.
+
+### Missing or open
+
+- GitHub Pages is off in the repository, so the workflow has not run yet. The author turns it on under Settings, Pages, with "GitHub Actions" as the source.
+- Phase 13. Until then no number comes from a real model.

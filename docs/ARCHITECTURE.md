@@ -1,6 +1,6 @@
 # Architecture
 
-Status: phase 14. Most of this document describes the target design. The section "What exists today" says what is built.
+Status: version 1.0.0. The section "What exists today" says what is built.
 
 ## The idea in one paragraph
 
@@ -67,7 +67,7 @@ sandbox of a run ── network of that run ── maven-gate ── maven ─�
 
 The network of a run and `maven` are internal and isolated: no route outside Docker, and no address of the host. `infra` holds the other services and touches none of these.
 
-## What exists today (phase 14)
+## What exists today (version 1.0.0)
 
 - `core` (ADR 0015): Spring Boot 4.2.1 on Java 25. `POST /api/v1/runs` starts a run of a target that has a plan, and `GET /api/v1/runs/{id}` shows its steps, decisions and facts. A Temporal workflow walks the plan, the gate decides each step with the rules in `gate-rules.yaml`, and PostgreSQL keeps the state, the audit log and the outbox for Kafka. The gate has rules about cheats, recipes, build, tests, the goal of the step, the answers to recorded requests, the characterization tests, the mutation score, the known vulnerabilities and the latency (ADR 0017). A step is ready when its pull request is open.
 - `core/step-runner.sh`: runs on the host and does the work that core asks for through files, because core has no access to Docker. `verifier/measure-step.sh` does one attempt of a step and prints its facts. `verifier/record-net.sh` records the safety net of an application before anything changes, and `verifier/check-net.sh` compares a green build with it.
@@ -95,6 +95,6 @@ The network of a run and `maven` are internal and isolated: no route outside Doc
 
 ## Limitations
 
-- Everything after phase 14 in this document is design, not code. It will change as phases land, and the ADRs record why.
+- The steps after Spring 5.3 have recipes and a gate, and no run has finished them without a model.
 - The Temporal dev server stores its state in a single file. It is fine for a local demo and not a production setup.
 - Container isolation is not a virtual machine (ADR 0004).
