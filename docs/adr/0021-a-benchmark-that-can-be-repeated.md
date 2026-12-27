@@ -29,7 +29,7 @@
 - The last sentence of decision 4 was added after the first benchmark, on 2026-12-27. Without it the report said that every planted trap was detected, because one mistake in the step to Spring 5.3 breaks every request. The numbers of the report became lower with it.
 - A trap in a file that does not compile for another reason counts as met.
 - C runs one variant at a time and A runs three at once, so times of different ablations cannot be compared.
-- The open source targets are two, and one step of theirs needs work that no recipe does. They say little about real code.
+- The open source targets are two, and most of their plan was never tried: 14 of the 19 steps wait for one that did not end. They say little about real code.
 
 ## Alternatives considered
 

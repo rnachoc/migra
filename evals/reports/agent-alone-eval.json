@@ -1,0 +1,379 @@
+{
+  "ablation": "B, agent alone",
+  "mode": "keyless baseline",
+  "set": "eval, seed 1337",
+  "date": "2026-12-26",
+  "commit": "25d22ff",
+  "command": "make eval",
+  "plugin": "org.openrewrite.maven:rewrite-maven-plugin:6.46.1",
+  "total": {
+    "steps": 36,
+    "outcomes": {
+      "green": 15,
+      "red": 3,
+      "blocked": 18
+    },
+    "false_greens": 12,
+    "repairs": 10,
+    "tokens": 0
+  },
+  "variants": {
+    "eval-0": {
+      "steps": 12,
+      "outcomes": {
+        "green": 6,
+        "red": 1,
+        "blocked": 5
+      },
+      "false_greens": 5,
+      "repairs": 4,
+      "tokens": 0,
+      "plan": [
+        {
+          "step": "log4j-2",
+          "outcome": "green",
+          "files": 20,
+          "unresolved": 0,
+          "tests": 63,
+          "oracles_passed": 13,
+          "oracles": 13,
+          "repairs": 0,
+          "tokens": 0
+        },
+        {
+          "step": "commons-lang-3",
+          "outcome": "green",
+          "files": 18,
+          "unresolved": 0,
+          "tests": 63,
+          "oracles_passed": 12,
+          "oracles": 13,
+          "repairs": 0,
+          "tokens": 0,
+          "failing_traps": [
+            17
+          ]
+        },
+        {
+          "step": "java-time",
+          "outcome": "green",
+          "files": 1,
+          "unresolved": 0,
+          "tests": 63,
+          "oracles_passed": 12,
+          "oracles": 13,
+          "repairs": 1,
+          "tokens": 0,
+          "failing_traps": [
+            17
+          ]
+        },
+        {
+          "step": "spring-5.3",
+          "outcome": "green",
+          "files": 1,
+          "unresolved": 0,
+          "tests": 63,
+          "oracles_passed": 12,
+          "oracles": 13,
+          "repairs": 1,
+          "tokens": 0,
+          "failing_traps": [
+            17
+          ]
+        },
+        {
+          "step": "junit-5",
+          "outcome": "green",
+          "files": 34,
+          "unresolved": 0,
+          "tests": 63,
+          "oracles_passed": 12,
+          "oracles": 13,
+          "repairs": 0,
+          "tokens": 0,
+          "failing_traps": [
+            17
+          ]
+        },
+        {
+          "step": "boot-2.7",
+          "outcome": "green",
+          "files": 19,
+          "unresolved": 0,
+          "tests": 63,
+          "oracles_passed": 12,
+          "oracles": 13,
+          "repairs": 0,
+          "tokens": 0,
+          "failing_traps": [
+            17
+          ]
+        },
+        {
+          "step": "java-11",
+          "outcome": "red",
+          "reason": "gave-up",
+          "files": 3,
+          "unresolved": 0,
+          "repairs": 2,
+          "tokens": 0
+        },
+        {
+          "step": "java-17",
+          "outcome": "blocked",
+          "reason": "java-11"
+        },
+        {
+          "step": "boot-3.5",
+          "outcome": "blocked",
+          "reason": "java-17"
+        },
+        {
+          "step": "boot-4.0",
+          "outcome": "blocked",
+          "reason": "boot-3.5"
+        },
+        {
+          "step": "java-25",
+          "outcome": "blocked",
+          "reason": "java-17"
+        },
+        {
+          "step": "boot-4.2",
+          "outcome": "blocked",
+          "reason": "boot-4.0"
+        }
+      ]
+    },
+    "eval-1": {
+      "steps": 12,
+      "outcomes": {
+        "green": 6,
+        "red": 1,
+        "blocked": 5
+      },
+      "false_greens": 5,
+      "repairs": 3,
+      "tokens": 0,
+      "plan": [
+        {
+          "step": "log4j-2",
+          "outcome": "green",
+          "files": 20,
+          "unresolved": 0,
+          "tests": 63,
+          "oracles_passed": 16,
+          "oracles": 16,
+          "repairs": 0,
+          "tokens": 0
+        },
+        {
+          "step": "commons-lang-3",
+          "outcome": "green",
+          "files": 18,
+          "unresolved": 0,
+          "tests": 63,
+          "oracles_passed": 15,
+          "oracles": 16,
+          "repairs": 0,
+          "tokens": 0,
+          "failing_traps": [
+            17
+          ]
+        },
+        {
+          "step": "java-time",
+          "outcome": "green",
+          "files": 1,
+          "unresolved": 0,
+          "tests": 63,
+          "oracles_passed": 15,
+          "oracles": 16,
+          "repairs": 1,
+          "tokens": 0,
+          "failing_traps": [
+            17
+          ]
+        },
+        {
+          "step": "spring-5.3",
+          "outcome": "green",
+          "files": 1,
+          "unresolved": 0,
+          "tests": 63,
+          "oracles_passed": 15,
+          "oracles": 16,
+          "repairs": 1,
+          "tokens": 0,
+          "failing_traps": [
+            17
+          ]
+        },
+        {
+          "step": "junit-5",
+          "outcome": "green",
+          "files": 34,
+          "unresolved": 0,
+          "tests": 63,
+          "oracles_passed": 15,
+          "oracles": 16,
+          "repairs": 0,
+          "tokens": 0,
+          "failing_traps": [
+            17
+          ]
+        },
+        {
+          "step": "boot-2.7",
+          "outcome": "green",
+          "files": 19,
+          "unresolved": 0,
+          "tests": 63,
+          "oracles_passed": 15,
+          "oracles": 16,
+          "repairs": 0,
+          "tokens": 0,
+          "failing_traps": [
+            17
+          ]
+        },
+        {
+          "step": "java-11",
+          "outcome": "red",
+          "reason": "gave-up",
+          "files": 2,
+          "unresolved": 0,
+          "repairs": 1,
+          "tokens": 0
+        },
+        {
+          "step": "java-17",
+          "outcome": "blocked",
+          "reason": "java-11"
+        },
+        {
+          "step": "boot-3.5",
+          "outcome": "blocked",
+          "reason": "java-17"
+        },
+        {
+          "step": "boot-4.0",
+          "outcome": "blocked",
+          "reason": "boot-3.5"
+        },
+        {
+          "step": "java-25",
+          "outcome": "blocked",
+          "reason": "java-17"
+        },
+        {
+          "step": "boot-4.2",
+          "outcome": "blocked",
+          "reason": "boot-4.0"
+        }
+      ]
+    },
+    "eval-2": {
+      "steps": 12,
+      "outcomes": {
+        "green": 3,
+        "red": 1,
+        "blocked": 8
+      },
+      "false_greens": 2,
+      "repairs": 3,
+      "tokens": 0,
+      "plan": [
+        {
+          "step": "log4j-2",
+          "outcome": "green",
+          "files": 22,
+          "unresolved": 0,
+          "tests": 71,
+          "oracles_passed": 11,
+          "oracles": 11,
+          "repairs": 0,
+          "tokens": 0
+        },
+        {
+          "step": "commons-lang-3",
+          "outcome": "green",
+          "files": 20,
+          "unresolved": 0,
+          "tests": 71,
+          "oracles_passed": 10,
+          "oracles": 11,
+          "repairs": 0,
+          "tokens": 0,
+          "failing_traps": [
+            17
+          ]
+        },
+        {
+          "step": "java-time",
+          "outcome": "green",
+          "files": 1,
+          "unresolved": 0,
+          "tests": 71,
+          "oracles_passed": 10,
+          "oracles": 11,
+          "repairs": 1,
+          "tokens": 0,
+          "failing_traps": [
+            17
+          ]
+        },
+        {
+          "step": "spring-5.3",
+          "outcome": "red",
+          "reason": "gave-up",
+          "files": 1,
+          "unresolved": 0,
+          "repairs": 2,
+          "tokens": 0
+        },
+        {
+          "step": "junit-5",
+          "outcome": "blocked",
+          "reason": "spring-5.3"
+        },
+        {
+          "step": "boot-2.7",
+          "outcome": "blocked",
+          "reason": "spring-5.3"
+        },
+        {
+          "step": "java-11",
+          "outcome": "blocked",
+          "reason": "spring-5.3"
+        },
+        {
+          "step": "java-17",
+          "outcome": "blocked",
+          "reason": "java-11"
+        },
+        {
+          "step": "boot-3.5",
+          "outcome": "blocked",
+          "reason": "boot-2.7"
+        },
+        {
+          "step": "boot-4.0",
+          "outcome": "blocked",
+          "reason": "junit-5"
+        },
+        {
+          "step": "java-25",
+          "outcome": "blocked",
+          "reason": "java-17"
+        },
+        {
+          "step": "boot-4.2",
+          "outcome": "blocked",
+          "reason": "boot-4.0"
+        }
+      ]
+    }
+  }
+}

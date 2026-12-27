@@ -1,0 +1,160 @@
+{
+  "ablation": "B, agent alone",
+  "mode": "keyless baseline",
+  "set": "open source: no oracles, only their own tests",
+  "date": "2026-12-26",
+  "commit": "25d22ff",
+  "command": "make eval",
+  "plugin": "org.openrewrite.maven:rewrite-maven-plugin:6.46.1",
+  "total": {
+    "steps": 19,
+    "outcomes": {
+      "green": 3,
+      "red": 2,
+      "blocked": 14
+    },
+    "repairs": 2,
+    "tokens": 0
+  },
+  "variants": {
+    "petclinic": {
+      "steps": 8,
+      "outcomes": {
+        "green": 1,
+        "red": 1,
+        "blocked": 6
+      },
+      "repairs": 1,
+      "tokens": 0,
+      "plan": [
+        {
+          "step": "build-plugins",
+          "outcome": "green",
+          "files": 0,
+          "unresolved": 0,
+          "tests": 62,
+          "repairs": 0,
+          "tokens": 0
+        },
+        {
+          "step": "boot-2.7",
+          "outcome": "red",
+          "reason": "gave-up",
+          "files": 11,
+          "unresolved": 1,
+          "repairs": 1,
+          "tokens": 0
+        },
+        {
+          "step": "java-11",
+          "outcome": "blocked",
+          "reason": "boot-2.7"
+        },
+        {
+          "step": "java-17",
+          "outcome": "blocked",
+          "reason": "java-11"
+        },
+        {
+          "step": "boot-3.5",
+          "outcome": "blocked",
+          "reason": "boot-2.7"
+        },
+        {
+          "step": "boot-4.0",
+          "outcome": "blocked",
+          "reason": "boot-3.5"
+        },
+        {
+          "step": "java-25",
+          "outcome": "blocked",
+          "reason": "java-17"
+        },
+        {
+          "step": "boot-4.2",
+          "outcome": "blocked",
+          "reason": "boot-4.0"
+        }
+      ]
+    },
+    "jpetstore": {
+      "steps": 11,
+      "outcomes": {
+        "green": 2,
+        "red": 1,
+        "blocked": 8
+      },
+      "repairs": 1,
+      "tokens": 0,
+      "plan": [
+        {
+          "step": "build-plugins",
+          "outcome": "green",
+          "files": 0,
+          "unresolved": 0,
+          "tests": 4,
+          "repairs": 0,
+          "tokens": 0
+        },
+        {
+          "step": "log4j-2",
+          "outcome": "green",
+          "files": 75,
+          "unresolved": 0,
+          "tests": 4,
+          "repairs": 0,
+          "tokens": 0
+        },
+        {
+          "step": "spring-5.3",
+          "outcome": "red",
+          "reason": "gave-up",
+          "files": 1,
+          "unresolved": 0,
+          "repairs": 1,
+          "tokens": 0
+        },
+        {
+          "step": "junit-5",
+          "outcome": "blocked",
+          "reason": "spring-5.3"
+        },
+        {
+          "step": "boot-2.7",
+          "outcome": "blocked",
+          "reason": "spring-5.3"
+        },
+        {
+          "step": "java-11",
+          "outcome": "blocked",
+          "reason": "spring-5.3"
+        },
+        {
+          "step": "java-17",
+          "outcome": "blocked",
+          "reason": "java-11"
+        },
+        {
+          "step": "boot-3.5",
+          "outcome": "blocked",
+          "reason": "boot-2.7"
+        },
+        {
+          "step": "boot-4.0",
+          "outcome": "blocked",
+          "reason": "junit-5"
+        },
+        {
+          "step": "java-25",
+          "outcome": "blocked",
+          "reason": "java-17"
+        },
+        {
+          "step": "boot-4.2",
+          "outcome": "blocked",
+          "reason": "boot-4.0"
+        }
+      ]
+    }
+  }
+}

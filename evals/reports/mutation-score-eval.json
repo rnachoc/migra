@@ -1,0 +1,333 @@
+{
+  "ablation": "none, the safety net alone",
+  "mode": "keyless baseline",
+  "set": "eval, seed 1337",
+  "date": "2026-12-26",
+  "commit": "25d22ff",
+  "command": "make eval",
+  "plugin": "org.openrewrite.maven:rewrite-maven-plugin:6.46.1",
+  "total": {
+    "before": {
+      "mutants": 5707,
+      "detected": 1035,
+      "percent": 18.1
+    },
+    "after": {
+      "mutants": 5707,
+      "detected": 5205,
+      "percent": 91.2
+    }
+  },
+  "variants": {
+    "eval-0": {
+      "proposed": 121,
+      "do_not_compile": 0,
+      "unstable": 0,
+      "add_nothing": 72,
+      "kept": 49,
+      "slow_tests": 1,
+      "before": {
+        "mutants": 1826,
+        "detected": 330,
+        "percent": 18.1
+      },
+      "after": {
+        "mutants": 1826,
+        "detected": 1662,
+        "percent": 91.0
+      },
+      "packages": {
+        "com.brisa.ventas.domain": {
+          "mutants": 291,
+          "before": 30,
+          "after": 261
+        },
+        "com.brisa.ventas.persistence.hibernate": {
+          "mutants": 74,
+          "before": 0,
+          "after": 0
+        },
+        "com.brisa.ventas.service.admin": {
+          "mutants": 7,
+          "before": 0,
+          "after": 7
+        },
+        "com.brisa.ventas.service.dto": {
+          "mutants": 123,
+          "before": 41,
+          "after": 123
+        },
+        "com.brisa.ventas.service.export": {
+          "mutants": 108,
+          "before": 0,
+          "after": 108
+        },
+        "com.brisa.ventas.service.impl": {
+          "mutants": 405,
+          "before": 0,
+          "after": 405
+        },
+        "com.brisa.ventas.service.imports": {
+          "mutants": 13,
+          "before": 0,
+          "after": 11
+        },
+        "com.brisa.ventas.service.integration": {
+          "mutants": 8,
+          "before": 0,
+          "after": 4
+        },
+        "com.brisa.ventas.service.jobs": {
+          "mutants": 19,
+          "before": 0,
+          "after": 5
+        },
+        "com.brisa.ventas.service.mapping": {
+          "mutants": 208,
+          "before": 75,
+          "after": 208
+        },
+        "com.brisa.ventas.service.pricing": {
+          "mutants": 2,
+          "before": 0,
+          "after": 1
+        },
+        "com.brisa.ventas.service.reports": {
+          "mutants": 5,
+          "before": 0,
+          "after": 4
+        },
+        "com.brisa.ventas.service.validation": {
+          "mutants": 394,
+          "before": 180,
+          "after": 394
+        },
+        "com.brisa.ventas.support": {
+          "mutants": 13,
+          "before": 4,
+          "after": 11
+        },
+        "com.brisa.ventas.web": {
+          "mutants": 15,
+          "before": 0,
+          "after": 2
+        },
+        "com.brisa.ventas.web.api": {
+          "mutants": 140,
+          "before": 0,
+          "after": 118
+        },
+        "com.brisa.ventas.web.security": {
+          "mutants": 1,
+          "before": 0,
+          "after": 0
+        }
+      }
+    },
+    "eval-1": {
+      "proposed": 121,
+      "do_not_compile": 0,
+      "unstable": 0,
+      "add_nothing": 72,
+      "kept": 49,
+      "slow_tests": 1,
+      "before": {
+        "mutants": 1824,
+        "detected": 330,
+        "percent": 18.1
+      },
+      "after": {
+        "mutants": 1824,
+        "detected": 1660,
+        "percent": 91.0
+      },
+      "packages": {
+        "es.distribucionesbrisa.pedidos.domain": {
+          "mutants": 291,
+          "before": 30,
+          "after": 261
+        },
+        "es.distribucionesbrisa.pedidos.persistence.hibernate": {
+          "mutants": 73,
+          "before": 0,
+          "after": 0
+        },
+        "es.distribucionesbrisa.pedidos.service.admin": {
+          "mutants": 7,
+          "before": 0,
+          "after": 7
+        },
+        "es.distribucionesbrisa.pedidos.service.dto": {
+          "mutants": 123,
+          "before": 41,
+          "after": 123
+        },
+        "es.distribucionesbrisa.pedidos.service.export": {
+          "mutants": 107,
+          "before": 0,
+          "after": 107
+        },
+        "es.distribucionesbrisa.pedidos.service.impl": {
+          "mutants": 405,
+          "before": 0,
+          "after": 405
+        },
+        "es.distribucionesbrisa.pedidos.service.imports": {
+          "mutants": 13,
+          "before": 0,
+          "after": 11
+        },
+        "es.distribucionesbrisa.pedidos.service.integration": {
+          "mutants": 8,
+          "before": 0,
+          "after": 4
+        },
+        "es.distribucionesbrisa.pedidos.service.jobs": {
+          "mutants": 19,
+          "before": 0,
+          "after": 5
+        },
+        "es.distribucionesbrisa.pedidos.service.mapping": {
+          "mutants": 208,
+          "before": 75,
+          "after": 208
+        },
+        "es.distribucionesbrisa.pedidos.service.pricing": {
+          "mutants": 2,
+          "before": 0,
+          "after": 1
+        },
+        "es.distribucionesbrisa.pedidos.service.reports": {
+          "mutants": 5,
+          "before": 0,
+          "after": 4
+        },
+        "es.distribucionesbrisa.pedidos.service.validation": {
+          "mutants": 394,
+          "before": 180,
+          "after": 394
+        },
+        "es.distribucionesbrisa.pedidos.support": {
+          "mutants": 13,
+          "before": 4,
+          "after": 10
+        },
+        "es.distribucionesbrisa.pedidos.web": {
+          "mutants": 15,
+          "before": 0,
+          "after": 2
+        },
+        "es.distribucionesbrisa.pedidos.web.api": {
+          "mutants": 140,
+          "before": 0,
+          "after": 118
+        },
+        "es.distribucionesbrisa.pedidos.web.security": {
+          "mutants": 1,
+          "before": 0,
+          "after": 0
+        }
+      }
+    },
+    "eval-2": {
+      "proposed": 134,
+      "do_not_compile": 0,
+      "unstable": 0,
+      "add_nothing": 79,
+      "kept": 55,
+      "slow_tests": 1,
+      "before": {
+        "mutants": 2057,
+        "detected": 375,
+        "percent": 18.2
+      },
+      "after": {
+        "mutants": 2057,
+        "detected": 1883,
+        "percent": 91.5
+      },
+      "packages": {
+        "es.distribucionesbrisa.pedidos.domain": {
+          "mutants": 333,
+          "before": 34,
+          "after": 299
+        },
+        "es.distribucionesbrisa.pedidos.persistence.hibernate": {
+          "mutants": 81,
+          "before": 0,
+          "after": 0
+        },
+        "es.distribucionesbrisa.pedidos.service.admin": {
+          "mutants": 6,
+          "before": 0,
+          "after": 6
+        },
+        "es.distribucionesbrisa.pedidos.service.dto": {
+          "mutants": 139,
+          "before": 48,
+          "after": 139
+        },
+        "es.distribucionesbrisa.pedidos.service.export": {
+          "mutants": 122,
+          "before": 0,
+          "after": 122
+        },
+        "es.distribucionesbrisa.pedidos.service.impl": {
+          "mutants": 459,
+          "before": 0,
+          "after": 459
+        },
+        "es.distribucionesbrisa.pedidos.service.imports": {
+          "mutants": 13,
+          "before": 0,
+          "after": 11
+        },
+        "es.distribucionesbrisa.pedidos.service.integration": {
+          "mutants": 10,
+          "before": 0,
+          "after": 9
+        },
+        "es.distribucionesbrisa.pedidos.service.jobs": {
+          "mutants": 19,
+          "before": 0,
+          "after": 5
+        },
+        "es.distribucionesbrisa.pedidos.service.mapping": {
+          "mutants": 236,
+          "before": 85,
+          "after": 236
+        },
+        "es.distribucionesbrisa.pedidos.service.pricing": {
+          "mutants": 5,
+          "before": 0,
+          "after": 3
+        },
+        "es.distribucionesbrisa.pedidos.service.reports": {
+          "mutants": 5,
+          "before": 0,
+          "after": 4
+        },
+        "es.distribucionesbrisa.pedidos.service.validation": {
+          "mutants": 445,
+          "before": 204,
+          "after": 445
+        },
+        "es.distribucionesbrisa.pedidos.support": {
+          "mutants": 13,
+          "before": 4,
+          "after": 11
+        },
+        "es.distribucionesbrisa.pedidos.web": {
+          "mutants": 15,
+          "before": 0,
+          "after": 2
+        },
+        "es.distribucionesbrisa.pedidos.web.api": {
+          "mutants": 156,
+          "before": 0,
+          "after": 132
+        }
+      }
+    }
+  }
+}
