@@ -462,6 +462,12 @@ The first answers had mistakes that came from us. The tools mixed the rules that
 - `docs/case-study.md`.
 - `make replay` builds a page that walks through a recorded run. `.github/workflows/pages.yml` publishes it when somebody starts it by hand.
 - The video of half a minute in `docs/images/replay.webm`.
+- `make keyless-run` again with the final code: 3 steps of dev-0 ready with every oracle green, 1 escalated, 8 blocked. The committed report was from before the safety net was in the gate.
+- The replays, the probes and the learning of artifacts left the volume of their PostgreSQL or Reposilite behind, about 48 MB each time. They remove it now.
+
+### Measured
+
+- Every suite of `make test` is green in clean clones of `3179300`, run in two parts at the same time on the author's machine. CI ran the same commit in one part, also green.
 
 ### Missing or open
 
